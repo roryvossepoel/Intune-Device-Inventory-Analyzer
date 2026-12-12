@@ -1,5 +1,5 @@
 import type { Device } from './types';
-import { describeOsVersion, getWindowsIntelligence } from './deviceIntelligence';
+import { describeOsVersion, getWindowsIntelligence, windowsReferenceDate } from './deviceIntelligence';
 import { encryptionState } from './SecurityInsights';
 
 const platformKey=(platform:string)=>platform==='ios'||platform==='ipados'?'applemobile':platform;
@@ -47,8 +47,8 @@ export default function DeviceDetail({device,onClose}:{device:Device;onClose:()=
       {(windows||securityPatch||supervised||sku||architecture||certExpiry)&&<section className="deviceIntelligenceSummary">
         <div className="deviceSectionHeading"><div><span className="eyebrow">DEVICE INTELLIGENCE</span><h3>Platform context</h3></div><small>Interpreted from normalized and original Intune fields</small></div>
         <div className="deviceIntelligenceTiles">
-          {windows?.release&&<IntelligenceItem label="Windows release" value={windows.release.displayName} note={windows.latestBuild?`Latest ${windows.latestBuild}`:undefined}/>} 
-          {windows&&<IntelligenceItem label="Update position" value={windows.updateHealth==='current'?'Current':windows.updateHealth==='behind'?'Behind current build':windows.updateHealth==='edition-review'?'Edition review needed':'Unknown'} toneName={windows.updateHealth==='current'?'good':windows.updateHealth==='behind'?'bad':windows.updateHealth==='edition-review'?'warn':'neutral'}/>} 
+          {windows?.release&&<IntelligenceItem label="Windows release" value={windows.release.displayName}/>}
+          {windows&&<IntelligenceItem label="Update position" note={`Reference data: ${windowsReferenceDate}`} value={windows.updateHealth==='current'?'Current':windows.updateHealth==='behind'?'Behind monthly reference':windows.updateHealth==='edition-review'?'Edition review needed':'Unknown'} toneName={windows.updateHealth==='current'?'good':windows.updateHealth==='behind'?'bad':windows.updateHealth==='edition-review'?'warn':'neutral'}/>}
           {sku&&<IntelligenceItem label="SKU / edition" value={sku}/>} 
           {securityPatch&&<IntelligenceItem label="Security patch" value={securityPatch}/>} 
           {supervised&&<IntelligenceItem label="Supervised" value={boolLabel(supervised)} toneName={/^true$/i.test(supervised)?'good':/^false$/i.test(supervised)?'warn':'neutral'}/>} 

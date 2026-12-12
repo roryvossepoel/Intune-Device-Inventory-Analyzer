@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "lastUpdated": "2026-10-02",
+  "lastUpdated": "2026-12-12",
   "source": "https://learn.microsoft.com/windows/release-health/windows11-release-information",
   "records": [
     {
@@ -11,9 +11,16 @@
       "availabilityDate": "2026-09-29",
       "endOfUpdatesHomePro": "2028-10-10",
       "endOfUpdatesEnterpriseEducation": "2029-10-09",
-      "latestBuild": "26300.9550",
+      "latestBuild": "26300.10253",
       "status": "supported",
-      "deployment": "general-availability"
+      "deployment": "general-availability",
+      "latestHotpatchBuild": "26300.10188",
+      "monthlySecurityBuild": "26300.10248",
+      "monthlyHotpatchBuild": "26300.10185",
+      "additionalCurrentBuilds": [
+        "26300.10187",
+        "26300.10251"
+      ]
     },
     {
       "product": "Windows 11",
@@ -23,9 +30,13 @@
       "availabilityDate": "2026-02-10",
       "endOfUpdatesHomePro": "2028-03-14",
       "endOfUpdatesEnterpriseEducation": "2029-03-13",
-      "latestBuild": "28000.2704",
+      "latestBuild": "28000.3784",
       "status": "supported",
-      "deployment": "new-devices-only"
+      "deployment": "new-devices-only",
+      "monthlySecurityBuild": "28000.3779",
+      "additionalCurrentBuilds": [
+        "28000.3782"
+      ]
     },
     {
       "product": "Windows 11",
@@ -35,10 +46,16 @@
       "availabilityDate": "2025-09-30",
       "endOfUpdatesHomePro": "2027-10-12",
       "endOfUpdatesEnterpriseEducation": "2028-10-10",
-      "latestBuild": "26200.9550",
-      "latestHotpatchBuild": "26200.9106",
+      "latestBuild": "26200.10253",
+      "latestHotpatchBuild": "26200.10188",
       "status": "supported",
-      "deployment": "general-availability"
+      "deployment": "general-availability",
+      "monthlySecurityBuild": "26200.10248",
+      "monthlyHotpatchBuild": "26200.10185",
+      "additionalCurrentBuilds": [
+        "26200.10187",
+        "26200.10251"
+      ]
     },
     {
       "product": "Windows 11",
@@ -48,9 +65,16 @@
       "availabilityDate": "2024-10-01",
       "endOfUpdatesHomePro": "2026-10-13",
       "endOfUpdatesEnterpriseEducation": "2027-10-12",
-      "latestBuild": "26100.9550",
+      "latestBuild": "26100.10253",
       "status": "supported",
-      "deployment": "general-availability"
+      "deployment": "general-availability",
+      "latestHotpatchBuild": "26100.10188",
+      "monthlySecurityBuild": "26100.10248",
+      "monthlyHotpatchBuild": "26100.10185",
+      "additionalCurrentBuilds": [
+        "26100.10187",
+        "26100.10251"
+      ]
     },
     {
       "product": "Windows 11",
@@ -60,7 +84,7 @@
       "availabilityDate": "2023-10-31",
       "endOfUpdatesHomePro": "2025-11-11",
       "endOfUpdatesEnterpriseEducation": "2026-11-10",
-      "latestBuild": "22631.7517",
+      "latestBuild": "22631.7714",
       "status": "edition-dependent",
       "deployment": "general-availability"
     }

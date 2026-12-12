@@ -25,3 +25,5 @@ jobs:
         run: npm install
       - name: TypeScript and production build
         run: npm run build
+      - name: Windows update reference tests
+        run: npm test

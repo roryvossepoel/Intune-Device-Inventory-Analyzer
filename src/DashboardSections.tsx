@@ -1,7 +1,7 @@
 import DashboardSection from './DashboardSection';
 import WindowsLifecycle from './WindowsLifecycle';
 import EncryptionCard, { securityAttention } from './SecurityInsights';
-import { getWindowsIntelligence } from './deviceIntelligence';
+import { getWindowsIntelligence, windowsReferenceDate } from './deviceIntelligence';
 import { appleDeviceFamily, cellularCapability, hardwareType } from './hardwareClassification';
 import type { Device } from './types';
 
@@ -257,7 +257,7 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
       <div className="dashboardMainGrid osOverviewGrid">
         <Card title="OS breakdown" subtitle="Device distribution across operating-system families"><div className="hardwareDonutLayout"><Donut total={total} items={osBreakdown} center={fmt(total)} label="devices"/><Distribution rows={osBreakdown} total={total}/></div></Card>
         <Card title="Version fragmentation" subtitle="Distinct reported OS versions by platform; higher counts indicate more fragmentation"><MetricList rows={versionSpread}/></Card>
-        <Card title="OS attention" subtitle="Devices with platform-specific update, patch or lifecycle signals"><SignalList rows={osAttention}/></Card>
+        <Card title="OS attention" subtitle={`Platform update, patch and lifecycle signals · Windows reference: ${windowsReferenceDate}`}><SignalList rows={osAttention}/></Card>
       </div>
     </DashboardSection>
 

@@ -11,6 +11,9 @@ export type WindowsRelease = {
   endOfUpdatesEnterpriseEducation: string;
   latestBuild: string;
   latestHotpatchBuild?: string;
+  monthlySecurityBuild?: string;
+  monthlyHotpatchBuild?: string;
+  additionalCurrentBuilds?: string[];
   status: 'supported' | 'edition-dependent';
   deployment: string;
 };
@@ -28,6 +31,9 @@ export type WindowsIntelligence = {
 };
 
 export type IntelligencePlatform = PlatformFamily | 'applemobile';
+
+export const windowsReferenceDate = windowsData.lastUpdated;
+export const windowsReferenceSource = windowsData.source;
 
 const windowsReleases = windowsData.records as WindowsRelease[];
 
@@ -50,11 +56,19 @@ export function getWindowsIntelligence(version:string|null):WindowsIntelligence|
   if(!build) return {rawVersion:version,release:null,releaseName:version,build:null,revision:null,latestBuild:null,updateHealth:'unknown',servicing:'unknown'};
   const release=windowsReleases.find(r=>r.build===build)??null;
   if(!release) return {rawVersion:version,release:null,releaseName:version,build,revision,latestBuild:null,updateHealth:'unknown',servicing:'unknown'};
-  const currentRevisions=[revisionOf(release.latestBuild),revisionOf(release.latestHotpatchBuild)].filter((n):n is number=>n!==null);
+  const baselines=[release.monthlySecurityBuild,release.monthlyHotpatchBuild]
+    .map(revisionOf).filter((n):n is number=>n!==null);
+  const knownCurrent=[
+    ...baselines, revisionOf(release.latestBuild), revisionOf(release.latestHotpatchBuild),
+    ...(release.additionalCurrentBuilds??[]).map(revisionOf)
+  ];
   let updateHealth:WindowsUpdateHealth='unknown';
   if(release.status==='edition-dependent') updateHealth='edition-review';
-  else if(revision!==null && currentRevisions.includes(revision)) updateHealth='current';
-  else if(revision!==null && currentRevisions.length && revision < Math.max(...currentRevisions)) updateHealth='behind';
+  else if(revision!==null && baselines.length){
+    if(knownCurrent.includes(revision)) updateHealth='current';
+    // Intune's build number alone does not identify an unmatched device's update track.
+    else if(revision < Math.min(...baselines)) updateHealth='behind';
+  }
   return {rawVersion:version,release,releaseName:release.displayName,build,revision,latestBuild:release.latestBuild,updateHealth,servicing:release.status};
 }
 
