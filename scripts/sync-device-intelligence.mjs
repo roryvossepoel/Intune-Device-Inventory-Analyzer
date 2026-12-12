@@ -24,5 +24,14 @@ if (!response.ok) {
 const text = await response.text();
 const parsed = JSON.parse(text);
 if (!Array.isArray(parsed.records)) throw new Error('Device Intelligence sync failed: records is not an array.');
+const bundled = JSON.parse(await fs.readFile(target, 'utf8'));
+if (!/^\d{4}-\d{2}-\d{2}$/.test(parsed.lastUpdated ?? '') || parsed.lastUpdated < bundled.lastUpdated ||
+    bundled.records.some(record => record.monthlySecurityBuild && !parsed.records.some(candidate =>
+      candidate.build === record.build && candidate.monthlySecurityBuild &&
+      (!record.monthlyHotpatchBuild || candidate.monthlyHotpatchBuild)
+    ))) {
+  console.log('Upstream snapshot is older or lacks monthly security references; keeping bundled snapshot.');
+  process.exit(0);
+}
 await fs.writeFile(target, JSON.stringify(parsed, null, 2) + '\n', 'utf8');
 console.log(`Synced ${parsed.records.length} Windows release records from Device-Intelligence-Database.`);
