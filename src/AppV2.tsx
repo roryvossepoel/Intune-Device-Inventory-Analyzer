@@ -164,7 +164,7 @@ export default function AppV2(){
       <section className="pageHead dashboardHead"><div><h1>{pageTitle}</h1><p>{pageDescription}</p></div>{view==='devices'&&<Search value={query} setValue={setQuery}/>}</section>
       <section className="inventoryScopeBar" aria-label="Inventory scope">
         <DashboardPlatformFilter platforms={platforms} selected={platformsSelected} onChange={values=>{setPlatformsSelected(values);clearExplorerSelection()}}/>
-        <label className="inventoryActivityControl"><span>Activity</span><select value={activity} onChange={event=>{setActivity(event.target.value as ActivityScope);clearExplorerSelection()}}><option value="all">All activity states</option><option value="active">Checked in within 30 days</option><option value="inactive">Last check-in over 30 days ago</option><option value="unknown">Unknown last check-in</option></select></label>
+        <label className="inventoryActivityControl"><select aria-label="Activity" value={activity} onChange={event=>{setActivity(event.target.value as ActivityScope);clearExplorerSelection()}}><option value="all">All activity states</option><option value="active">Checked in within 30 days</option><option value="inactive">Last check-in over 30 days ago</option><option value="unknown">Unknown last check-in</option></select></label>
         <div className="inventoryScopeCount"><strong>{formatNumber(base.length)} of {formatNumber(data.devices.length)} devices</strong><small>Assessment: {new Date(assessmentTime).toLocaleDateString()}</small></div>
         {(platformsSelected.length>0||activity!=='all')&&<button type="button" className="inventoryScopeReset" onClick={()=>{setPlatformsSelected([]);setActivity('all');clearExplorerSelection()}}>Reset scope</button>}
       </section>
