@@ -2,7 +2,7 @@
    Keep one readable native-font hierarchy across KPI, section, card, row and control layers. */
 
 .inventoryDashboard{
-  --dash-final-section-title:16px;
+  --dash-final-section-title:18px;
   --dash-final-card-title:19px;
   --dash-final-body:14px;
   --dash-final-meta:13px;
@@ -22,7 +22,7 @@
   font-size:14px!important;
   line-height:1.5!important;
   font-weight:400!important;
-  color:#70859c!important;
+  color:#526b85!important;
 }
 .inventoryDashboard .dashboardCategoryHead:after{
   width:48px!important;
@@ -54,18 +54,18 @@
   font-size:var(--dash-final-body)!important;
   line-height:1.45!important;
   font-weight:400!important;
-  color:#7a8da3!important;
+  color:#526b85!important;
 }
 
 /* KPI typography uses emphasis through scale, not extreme weight. */
 .inventoryDashboard .healthKpi>div>span{
-  font-size:14px!important;
-  line-height:1.3!important;
+  font-size:15px!important;
+  line-height:1.35!important;
   font-weight:600!important;
-  color:#58718e!important;
+  color:#425b79!important;
 }
 .inventoryDashboard .healthKpi>div>strong{
-  font-size:28px!important;
+  font-size:30px!important;
   line-height:1.05!important;
   font-weight:700!important;
   letter-spacing:-.55px!important;
@@ -74,7 +74,7 @@
   font-size:13px!important;
   line-height:1.45!important;
   font-weight:500!important;
-  color:#7b8fa5!important;
+  color:#526b85!important;
 }
 
 /* Distribution rows and legends use one label/count/percentage rhythm. */
@@ -106,7 +106,7 @@
 }
 .inventoryDashboard .donut span,
 .inventoryDashboard .securityDonut span{
-  font-size:12.5px!important;
+  font-size:13px!important;
   font-weight:500!important;
 }
 
@@ -124,16 +124,16 @@
   margin:12px 0 0!important;
   padding-top:10px;
   border-top:1px solid #edf2f7;
-  font-size:12.5px!important;
+  font-size:13px!important;
   line-height:1.5!important;
   font-weight:500!important;
-  color:#7a8da4;
+  color:#526b85;
 }
 .platformSubLabel{
   display:block;
   margin:13px 0 6px;
-  font-size:12.5px;
-  line-height:18px;
+  font-size:13px;
+  line-height:19px;
   font-weight:650;
   color:#4e6782;
 }
@@ -151,26 +151,26 @@
 }
 .osVersionSortGlobal{
   gap:6px!important;
-  color:#8a9aac!important;
-  font-size:11px!important;
+  color:#526b85!important;
+  font-size:13px!important;
   font-weight:400!important;
 }
 .dashboardCategoryHead .osVersionSortGlobal>span{
-  font-size:10px!important;
-  line-height:1!important;
+  font-size:13px!important;
+  line-height:1.3!important;
   font-weight:400!important;
   letter-spacing:0!important;
-  color:#93a1b0!important;
+  color:#526b85!important;
 }
 .osVersionSortGlobal select{
-  height:30px!important;
-  min-width:96px!important;
+  height:34px!important;
+  min-width:110px!important;
   padding:0 24px 0 9px!important;
   border-color:#e0e7ef!important;
   border-radius:7px!important;
   background:rgba(255,255,255,.72)!important;
   color:#60758c!important;
-  font-size:11.5px!important;
+  font-size:13px!important;
   font-weight:500!important;
   box-shadow:none!important;
 }
@@ -183,8 +183,8 @@
   box-shadow:0 0 0 2px rgba(37,99,235,.06)!important;
 }
 .osVersionSortGlobal button{
-  width:30px!important;
-  height:30px!important;
+  width:34px!important;
+  height:34px!important;
   border-color:#e0e7ef!important;
   border-radius:7px!important;
   background:rgba(255,255,255,.72)!important;
@@ -266,10 +266,52 @@
 
 @media(max-width:760px){
   .inventoryDashboard{
-    --dash-final-section-title:15px;
+    --dash-final-section-title:17px;
     --dash-final-card-title:18px;
-    --dash-final-body:13.5px;
+    --dash-final-body:14px;
   }
-  .dashboardPlatformFilter>span{font-size:12px!important}
-  .dashboardPlatformFilter .multiFilterTrigger{font-size:12.5px!important}
+  .dashboardPlatformFilter>span{font-size:13px!important}
+  .dashboardPlatformFilter .multiFilterTrigger{font-size:14px!important}
 }
+
+/* Shared workspace reading scale. Keep data-dense content compact, but
+   do not shrink functional controls, table labels or report text to microcopy. */
+.inventoryScopeBar .dashboardPlatformFilter>span,
+.inventoryScopeBar .inventoryActivityControl>span{font-size:13px!important;color:#425b79!important}
+.inventoryScopeBar .dashboardPlatformFilter .multiFilterTrigger,
+.inventoryScopeBar .inventoryActivityControl select{font-size:14px!important}
+.inventoryScopeCount strong{font-size:14px;line-height:1.4}
+.inventoryScopeCount small,.inventoryFindingFilter small{font-size:13px;line-height:1.4;color:#526b85}
+.workspace .inventoryScopeBar{position:relative;z-index:21!important}
+.inventoryAttentionPanel h2{font-size:20px;line-height:1.3}
+.inventoryAttentionPanel p,.inventoryAttentionPanel header>span{font-size:13px;line-height:1.45;color:#526b85}
+.inventoryAttentionGroup h3{font-size:15px;line-height:1.4}
+.inventoryAttentionText strong{font-size:14px;line-height:1.4}
+.inventoryAttentionRow b{font-size:18px;line-height:1.3}
+.inventoryDashboard .windowsLifecycleHead>span,
+.inventoryDashboard .windowsLifecycleTable thead th{font-size:13px!important;line-height:1.4}
+.inventoryDashboard .windowsLifecycleTable td,
+.inventoryDashboard .windowsLifecycleTable td strong{font-size:14px!important;line-height:1.4}
+.workspace .deviceFilterPanel>label>span,
+.workspace .deviceFilterPanel>.multiFilter>span,
+.workspace .deviceFilterPanel .ageSlider>span{font-size:13px!important;line-height:1.4!important}
+.workspace .deviceFilterPanel select,
+.workspace .deviceFilterPanel .multiFilterTrigger,
+.workspace .deviceFilterPanel .multiFilterMenu>button,
+.workspace .deviceFilterPanel .multiFilterMenu>label{font-size:14px!important;line-height:1.4}
+.workspace .smartTable th button{font-size:13px!important;line-height:1.4;letter-spacing:0;text-transform:none}
+.workspace .smartTable td,
+.workspace .smartTable td strong{font-size:14px!important;line-height:1.4}
+.workspace .smartTable td small{font-size:13px!important;line-height:1.4;color:#526b85}
+.workspace .tablePager,.workspace .tablePager button,
+.workspace .tableToolbarActions label{font-size:13px!important;line-height:1.4}
+.deviceDetailV2 .deviceDetailHero p,.deviceDetailV2 .rawTitle>span{font-size:13px!important;line-height:1.4}
+.reportBuilder .reportStudioHero p,
+.reportBuilder .reportNarrative{font-size:14px!important;line-height:1.6!important;color:#334155}
+.reportBuilder .reportPlanCard>span,.reportBuilder .reportPlanCard>small,
+.reportBuilder .reportMetric span,.reportBuilder .reportMetric small,
+.reportBuilder .reportSelectionGrid small,.reportBuilder .reportBuilderActions small,
+.reportBuilder .reportDocumentFooter{font-size:13px!important;line-height:1.45!important;color:#526b85}
+.reportBuilder .reportMetric strong{font-size:23px!important;line-height:1.2}
+.reportBuilder .reportBars>div>div{font-size:14px!important;line-height:1.45}
+.reportBuilder .reportDocumentHeader small{font-size:13px;line-height:1.4}
