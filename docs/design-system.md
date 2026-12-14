@@ -42,6 +42,8 @@ The PostCSS rule in `vite.config.ts` enforces a 14 px floor for common CSS font-
 | Attention item padding | 15 px vertical / 18 px horizontal |
 | Attention item gap | 12 px |
 | Interactive status row padding | 10 px vertical / 12–14 px horizontal; narrower donut legends may use 8 px horizontally |
+| Distribution and signal row gap | 8 px |
+| Distribution and signal row inset | 10 px vertical / 12 px horizontal; donut legends 10 px / 8 px |
 | Scope bar padding | 16 px vertical / 22 px horizontal |
 | Standard card radius | 16 px |
 | Interactive finding radius | 12 px |
@@ -57,7 +59,7 @@ Align sibling card headers, values and comparable rows. Preserve generous breath
 Use consistent outline SVG icons with semantic meaning, a 24 × 24 viewBox and approximately 1.7–1.8 stroke width. Standard card icons render at 24 px inside a 48 px container; headline KPI containers are 48 px with approximately 26 px artwork; findings use 20 px artwork. Keep shape, border radius and baseline alignment consistent within a component family.
 
 - Primary text: #0b1f44. Secondary text: #425b79 or #526b85 on suitable light surfaces.
-- Page surface: #f4f7fb. Cards: #ffffff. Borders: #dce6f1.
+- Page surface: #f4f7fb. Cards: #ffffff. Dashboard card borders: #cddbea. Finding surfaces: #eff4fa with #dce6f0 borders. Interactive hover: #e3eefc with #b4cbe6 borders where applicable. Use subtle shadows to distinguish surfaces, not strong gradients.
 - Category accents: blue for inventory/compliance/activity, teal for encryption and integrity, violet for certificates. Use soft tinted icon containers. Category color is not a health verdict.
 - Status/chart palette: good #12855c, bad #c74450, warning #bb7c14, neutral #8796a8.
 - Status semantics: green for healthy/confirmed positive status, red for an explicit adverse finding, amber for warning or grace period, gray for unknown/other where appropriate. Never treat missing data as healthy or unhealthy by default.
