@@ -6,6 +6,18 @@
   --dash-final-card-title:19px;
   --dash-final-body:14px;
   --dash-final-meta:14px;
+  --dash-surface:#fff;
+  --dash-border:#cddbea;
+  --dash-row-surface:#eff4fa;
+  --dash-row-border:#dce6f0;
+  --dash-hover:#e3eefc;
+  --dash-hover-border:#b4cbe6;
+  --dash-text:#17365d;
+  --dash-muted:#425b79;
+  --dash-card-shadow:0 3px 12px rgba(19,57,103,.055);
+  --dash-content-row-gap:8px;
+  --dash-content-row-inset:10px 12px;
+  --dash-legend-row-inset:10px 8px;
 }
 
 /* Section hierarchy: title case, readable size, no tiny heavy uppercase labels. */
@@ -363,16 +375,16 @@
 .healthStatusDonut strong{font-size:25px;line-height:1.15;font-weight:700;color:#0b1f44;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
 .healthStatusDonut>div>span{font-size:14px;color:#526b85}
 .healthStatusRows,.healthActivityRows{display:flex;flex-direction:column;gap:7px;min-width:0}
-.healthStatusRow,.healthActivityRow{display:grid;align-items:center;text-align:left;gap:8px 10px;width:100%;min-width:0;box-sizing:border-box;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:#173a63;font:inherit;cursor:pointer}
+.healthStatusRow,.healthActivityRow{display:grid;align-items:center;text-align:left;gap:8px 10px;width:100%;min-width:0;box-sizing:border-box;padding:var(--dash-content-row-inset);border:0;border-radius:10px;background:transparent;color:#173a63;font:inherit;cursor:pointer}
 .healthStatusRow{grid-template-columns:9px minmax(0,1fr) auto minmax(43px,auto)}
 .healthStatusDot{width:9px;height:9px;border-radius:50%}
 .healthStatusLabel{font-size:14px;font-weight:500;line-height:1.4;overflow-wrap:normal;white-space:normal}
 .healthStatusRow strong,.healthActivityRow strong{font-size:14px;font-weight:650;line-height:1.4;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:#0b1f44}
 .healthStatusPercent{font-size:14px;line-height:1.4;color:#526b85;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.healthStatusRow:not(:disabled):hover,.healthActivityRow:not(:disabled):hover{background:#f0f5fb}
+.healthStatusRow:not(:disabled):hover,.healthActivityRow:not(:disabled):hover{background:var(--dash-hover)}
 .healthStatusRow:focus-visible,.healthActivityRow:focus-visible{outline:2px solid #3978cc;outline-offset:2px}
 .healthStatusRow:disabled,.healthActivityRow:disabled{cursor:default;opacity:1}
-.healthStatusTrack,.healthActivityTrack{height:7px;display:flex;overflow:hidden;border-radius:4px;background:#e8edf2}
+.healthStatusTrack,.healthActivityTrack{height:7px;display:flex;overflow:hidden;border-radius:4px;background:#dfe7ef}
 .healthStatusTrack{grid-column:2/-1}
 .healthStatusTrack>span,.healthActivityTrack>span{display:block;height:100%}
 .healthActivityRow{grid-template-columns:minmax(0,1fr) auto minmax(43px,auto);font-size:14px}
@@ -386,7 +398,7 @@
 .healthOverviewSecondary .healthOverviewCard{gap:18px}
 .healthOverviewSecondary .healthStatusRows{gap:8px}
 .healthDonutLayout .healthStatusRows{gap:7px}
-.healthDonutLayout .healthStatusRow{padding:10px 8px}
+.healthDonutLayout .healthStatusRow{padding:var(--dash-legend-row-inset)}
 .healthActivityRows{gap:7px}
 .healthActivityRow{padding:10px 12px}
 .healthOverviewSecondary .healthCardNote{padding-top:16px}
@@ -397,21 +409,22 @@
 
 /* Shared spacing rhythm for the dashboard's overview and actionable findings. */
 .inventoryDashboard .healthKpis{gap:20px!important}
-.inventoryDashboard .healthKpis>.healthKpi{--kpi-inset:18px;padding:var(--kpi-inset)!important;gap:var(--kpi-inset)!important;min-height:0!important;align-items:flex-start!important;box-shadow:0 3px 10px rgba(19,57,103,.035)!important}
+.inventoryDashboard .healthKpis>.healthKpi{--kpi-inset:18px;padding:var(--kpi-inset)!important;gap:var(--kpi-inset)!important;min-height:0!important;align-items:flex-start!important;box-shadow:var(--dash-card-shadow)!important}
 .inventoryDashboard .healthKpi>div{min-width:0;flex:1}
 .inventoryDashboard .healthKpi>div>strong{margin:4px 0!important}
 .inventoryDashboard .healthKpi>div>small{display:block;line-height:1.4!important}
 .inventoryDashboard .healthKpi .healthIcon{width:48px;height:48px;flex:0 0 48px;border-radius:12px}
 .workspace .inventoryScopeBar{padding:16px 22px!important;gap:18px!important;align-items:center}
-.inventoryDashboard .inventoryAttentionPanel{padding:28px!important;border-radius:16px}
+.inventoryDashboard .inventoryAttentionPanel{padding:28px!important;border-radius:16px;background:var(--dash-surface);border:1px solid var(--dash-border);box-shadow:var(--dash-card-shadow)}
 .inventoryDashboard .inventoryAttentionPanel>header{margin-bottom:24px!important}
 .inventoryDashboard .inventoryAttentionGroups{gap:26px!important}
-.inventoryDashboard .inventoryAttentionGroup h3{margin-bottom:14px!important}
+.inventoryDashboard .inventoryAttentionGroup h3{margin-bottom:14px!important;color:var(--dash-text)!important;font-weight:650!important}
 .inventoryDashboard .inventoryAttentionList{gap:12px!important}
-.inventoryDashboard .inventoryAttentionRow{padding:15px 18px!important;gap:12px!important;min-height:52px;border-radius:12px;background:#f8fafc;border:1px solid #e8eef5}
-.inventoryDashboard .inventoryAttentionRow:hover{background:#edf5ff;border-color:#acc9e8}
-.inventoryDashboard .inventoryAttentionRow b{flex:none;white-space:nowrap}
-.inventoryDashboard .inventoryAttentionText strong{font-weight:550;overflow-wrap:break-word}
+.inventoryDashboard .inventoryAttentionRow{padding:15px 18px!important;gap:12px!important;min-height:52px;border-radius:12px;background:var(--dash-row-surface)!important;border:1px solid var(--dash-row-border)!important}
+.inventoryDashboard .inventoryAttentionRow:hover{background:var(--dash-hover)!important;border-color:var(--dash-hover-border)!important}
+.inventoryDashboard .inventoryAttentionRow b{flex:none;white-space:nowrap;color:#0b1f44!important}
+.inventoryDashboard .inventoryAttentionRow>span:last-child{color:#425b79}
+.inventoryDashboard .inventoryAttentionText strong{font-weight:550;overflow-wrap:break-word;color:var(--dash-text)}
 .inventoryDashboard{gap:20px}
 @media(max-width:760px){
   .workspace .inventoryScopeBar{padding:16px!important;gap:12px!important}
@@ -428,18 +441,18 @@
 .inventoryDashboard .healthKpi>div>small,.inventoryAttentionPanel p,.inventoryAttentionPanel header>span,.healthStatusPercent,.healthCardNote,.healthActivityLegend{color:#425b79!important}
 
 /* Use the same inset for icon-to-edge and icon-to-title spacing. Color lives in accents, not full card fills. */
-.inventoryDashboard .healthKpis>.healthKpi.blue{border-color:#d4e4fa!important}
-.inventoryDashboard .healthKpis>.healthKpi.warn{border-color:#eddfc5!important}
-.inventoryDashboard .healthKpis>.healthKpi.good{border-color:#cfe8dc!important}
-.inventoryDashboard .healthKpis>.healthKpi.bad{border-color:#efd3d6!important}
-.inventoryDashboard .healthKpi.blue .healthIcon{color:#2463c4;background:#e6efff;border-color:#ccdefb}
-.inventoryDashboard .healthKpi.warn .healthIcon{color:#a76b0c;background:#fff0d5;border-color:#f1dbb2}
-.inventoryDashboard .healthKpi.good .healthIcon{color:#117f59;background:#e2f5e9;border-color:#c6e8d4}
-.inventoryDashboard .healthKpi.bad .healthIcon{color:#b43d48;background:#fde9eb;border-color:#f1cdd3}
-.healthCardIcon{color:#275fae;background:#e9f1ff;border-color:#d5e4fa}
-.healthCardIcon[data-icon="encryption"],.healthCardIcon[data-icon="integrity"]{color:#087d70;background:#e2f4ee;border-color:#cce9df}
+.inventoryDashboard .healthKpis>.healthKpi.blue{border-color:#bed4f2!important}
+.inventoryDashboard .healthKpis>.healthKpi.warn{border-color:#e4cfaa!important}
+.inventoryDashboard .healthKpis>.healthKpi.good{border-color:#b9ddca!important}
+.inventoryDashboard .healthKpis>.healthKpi.bad{border-color:#e7bcc2!important}
+.inventoryDashboard .healthKpi.blue .healthIcon{color:#205ab9;background:#dce9ff;border-color:#bcd3f9}
+.inventoryDashboard .healthKpi.warn .healthIcon{color:#975d08;background:#ffedc8;border-color:#e9cf99}
+.inventoryDashboard .healthKpi.good .healthIcon{color:#0b7750;background:#d9f1e4;border-color:#b7dfc8}
+.inventoryDashboard .healthKpi.bad .healthIcon{color:#a92d3b;background:#fbe2e6;border-color:#e9b9c1}
+.healthCardIcon{color:#245bab;background:#e1ecfd;border-color:#c5d9f5}
+.healthCardIcon[data-icon="encryption"],.healthCardIcon[data-icon="integrity"]{color:#08766a;background:#d9f1e8;border-color:#bde3d5}
 .healthCardIcon[data-icon="activity"]{color:#3565b1;background:#e8f0fd;border-color:#d3e2f8}
-.healthCardIcon[data-icon="certificate"]{color:#7253ac;background:#f0ebfb;border-color:#e4daf6}
+.healthCardIcon[data-icon="certificate"]{color:#6948a5;background:#eae2fa;border-color:#d8c9f1}
 .inventoryAttentionGroup h3 svg{color:#3565a5}
 .inventoryAttentionRow .inventoryFindingIcon{color:#526f90}
 .inventoryAttentionRow.bad .inventoryFindingIcon{color:#bb3845}
@@ -452,6 +465,9 @@
   padding:var(--card-inset)!important;
   border-radius:16px!important;
   min-width:0;
+  background:var(--dash-surface)!important;
+  border-color:var(--dash-border)!important;
+  box-shadow:var(--dash-card-shadow)!important;
 }
 .inventoryDashboard .dashboardCategory .standardInsightCard>.unifiedCardHeader{
   display:flex!important;
@@ -528,9 +544,9 @@
 }
 .inventoryDashboard .dashboardCategory .standardInsightCard .unifiedCardIcon[data-icon="quality"],
 .inventoryDashboard .dashboardCategory .standardInsightCard .unifiedCardIcon[data-icon="join"],
-.inventoryDashboard .dashboardCategory .standardInsightCard .unifiedCardIcon[data-icon="management"]{color:#7253ac;background:#f0ebfb;border-color:#e4daf6}
+.inventoryDashboard .dashboardCategory .standardInsightCard .unifiedCardIcon[data-icon="management"]{color:#6948a5;background:#eae2fa;border-color:#d8c9f1}
 .inventoryDashboard .dashboardCategory .standardInsightCard .unifiedCardIcon[data-icon="android"],
-.inventoryDashboard .dashboardCategory .standardInsightCard .unifiedCardIcon[data-icon="cellular"]{color:#087d70;background:#e2f4ee;border-color:#cce9df}
+.inventoryDashboard .dashboardCategory .standardInsightCard .unifiedCardIcon[data-icon="cellular"]{color:#08766a;background:#d9f1e8;border-color:#bde3d5}
 .inventoryDashboard .dashboardCategory .standardInsightCard .unifiedCardIcon[data-icon="signals"]{color:#a76b0c;background:#fff0d5;border-color:#f1dbb2}
 @media(min-width:1101px) and (max-width:1450px){
   .inventoryDashboard .dashboardCategory .standardInsightCard{--card-inset:22px}
@@ -539,4 +555,45 @@
   .inventoryDashboard .dashboardCategory .standardInsightCard{--card-inset:18px}
   .inventoryDashboard .dashboardCategory .standardInsightCard .unifiedCardHeaderAside{align-self:flex-start;max-width:100%;margin-left:0}
   .inventoryDashboard .dashboardCategory .standardInsightCard>.windowsLifecycleHead.unifiedCardHeader{flex-wrap:wrap}
+}
+
+/* Consistent content insets: rows are part of the card, not edge-to-edge
+   controls. Chart layouts keep their existing columns and proportional bars. */
+.inventoryDashboard .dashboardCategory .standardInsightCard .distributionList,
+.inventoryDashboard .dashboardCategory .standardInsightCard .platformSignalList{
+  gap:var(--dash-content-row-gap)!important;
+}
+.inventoryDashboard .dashboardCategory .standardInsightCard .distributionList>:is(div,button),
+.inventoryDashboard .dashboardCategory .standardInsightCard .platformSignalList>:is(div,button){
+  padding:var(--dash-content-row-inset)!important;
+  box-sizing:border-box;
+  min-width:0;
+  border-radius:10px;
+}
+.inventoryDashboard .dashboardCategory .standardInsightCard :is(.hardwareDonutLayout,.usersDonutLayout) .distributionList>:is(div,button){
+  padding:var(--dash-legend-row-inset)!important;
+}
+.inventoryDashboard .dashboardCategory .standardInsightCard .distributionList .truncate{
+  min-width:0!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere;
+  text-overflow:clip!important;
+  color:var(--dash-text)!important;
+}
+.inventoryDashboard .dashboardCategory .standardInsightCard .distributionList small{
+  color:var(--dash-muted)!important;
+}
+.inventoryDashboard .dashboardCategory .standardInsightCard .distributionList>button:not(:disabled):hover,
+.inventoryDashboard .dashboardCategory .standardInsightCard .distributionList>.dashboardDrillRow:hover,
+.inventoryDashboard .dashboardCategory .standardInsightCard .platformSignalList>button:not(:disabled):hover{
+  background:var(--dash-hover)!important;
+}
+.inventoryDashboard .dashboardCategory .standardInsightCard .distributionList>button:focus-visible,
+.inventoryDashboard .dashboardCategory .standardInsightCard .distributionList>.dashboardDrillRow:focus-visible,
+.inventoryDashboard .dashboardCategory .standardInsightCard .platformSignalList>button:focus-visible{
+  outline:2px solid #3978cc;
+  outline-offset:2px;
+}
+@media(max-width:760px){
+  .inventoryDashboard{--dash-content-row-inset:10px;--dash-legend-row-inset:8px}
 }
