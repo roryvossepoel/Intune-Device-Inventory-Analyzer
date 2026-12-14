@@ -350,20 +350,20 @@
 .healthOverviewGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
 .healthOverviewSecondary{grid-template-columns:repeat(2,minmax(0,1fr))}
 .healthOverviewSecondary.singleCard{grid-template-columns:1fr}
-.healthOverviewCard{min-width:0;min-height:0;background:#fff;border:1px solid #dce6f1;border-radius:16px;padding:26px;box-shadow:0 4px 12px rgba(19,57,103,.035);display:flex;flex-direction:column;gap:16px}
-.healthOverviewHead{display:flex;align-items:flex-start;gap:14px;min-height:48px;margin:0;padding:0}
+.healthOverviewCard{min-width:0;min-height:0;background:#fff;border:1px solid #dce6f1;border-radius:16px;padding:28px;box-shadow:0 4px 12px rgba(19,57,103,.035);display:flex;flex-direction:column;gap:18px}
+.healthOverviewHead{display:flex;align-items:flex-start;gap:16px;min-height:48px;margin:0;padding:0}
 .healthOverviewHead>div{min-width:0}
 .healthOverviewHead h2{font-size:19px;line-height:1.3;font-weight:650;letter-spacing:-.25px;color:#0b1f44;margin:0 0 4px}
 .healthOverviewHead p{font-size:14px;line-height:1.45;color:#526b85;margin:0}
 .healthCardIcon{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:10px;background:#edf3fa;color:#42658e;border:1px solid #dbe6f2}
 .healthCardIcon svg{display:block;width:22px;height:22px}
-.healthDonutLayout{display:grid;grid-template-columns:146px minmax(0,1fr);align-items:center;align-content:center;gap:20px;flex:1 0 auto;min-width:0;padding:4px 0 8px}
+.healthDonutLayout{display:grid;grid-template-columns:146px minmax(0,1fr);align-items:center;align-content:center;gap:22px;flex:1 0 auto;min-width:0;padding:6px 0 10px}
 .healthStatusDonut{width:146px;height:146px;border-radius:50%;display:grid;place-items:center;margin:0 auto}
 .healthStatusDonut>div{width:76%;height:76%;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .healthStatusDonut strong{font-size:25px;line-height:1.15;font-weight:700;color:#0b1f44;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
 .healthStatusDonut>div>span{font-size:13px;color:#526b85}
-.healthStatusRows,.healthActivityRows{display:flex;flex-direction:column;gap:5px;min-width:0}
-.healthStatusRow,.healthActivityRow{display:grid;align-items:center;text-align:left;gap:8px 10px;width:100%;min-width:0;padding:8px 0;border:0;border-radius:7px;background:transparent;color:#173a63;font:inherit;cursor:pointer}
+.healthStatusRows,.healthActivityRows{display:flex;flex-direction:column;gap:7px;min-width:0}
+.healthStatusRow,.healthActivityRow{display:grid;align-items:center;text-align:left;gap:8px 10px;width:100%;min-width:0;box-sizing:border-box;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:#173a63;font:inherit;cursor:pointer}
 .healthStatusRow{grid-template-columns:9px minmax(0,1fr) auto minmax(43px,auto)}
 .healthStatusDot{width:9px;height:9px;border-radius:50%}
 .healthStatusLabel{font-size:14px;font-weight:500;line-height:1.4;overflow-wrap:normal;white-space:normal}
@@ -380,30 +380,31 @@
 .healthActivityLegend{display:flex;gap:8px 14px;flex-wrap:wrap;font-size:13px;color:#526b85;line-height:1.4}
 .healthActivityLegend span{display:inline-flex;align-items:center;gap:6px}
 .healthActivityLegend i{width:9px;height:9px;border-radius:50%}
-.healthCardNote{font-size:13px;line-height:1.5;color:#526b85;border-top:1px solid #e8edf2;padding-top:14px;margin:0}
-.healthOverviewSecondary .healthStatusRow{padding:7px 0}
+.healthCardNote{font-size:13px;line-height:1.5;color:#526b85;border-top:1px solid #e8edf2;padding-top:16px;margin:0}
+.healthOverviewSecondary .healthStatusRow{padding:10px 14px}
 .healthOverviewSecondary .healthCardNote{margin-top:auto}
-.healthOverviewSecondary .healthOverviewCard{gap:16px}
-.healthOverviewSecondary .healthStatusRows{gap:6px}
+.healthOverviewSecondary .healthOverviewCard{gap:18px}
+.healthOverviewSecondary .healthStatusRows{gap:8px}
 .healthDonutLayout .healthStatusRows{gap:7px}
-.healthActivityRows{gap:6px}
-.healthActivityRow{padding:7px 0}
-.healthOverviewSecondary .healthCardNote{padding-top:13px}
-@media(min-width:1101px) and (max-width:1450px){.healthDonutLayout{grid-template-columns:112px minmax(0,1fr);gap:10px}.healthStatusDonut{width:112px;height:112px}.healthStatusDonut strong{font-size:23px}.healthOverviewCard{padding:20px}.healthStatusRow{column-gap:8px}}
+.healthDonutLayout .healthStatusRow{padding:10px 8px}
+.healthActivityRows{gap:7px}
+.healthActivityRow{padding:10px 12px}
+.healthOverviewSecondary .healthCardNote{padding-top:16px}
+@media(min-width:1101px) and (max-width:1450px){.healthDonutLayout{grid-template-columns:112px minmax(0,1fr);gap:10px}.healthStatusDonut{width:112px;height:112px}.healthStatusDonut strong{font-size:23px}.healthOverviewCard{padding:22px}.healthStatusRow{column-gap:8px}.healthDonutLayout .healthStatusRow{padding-inline:6px}}
 @media(max-width:1100px){.healthOverviewGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.healthOverviewGrid:not(.healthOverviewSecondary)>.healthOverviewCard:last-child{grid-column:1/-1}.healthOverviewSecondary.singleCard{grid-template-columns:1fr}}
-@media(max-width:760px){.healthOverviewGrid{grid-template-columns:1fr}.healthOverviewCard{padding:16px}.healthDonutLayout{grid-template-columns:112px minmax(0,1fr);gap:12px}.healthStatusDonut{width:112px;height:112px}.healthStatusDonut strong{font-size:23px}}
+@media(max-width:760px){.healthOverviewGrid{grid-template-columns:1fr}.healthOverviewCard{padding:18px}.healthOverviewSecondary .healthStatusRow,.healthActivityRow{padding-inline:10px}.healthDonutLayout{grid-template-columns:112px minmax(0,1fr);gap:12px}.healthStatusDonut{width:112px;height:112px}.healthStatusDonut strong{font-size:23px}}
 @media(max-width:420px){.healthDonutLayout{grid-template-columns:1fr;gap:14px}.healthStatusDonut{margin:0 auto 6px}}
 
 /* Shared spacing rhythm for the dashboard's overview and actionable findings. */
 .inventoryDashboard .healthKpis{gap:20px!important}
 .inventoryDashboard .healthKpis>.healthKpi{padding:24px!important;gap:18px!important}
 .workspace .inventoryScopeBar{padding:18px 22px!important;gap:18px!important}
-.inventoryDashboard .inventoryAttentionPanel{padding:26px!important;border-radius:16px}
+.inventoryDashboard .inventoryAttentionPanel{padding:28px!important;border-radius:16px}
 .inventoryDashboard .inventoryAttentionPanel>header{margin-bottom:24px!important}
 .inventoryDashboard .inventoryAttentionGroups{gap:26px!important}
 .inventoryDashboard .inventoryAttentionGroup h3{margin-bottom:14px!important}
-.inventoryDashboard .inventoryAttentionList{gap:10px!important}
-.inventoryDashboard .inventoryAttentionRow{padding:13px 15px!important;gap:12px!important;min-height:48px;border-radius:10px;background:#f8fafc;border:1px solid #e8eef5}
+.inventoryDashboard .inventoryAttentionList{gap:12px!important}
+.inventoryDashboard .inventoryAttentionRow{padding:15px 18px!important;gap:12px!important;min-height:52px;border-radius:12px;background:#f8fafc;border:1px solid #e8eef5}
 .inventoryDashboard .inventoryAttentionRow:hover{background:#edf5ff;border-color:#acc9e8}
 .inventoryDashboard .inventoryAttentionRow b{flex:none;white-space:nowrap}
 .inventoryDashboard .inventoryAttentionText strong{font-weight:550;overflow-wrap:break-word}
@@ -414,6 +415,6 @@
   .inventoryDashboard .healthKpis>.healthKpi{padding:16px!important;gap:12px!important}
   .inventoryDashboard .inventoryAttentionPanel{padding:16px!important}
   .inventoryDashboard .inventoryAttentionGroups{gap:16px!important}
-  .inventoryDashboard .inventoryAttentionRow{padding:10px!important;gap:8px!important}
+  .inventoryDashboard .inventoryAttentionRow{padding:12px!important;gap:8px!important}
   .healthOverview,.healthOverviewGrid{gap:16px}
 }
