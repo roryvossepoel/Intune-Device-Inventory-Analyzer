@@ -1,6 +1,7 @@
 import DashboardSection from './DashboardSection';
 import WindowsLifecycle from './WindowsLifecycle';
-import EncryptionCard, { securityAttention } from './SecurityInsights';
+import HealthSecurity from './HealthSecurity';
+import type { HealthSelection } from './HealthSecurity';
 import { getWindowsIntelligence, windowsReferenceDate } from './deviceIntelligence';
 import { appleDeviceFamily, cellularCapability, hardwareType } from './hardwareClassification';
 import type { Device } from './types';
@@ -87,12 +88,9 @@ function versionPositionRows(rows:Row[]):Row[]{
 function versionCount(rows:Row[]){return rows.filter(([label])=>!/^unknown$/i.test(label)).length}
 function hasKnownRows(rows:Row[]){return rows.some(([label,count])=>count>0&&!/^unknown$/i.test(label)&&!/^other \/ unknown$/i.test(label))}
 
-export default function DashboardSections({devices,allDevices,total,compliance,compliant,noncompliant,grace,stale,platform,drill,assessmentTime=Date.now(),summary=summarizeInventory(devices,assessmentTime)}:{assessmentTime?:number;summary?:InventorySummary;devices:Device[];allDevices:Device[];total:number;compliance:Row[];compliant:number;noncompliant:number;grace:number;stale:number;platform:string|null;drill:Drill}){
+export default function DashboardSections({devices,allDevices,total,compliance,compliant,noncompliant,grace,stale,platform,drill,assessmentTime=Date.now(),summary=summarizeInventory(devices,assessmentTime),onInspect}:{onInspect:(selection:HealthSelection)=>void;assessmentTime?:number;summary?:InventorySummary;devices:Device[];allDevices:Device[];total:number;compliance:Row[];compliant:number;noncompliant:number;grace:number;stale:number;platform:string|null;drill:Drill}){
   const daysSince=(value:string|null)=>inventoryAge(value,assessmentTime);
   const daysOld=(value:string)=>inventoryAge(value,assessmentTime);
-  const security=securityAttention(devices);
-  const compliancePct=total?compliant/total*100:0;
-  const complianceTone:SecurityTone=compliancePct>=90?'good':compliancePct>=75?'warn':'bad';
   const windows=platformDevices(allDevices,platform,'windows',devices);
   const android=platformDevices(allDevices,platform,'android',devices);
   const apple=platformDevices(allDevices,platform,'applemobile',devices);
@@ -171,8 +169,6 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
   const linuxVersions=countValues(linux.map(d=>clean(d.osVersion)));
   const applePhoneVersions=countValues(apple.filter(d=>appleDeviceFamily(d)==='iPhone').map(d=>clean(d.osVersion)));
   const appleTabletVersions=countValues(apple.filter(d=>appleDeviceFamily(d)==='iPad').map(d=>clean(d.osVersion)));
-  const mobile=[...android,...apple];
-  const integrityRows=countValues(mobile.map(d=>{const state=rawValue(d,[/^Jailbroken$/i,/^Rooted$/i]).toLowerCase();return state==='true'?'Reported compromised':state==='false'?'Reported not compromised':'Unknown'}));
   const macPosition=versionPositionRows(macosVersions);
 
   const windowsSkus=countValues(windows.map(sku));
@@ -229,13 +225,8 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
   ];
 
   return <>
-    <DashboardSection icon="security" title="Health & Security" subtitle="Compliance, protection and security signals across the managed inventory.">
-      <div className="dashboardMainGrid securityMainGrid">
-        <Card title="Compliance status" subtitle="Current device compliance state" tone={complianceTone}><Donut total={total} items={compliance} center={`${compliancePct.toFixed(1)}%`} label="compliant"/><Distribution rows={compliance} total={total} onClick={label=>drill('compliance','Compliance',label)}/></Card>
-        <EncryptionCard devices={devices} onEncrypted={()=>drill('encryption','Encryption','true')} onNotEncrypted={()=>security.notEncrypted&&drill('encryption','Encryption','false')} onUnknown={()=>security.unknownEncryption&&drill('encryption','Encryption','Unknown')}/>
-        <Card title="Compliance by activity" subtitle="Compliance rate within each check-in group"><div className="distributionList">{(['active','inactive','unknown'] as const).map(state=>{const n=summary.activity[state],values=summary.complianceByActivity[state],label=state==='active'?'Recently active':state==='inactive'?'Inactive':'Unknown check-in';return <div key={state}><span className="distributionDot dot0"/><span className="truncate" title={label}>{label}</span><strong>{fmt(values.compliant)} / {fmt(n)}</strong><small>{n?pct(values.compliant,n):'—'}</small><i><b style={{width:pct(values.compliant,n)}}/></i></div>})}</div><p className="dashboardListNote">{fmt(summary.complianceByActivity.active.noncompliant)} recently active noncompliant · {fmt(summary.complianceByActivity.inactive.noncompliant)} inactive noncompliant</p></Card>
-      </div>
-      <div className="extendedInsightGrid twoInsightGrid"><Card title="Management certificates" subtitle="Reported certificate expiration relative to assessment time"><Distribution rows={[["Expired",summary.certificates.expired],["Expires within 30 days",summary.certificates.due30],["Valid for over 30 days",summary.certificates.valid],["Unknown",summary.certificates.unknown]]} total={total}/></Card>{mobile.length>0&&<Card title="Mobile device integrity" subtitle="Reported jailbreak / root state. Unknown does not imply safe"><Distribution rows={integrityRows} total={mobile.length} showZero/></Card>}</div>
+    <DashboardSection icon="security" title="Health & Security" subtitle="Compliance, encryption and reported security status across the selected inventory.">
+      <HealthSecurity devices={devices} summary={summary} assessmentTime={assessmentTime} onInspect={onInspect}/>
     </DashboardSection>
 
     <DashboardSection icon="activity" title="Inventory & Activity" subtitle="Inventory freshness, device activity and data-quality signals.">
