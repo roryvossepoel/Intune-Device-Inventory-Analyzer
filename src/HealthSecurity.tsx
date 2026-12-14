@@ -8,7 +8,7 @@ type Inspect=(selection:HealthSelection)=>void;
 type Tone='good'|'bad'|'warn'|'neutral';
 type Icon='compliance'|'encryption'|'activity'|'certificate'|'integrity';
 type Segment={label:string;deviceIds:string[];tone:Tone};
-const colors:Record<Tone,string>={good:'#16865f',bad:'#c34c50',warn:'#bd861e',neutral:'#a0adbd'};
+const colors:Record<Tone,string>={good:'#12855c',bad:'#c74450',warn:'#bb7c14',neutral:'#8796a8'};
 const fmt=(n:number)=>n.toLocaleString();
 const percent=(n:number,total:number)=>total?new Intl.NumberFormat(undefined,{style:'percent',maximumFractionDigits:1}).format(n/total):'—';
 function rate(n:number,total:number){
@@ -26,7 +26,7 @@ function CardIcon({name}:{name:Icon}){
     certificate:<><path d="M13 3H5v18h7M13 3v6h6l-6-6M19 9v3M8 7h2M8 12h4"/><circle cx="17" cy="16" r="3"/><path d="m15 18.5-1 3 3-1 3 1-1-3"/></>,
     integrity:<><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M10 18.5h4M12 6l-4 1.5v3c0 2.5 1.5 4 4 5 2.5-1 4-2.5 4-5v-3L12 6Z"/><path d="m10.5 10.5 1 1 2-2"/></>
   };
-  return <span className="healthCardIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg></span>;
+  return <span className="healthCardIcon" data-icon={name} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg></span>;
 }
 
 function Card({title,subtitle,icon,children}:{title:string;subtitle:string;icon:Icon;children:ReactNode}){
