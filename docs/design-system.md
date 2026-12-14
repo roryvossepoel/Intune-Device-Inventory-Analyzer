@@ -78,7 +78,8 @@ Use consistent outline SVG icons with semantic meaning, a 24 × 24 viewBox and a
 ## 6. Implementation and review
 
 Existing references:
-- `src/dashboard-finalization.css`: current reading scale, health cards, overview and spacing.
+- `src/InsightCardHeader.tsx`: shared dashboard card header with semantic icon library. Use this for new insight cards; do not create an independent header.
+- `src/dashboard-finalization.css`: current reading scale, common card header geometry, health cards, overview and spacing.
 - `src/HealthSecurity.tsx`: status palette, card headers and exact device drill-through.
 - `src/AppV2.tsx`: KPI, scope and attention overview.
 - `vite.config.ts`: minimum font-size build rule.
