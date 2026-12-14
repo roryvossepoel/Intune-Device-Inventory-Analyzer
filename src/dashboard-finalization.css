@@ -350,8 +350,8 @@
 .healthOverviewGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
 .healthOverviewSecondary{grid-template-columns:repeat(2,minmax(0,1fr))}
 .healthOverviewSecondary.singleCard{grid-template-columns:1fr}
-.healthOverviewCard{min-width:0;min-height:0;background:#fff;border:1px solid #dce6f1;border-radius:16px;padding:28px;box-shadow:0 4px 12px rgba(19,57,103,.035);display:flex;flex-direction:column;gap:18px}
-.healthOverviewHead{display:flex;align-items:flex-start;gap:16px;min-height:48px;margin:0;padding:0}
+.healthOverviewCard{--card-inset:24px;min-width:0;min-height:0;background:#fff;border:1px solid #dce6f1;border-radius:16px;padding:var(--card-inset);box-shadow:0 4px 12px rgba(19,57,103,.035);display:flex;flex-direction:column;gap:18px}
+.healthOverviewHead{display:flex;align-items:flex-start;gap:var(--card-inset);min-height:48px;margin:0;padding:0}
 .healthOverviewHead>div{min-width:0}
 .healthOverviewHead h2{font-size:19px;line-height:1.3;font-weight:650;letter-spacing:-.25px;color:#0b1f44;margin:0 0 4px}
 .healthOverviewHead p{font-size:14px;line-height:1.45;color:#526b85;margin:0}
@@ -390,14 +390,18 @@
 .healthActivityRows{gap:7px}
 .healthActivityRow{padding:10px 12px}
 .healthOverviewSecondary .healthCardNote{padding-top:16px}
-@media(min-width:1101px) and (max-width:1450px){.healthDonutLayout{grid-template-columns:112px minmax(0,1fr);gap:10px}.healthStatusDonut{width:112px;height:112px}.healthStatusDonut strong{font-size:23px}.healthOverviewCard{padding:22px}.healthStatusRow{column-gap:8px}.healthDonutLayout .healthStatusRow{padding-inline:6px}}
+@media(min-width:1101px) and (max-width:1450px){.healthDonutLayout{grid-template-columns:112px minmax(0,1fr);gap:10px}.healthStatusDonut{width:112px;height:112px}.healthStatusDonut strong{font-size:23px}.healthOverviewCard{--card-inset:22px}.healthStatusRow{column-gap:8px}.healthDonutLayout .healthStatusRow{padding-inline:6px}}
 @media(max-width:1100px){.healthOverviewGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.healthOverviewGrid:not(.healthOverviewSecondary)>.healthOverviewCard:last-child{grid-column:1/-1}.healthOverviewSecondary.singleCard{grid-template-columns:1fr}}
-@media(max-width:760px){.healthOverviewGrid{grid-template-columns:1fr}.healthOverviewCard{padding:18px}.healthOverviewSecondary .healthStatusRow,.healthActivityRow{padding-inline:10px}.healthDonutLayout{grid-template-columns:112px minmax(0,1fr);gap:12px}.healthStatusDonut{width:112px;height:112px}.healthStatusDonut strong{font-size:23px}}
+@media(max-width:760px){.healthOverviewGrid{grid-template-columns:1fr}.healthOverviewCard{--card-inset:18px}.healthOverviewSecondary .healthStatusRow,.healthActivityRow{padding-inline:10px}.healthDonutLayout{grid-template-columns:112px minmax(0,1fr);gap:12px}.healthStatusDonut{width:112px;height:112px}.healthStatusDonut strong{font-size:23px}}
 @media(max-width:420px){.healthDonutLayout{grid-template-columns:1fr;gap:14px}.healthStatusDonut{margin:0 auto 6px}}
 
 /* Shared spacing rhythm for the dashboard's overview and actionable findings. */
 .inventoryDashboard .healthKpis{gap:20px!important}
-.inventoryDashboard .healthKpis>.healthKpi{padding:24px!important;gap:18px!important}
+.inventoryDashboard .healthKpis>.healthKpi{--kpi-inset:18px;padding:var(--kpi-inset)!important;gap:var(--kpi-inset)!important;min-height:0!important;align-items:flex-start!important;box-shadow:0 3px 10px rgba(19,57,103,.035)!important}
+.inventoryDashboard .healthKpi>div{min-width:0;flex:1}
+.inventoryDashboard .healthKpi>div>strong{margin:4px 0!important}
+.inventoryDashboard .healthKpi>div>small{display:block;line-height:1.4!important}
+.inventoryDashboard .healthKpi .healthIcon{width:48px;height:48px;flex:0 0 48px;border-radius:12px}
 .workspace .inventoryScopeBar{padding:18px 22px!important;gap:18px!important}
 .inventoryDashboard .inventoryAttentionPanel{padding:28px!important;border-radius:16px}
 .inventoryDashboard .inventoryAttentionPanel>header{margin-bottom:24px!important}
@@ -412,7 +416,7 @@
 @media(max-width:760px){
   .workspace .inventoryScopeBar{padding:16px!important;gap:12px!important}
   .inventoryDashboard .healthKpis{gap:12px!important}
-  .inventoryDashboard .healthKpis>.healthKpi{padding:16px!important;gap:12px!important}
+  .inventoryDashboard .healthKpis>.healthKpi{--kpi-inset:16px}
   .inventoryDashboard .inventoryAttentionPanel{padding:16px!important}
   .inventoryDashboard .inventoryAttentionGroups{gap:16px!important}
   .inventoryDashboard .inventoryAttentionRow{padding:12px!important;gap:8px!important}
@@ -422,3 +426,21 @@
 /* Browser-default small text also follows the shared reading scale. */
 :where(small){font-size:14px}
 .inventoryDashboard .healthKpi>div>small,.inventoryAttentionPanel p,.inventoryAttentionPanel header>span,.healthStatusPercent,.healthCardNote,.healthActivityLegend{color:#425b79!important}
+
+/* Use the same inset for icon-to-edge and icon-to-title spacing. Color lives in accents, not full card fills. */
+.inventoryDashboard .healthKpis>.healthKpi.blue{border-color:#d4e4fa!important}
+.inventoryDashboard .healthKpis>.healthKpi.warn{border-color:#eddfc5!important}
+.inventoryDashboard .healthKpis>.healthKpi.good{border-color:#cfe8dc!important}
+.inventoryDashboard .healthKpis>.healthKpi.bad{border-color:#efd3d6!important}
+.inventoryDashboard .healthKpi.blue .healthIcon{color:#2463c4;background:#e6efff;border-color:#ccdefb}
+.inventoryDashboard .healthKpi.warn .healthIcon{color:#a76b0c;background:#fff0d5;border-color:#f1dbb2}
+.inventoryDashboard .healthKpi.good .healthIcon{color:#117f59;background:#e2f5e9;border-color:#c6e8d4}
+.inventoryDashboard .healthKpi.bad .healthIcon{color:#b43d48;background:#fde9eb;border-color:#f1cdd3}
+.healthCardIcon{color:#275fae;background:#e9f1ff;border-color:#d5e4fa}
+.healthCardIcon[data-icon="encryption"],.healthCardIcon[data-icon="integrity"]{color:#087d70;background:#e2f4ee;border-color:#cce9df}
+.healthCardIcon[data-icon="activity"]{color:#3565b1;background:#e8f0fd;border-color:#d3e2f8}
+.healthCardIcon[data-icon="certificate"]{color:#7253ac;background:#f0ebfb;border-color:#e4daf6}
+.inventoryAttentionGroup h3 svg{color:#3565a5}
+.inventoryAttentionRow .inventoryFindingIcon{color:#526f90}
+.inventoryAttentionRow.bad .inventoryFindingIcon{color:#bb3845}
+.inventoryAttentionRow.warn .inventoryFindingIcon{color:#ad7111}
