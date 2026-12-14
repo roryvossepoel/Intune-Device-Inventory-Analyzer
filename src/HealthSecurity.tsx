@@ -1,7 +1,7 @@
 import InsightCardHeader from './InsightCardHeader';
 import type { ReactNode } from 'react';
 import type { Device } from './types';
-import { activityState, certificateState, mobileIntegrityState, reportedEncryption } from './inventoryIntelligence';
+import { activityState, certificateState, complianceKey, mobileIntegrityState, reportedEncryption } from './inventoryIntelligence';
 import type { InventorySummary } from './inventoryIntelligence';
 
 export type HealthSelection={label:string;detail:string;deviceIds:string[]};
@@ -17,7 +17,6 @@ function rate(n:number,total:number){
 }
 const width=(n:number,total:number)=>total?n/total*100:0;
 const segment=(label:string,tone:Tone,devices:Device[]):Segment=>({label,tone,deviceIds:devices.map(d=>d.id)});
-const complianceKey=(d:Device)=>(d.compliance??'').trim().toLowerCase().replace(/[\s_-]/g,'');
 
 function Card({title,subtitle,icon,children}:{title:string;subtitle:string;icon:Icon;children:ReactNode}){
   return <article className="healthOverviewCard standardInsightCard"><InsightCardHeader title={title} subtitle={subtitle} icon={icon} className="healthOverviewHead"/>{children}</article>;
@@ -59,19 +58,20 @@ export default function HealthSecurity({devices,summary,assessmentTime,onInspect
     <div className="healthOverviewGrid">
       <Card title="Compliance status" subtitle="Reported device compliance state" icon="compliance">
         <div className="healthDonutLayout"><StatusDonut rows={shownCompliance} total={total} headline={summary.compliant} label="compliant"/><StatusRows rows={shownCompliance} total={total} detail="Reported compliance status" onInspect={onInspect}/></div>
-        {!total&&<p className="healthCardNote">No devices in the selected scope.</p>}
+        <p className="healthCardNote healthDonutNote">{total?summary.grace?fmt(summary.grace)+' in grace period · not counted as compliant':'Compliance reflects the reported Intune device state.':'No devices in the selected scope.'}</p>
       </Card>
       <Card title="Encryption status" subtitle="Reported device encryption state" icon="encryption">
         <div className="healthDonutLayout"><StatusDonut rows={encryptionRows} total={total} headline={summary.encryption.encrypted} label="encrypted"/><StatusRows rows={encryptionRows} total={total} detail="Reported encryption status" onInspect={onInspect}/></div>
+        <p className="healthCardNote healthDonutNote">{total?fmt(total-summary.encryption.unknown)+' of '+fmt(total)+' devices report an encryption state.':'No devices in the selected scope.'}</p>
       </Card>
       <Card title="Compliance by activity" subtitle="Compliance rate within each check-in group" icon="activity">
         <div className="healthActivityRows">{(['active','inactive','unknown'] as const).map(state=>{
           const values=summary.complianceByActivity[state],n=summary.activity[state];
           const label=state==='active'?'Recently active':state==='inactive'?'Inactive':'Unknown check-in';
           const group=devices.filter(d=>activityState(d,assessmentTime)===state);
-          return <button type="button" className="healthActivityRow" key={state} disabled={!n} onClick={()=>onInspect({label,detail:'All devices in this check-in group',deviceIds:group.map(d=>d.id)})} aria-label={label+': '+fmt(values.compliant)+' compliant of '+fmt(n)+' devices. Inspect all devices in this group.'}><span>{label}</span><strong>{fmt(values.compliant)} / {fmt(n)}</strong><span className="healthStatusPercent">{rate(values.compliant,n)}</span><span className="healthActivityTrack" aria-hidden="true"><span style={{width:width(values.compliant,n)+'%',background:colors.good}}/><span style={{width:width(values.noncompliant,n)+'%',background:colors.bad}}/><span style={{width:width(values.other,n)+'%',background:colors.neutral}}/></span></button>;
+          return <button type="button" className="healthActivityRow" key={state} disabled={!n} onClick={()=>onInspect({label,detail:'All devices in this check-in group',deviceIds:group.map(d=>d.id)})} aria-label={label+': '+fmt(values.compliant)+' compliant of '+fmt(n)+' devices; '+fmt(values.noncompliant)+' noncompliant, '+fmt(values.grace)+' in grace period, '+fmt(values.other)+' other. Inspect all devices in this group.'}><span>{label}</span><strong>{fmt(values.compliant)} / {fmt(n)}</strong><span className="healthStatusPercent">{rate(values.compliant,n)}</span><span className="healthActivityTrack" aria-hidden="true"><span style={{width:width(values.compliant,n)+'%',background:colors.good}}/><span style={{width:width(values.noncompliant,n)+'%',background:colors.bad}}/><span style={{width:width(values.grace,n)+'%',background:colors.warn}}/><span style={{width:width(values.other,n)+'%',background:colors.neutral}}/></span></button>;
         })}</div>
-        <div className="healthActivityLegend">{(['good','bad','neutral'] as const).map((tone,i)=><span key={tone}><i style={{background:colors[tone]}}/>{['Compliant','Noncompliant','Other'][i]}</span>)}</div>
+        <div className="healthActivityLegend">{(['good','bad','warn','neutral'] as const).map((tone,i)=><span key={tone}><i style={{background:colors[tone]}}/>{['Compliant','Noncompliant','In grace period','Other'][i]}</span>)}</div>
         <p className="healthCardNote">{fmt(summary.complianceByActivity.active.noncompliant)} active noncompliant · {fmt(summary.complianceByActivity.inactive.noncompliant)} inactive noncompliant</p>
       </Card>
     </div>
