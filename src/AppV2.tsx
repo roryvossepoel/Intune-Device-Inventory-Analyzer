@@ -185,21 +185,31 @@ export default function AppV2(){
 
 function Overview({devices,summary,assessmentTime,compliance,activePlatform,drill,onFinding}:{devices:Device[];assessmentTime:number;summary:InventorySummary;compliance:[string,number][];activePlatform:string|null;drill:(field:NonNullable<Filter>['field'],label:string,value:string)=>void;onFinding:(id:FindingId)=>void}){
   const {total,compliant,noncompliant,grace,activity,complianceByActivity,encryption}=summary;
-  const percent=(n:number,d:number)=>d?(n/d*100).toFixed(1)+'%':'—';
+  const percent=(n:number,d:number)=>d?new Intl.NumberFormat(undefined,{style:'percent',minimumFractionDigits:1,maximumFractionDigits:1}).format(n/d):'—';
   const findings=summary.findings.filter(f=>f.deviceIds.length>0);
+  const groups:{title:string;icon:'security'|'management'|'inventory';ids:FindingId[]}[]=[
+    {title:'Security & updates',icon:'security',ids:['active-noncompliant','active-unencrypted','android-patch-old']},
+    {title:'Management health',icon:'management',ids:['certificate-expired','certificate-due','approval-pending','wipe-pending','critical-storage']},
+    {title:'Inventory hygiene',icon:'inventory',ids:['inactive-90','duplicate-serial','unknown-checkin']}
+  ];
+  const visibleGroups=groups.map(group=>({...group,items:group.ids.flatMap(id=>findings.filter(f=>f.id===id))})).filter(group=>group.items.length);
   return <div className="inventoryDashboard">
     <section className="healthKpis">
       <HealthKpi icon="devices" label="Managed devices" value={formatNumber(total)} note={formatNumber(activity.active)+' checked in within 30 days'} tone="blue"/>
       <HealthKpi icon="compliance" label="Compliance" value={percent(compliant,total)} note={percent(complianceByActivity.active.compliant,activity.active)+' among recently active devices'} tone={!total?'neutral':compliant/total>=.9?'good':compliant/total>=.75?'warn':'bad'}/>
       <HealthKpi icon="encryption" label="Reported encryption" value={percent(encryption.encrypted,total)} note={formatNumber(encryption.notEncrypted)+' not encrypted · '+formatNumber(encryption.unknown)+' unknown'} tone={encryption.notEncrypted?'warn':encryption.unknown||!total?'neutral':'good'}/>
-      <HealthKpi icon="inactive" label="Inactive devices" value={formatNumber(activity.inactive)} note={formatNumber(summary.stale90)+' over 90 days · '+formatNumber(activity.unknown)+' unknown'} tone={activity.inactive?'warn':activity.unknown?'neutral':'good'}/>
+      <HealthKpi icon="inactive" label="Inactive devices (>30 days)" value={formatNumber(activity.inactive)} note={formatNumber(summary.stale90)+' over 90 days · '+formatNumber(activity.unknown)+' unknown'} tone={activity.inactive?'warn':activity.unknown?'neutral':'good'}/>
     </section>
     <section className="inventoryAttentionPanel">
-      <header><div><h2>Attention required</h2><p>Actionable signals from the selected scope. Findings may overlap.</p></div><span>{findings.length} findings</span></header>
-      {findings.length?<div className="inventoryAttentionList">{findings.map(f=><button type="button" key={f.id} onClick={()=>onFinding(f.id)} className={'inventoryAttentionRow '+f.tone}><span className="inventoryAttentionDot" aria-hidden="true"/><span className="inventoryAttentionText"><strong>{f.label}</strong><small>{f.detail}</small></span><b>{formatNumber(f.deviceIds.length)}</b><span aria-hidden="true">›</span></button>)}</div>:<p className="inventoryAttentionEmpty">No matching findings in this scope. Unreported information does not establish that a device is healthy.</p>}
+      <header><div><h2>Attention required</h2><p>Select a finding to inspect matching devices. Findings may overlap.</p></div><span>{findings.length} findings</span></header>
+      {visibleGroups.length?<div className="inventoryAttentionGroups">{visibleGroups.map(group=><section className="inventoryAttentionGroup" key={group.title}><h3><AttentionGroupIcon name={group.icon}/>{group.title}</h3><div className="inventoryAttentionList">{group.items.map(f=><button type="button" key={f.id} onClick={()=>onFinding(f.id)} className={'inventoryAttentionRow '+f.tone} title={f.detail} aria-label={f.label+': '+formatNumber(f.deviceIds.length)+' devices. '+f.detail}><span className="inventoryAttentionDot" aria-hidden="true"/><span className="inventoryAttentionText"><strong>{f.label}</strong></span><b>{formatNumber(f.deviceIds.length)}</b><span aria-hidden="true">›</span></button>)}</div></section>)}</div>:<p className="inventoryAttentionEmpty">No matching findings in this scope. Unreported information does not establish that a device is healthy.</p>}
     </section>
     <DashboardSections devices={devices} assessmentTime={assessmentTime} summary={summary} allDevices={devices} total={total} compliance={compliance} compliant={compliant} noncompliant={noncompliant} grace={grace} stale={activity.inactive} platform={activePlatform} drill={drill}/>
   </div>;
+}
+
+function AttentionGroupIcon({name}:{name:'security'|'management'|'inventory'}){
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{name==='security'?<><path d="M12 3 5 6v5c0 4.5 2.9 7.3 7 9 4.1-1.7 7-4.5 7-9V6l-7-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></>:name==='management'?<><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-12 5h4m-4 3h7"/></>:<><rect x="3" y="4" width="14" height="10" rx="2"/><path d="M7 18h6m-3-4v4"/><rect x="17" y="9" width="4" height="10" rx="1"/></>}</svg>;
 }
 
 function HealthKpi({icon,label,value,note,tone}:{icon:'devices'|'compliance'|'lifecycle'|'inactive'|'encryption';label:string;value:string;note:string;tone:string}){return <article className={`healthKpi ${tone}`}><span className={`healthIcon ${icon}`}><KpiIcon name={icon}/></span><div><span>{label}</span><strong>{value}</strong><small>{note}</small></div></article>}
