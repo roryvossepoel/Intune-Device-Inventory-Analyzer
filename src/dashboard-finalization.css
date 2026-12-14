@@ -7,6 +7,9 @@
   --dash-final-body:14px;
   --dash-final-meta:14px;
   --dash-surface:#fff;
+  --dash-card-surface-bottom:#f8fbff;
+  --dash-card-surface:linear-gradient(180deg,var(--dash-surface) 0%,var(--dash-card-surface-bottom) 100%);
+  --dash-header-content-gap:22px;
   --dash-border:#cddbea;
   --dash-row-surface:#eff4fa;
   --dash-row-border:#dce6f0;
@@ -409,13 +412,13 @@
 
 /* Shared spacing rhythm for the dashboard's overview and actionable findings. */
 .inventoryDashboard .healthKpis{gap:20px!important}
-.inventoryDashboard .healthKpis>.healthKpi{--kpi-inset:18px;padding:var(--kpi-inset)!important;gap:var(--kpi-inset)!important;min-height:0!important;align-items:flex-start!important;box-shadow:var(--dash-card-shadow)!important}
+.inventoryDashboard .healthKpis>.healthKpi{--kpi-inset:18px;padding:var(--kpi-inset)!important;gap:var(--kpi-inset)!important;min-height:0!important;align-items:flex-start!important;background:var(--dash-card-surface)!important;box-shadow:var(--dash-card-shadow)!important}
 .inventoryDashboard .healthKpi>div{min-width:0;flex:1}
 .inventoryDashboard .healthKpi>div>strong{margin:4px 0!important}
 .inventoryDashboard .healthKpi>div>small{display:block;line-height:1.4!important}
 .inventoryDashboard .healthKpi .healthIcon{width:48px;height:48px;flex:0 0 48px;border-radius:12px}
 .workspace .inventoryScopeBar{padding:16px 22px!important;gap:18px!important;align-items:center}
-.inventoryDashboard .inventoryAttentionPanel{padding:28px!important;border-radius:16px;background:var(--dash-surface);border:1px solid var(--dash-border);box-shadow:var(--dash-card-shadow)}
+.inventoryDashboard .inventoryAttentionPanel{padding:28px!important;border-radius:16px;background:var(--dash-card-surface);border:1px solid var(--dash-border);box-shadow:var(--dash-card-shadow)}
 .inventoryDashboard .inventoryAttentionPanel>header{margin-bottom:24px!important}
 .inventoryDashboard .inventoryAttentionGroups{gap:26px!important}
 .inventoryDashboard .inventoryAttentionGroup h3{margin-bottom:14px!important;color:var(--dash-text)!important;font-weight:650!important}
@@ -465,7 +468,7 @@
   padding:var(--card-inset)!important;
   border-radius:16px!important;
   min-width:0;
-  background:var(--dash-surface)!important;
+  background:var(--dash-card-surface)!important;
   border-color:var(--dash-border)!important;
   box-shadow:var(--dash-card-shadow)!important;
 }
@@ -475,10 +478,10 @@
   justify-content:flex-start!important;
   gap:var(--card-inset)!important;
   min-height:48px!important;
-  margin:0 0 18px!important;
+  margin:0 0 var(--dash-header-content-gap)!important;
   padding:0!important;
 }
-.inventoryDashboard .dashboardCategory .standardInsightCard.healthOverviewCard>.unifiedCardHeader{margin:0!important}
+.inventoryDashboard .dashboardCategory .standardInsightCard.healthOverviewCard>.unifiedCardHeader{margin:0 0 calc(var(--dash-header-content-gap) - 18px)!important}
 .inventoryDashboard .dashboardCategory .standardInsightCard>.unifiedCardHeader::before,
 .inventoryDashboard .dashboardCategory .standardInsightCard>.unifiedCardHeader::after,
 .inventoryDashboard .dashboardCategory .standardInsightCard>.unifiedCardHeader .unifiedCardIcon::before,
