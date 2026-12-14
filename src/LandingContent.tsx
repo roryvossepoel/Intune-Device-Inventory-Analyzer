@@ -1,17 +1,17 @@
 import { demoPreviewStats } from './demoData';
 
-type Props={onOpenExport?:()=>void;onOpenDemo?:()=>void;onOpenReports?:()=>void;busy?:boolean;error?:string|null};
+type Props={onOpenExport?:()=>void;onOpenDemo?:()=>void;onOpenDevices?:()=>void;onOpenReports?:()=>void;busy?:boolean;error?:string|null};
 const demoFmt=(value:number)=>value.toLocaleString();
 const demoPct=(value:number)=>`${value.toFixed(1)}%`;
 
 
-export default function LandingContent({onOpenExport=()=>document.querySelector<HTMLInputElement>('input[type="file"]')?.click(),onOpenDemo=()=>document.querySelector<HTMLButtonElement>('.mainNav button')?.click(),onOpenReports=()=>document.querySelectorAll<HTMLButtonElement>('.mainNav button')[2]?.click(),busy=false,error=null}:Props={}){
+export default function LandingContent({onOpenExport=()=>document.querySelector<HTMLInputElement>('input[type="file"]')?.click(),onOpenDemo=()=>document.querySelector<HTMLButtonElement>('.mainNav button')?.click(),onOpenDevices=()=>document.querySelectorAll<HTMLButtonElement>('.mainNav button')[1]?.click(),onOpenReports=()=>document.querySelectorAll<HTMLButtonElement>('.mainNav button')[2]?.click(),busy=false,error=null}:Props={}){
   return <div className="idaHome">
     <section className="idaHero">
       <div className="idaHeroCopy">
         <span className="idaEyebrow"><i/> LOCAL-FIRST INTUNE INVENTORY ANALYSIS</span>
-        <h1>Turn Intune inventory into <em>answers you can act on.</em></h1>
-        <p>Open a native Microsoft Intune device inventory export and move from raw rows to a clear dashboard, device-level exploration and reusable management stories. Everything runs locally in your browser.</p>
+        <h1>Understand your <em>Intune inventory.</em></h1>
+        <p>Analyze a native Microsoft Intune CSV or ZIP export. Explore device health, hardware and lifecycle insights directly in your browser.</p>
         <div className="idaHeroActions"><button className="idaPrimary" onClick={onOpenExport}><UploadIcon/><span>Open Intune export</span></button><button className="idaSecondary idaDemoAction" onClick={onOpenDemo}><DemoInventoryIcon/><span>Explore demo inventory</span><b aria-hidden="true">→</b></button></div>
         <div className="idaHeroMeta"><span><ShieldIcon/>No upload or backend</span><span><FileIcon/>CSV or ZIP</span><span><CodeIcon/>Open source</span></div>
       </div>
@@ -26,14 +26,14 @@ export default function LandingContent({onOpenExport=()=>document.querySelector<
 
     <section className="idaHomeIntro">
       <span>ONE INVENTORY · THREE WAYS TO USE IT</span>
-      <h2>Built around the questions you actually ask.</h2>
-      <p>The Analyzer keeps overview, investigation and communication connected. Every high-level signal can lead back to the devices behind it.</p>
+      <h2>One inventory. Three ways to explore it.</h2>
+      <p>Start with the dashboard, drill down to individual devices or explore report previews.</p>
     </section>
 
-    <CardStyleComparison onOpenDemo={onOpenDemo} onOpenReports={onOpenReports}/>
+    <CapabilityOverview onOpenDemo={onOpenDemo} onOpenDevices={onOpenDevices} onOpenReports={onOpenReports}/>
 
     <section className="idaRealExamples">
-      <div className="idaRealExamplesCopy"><span>REAL ANALYZER BUILDING BLOCKS</span><h2>Examples come straight from the workspace.</h2><p>The homepage now reflects the same concepts you see after importing an inventory. No generic product mockups.</p><button onClick={onOpenDemo}>Open the complete demo <span>→</span></button></div>
+      <div className="idaRealExamplesCopy"><span>REAL ANALYZER BUILDING BLOCKS</span><h2>Explore key inventory insights.</h2><p>See the types of information available after importing an Intune device inventory.</p><button onClick={onOpenDemo}>Open the complete demo <span>→</span></button></div>
       <div className="idaExampleStack"><ExampleRow icon="shield" title="Encryption status" text="Encrypted, not encrypted and unknown states with direct drill-through." stat={demoPct(demoPreviewStats.encryptionPct)}/><ExampleRow icon="devices" title="Primary user coverage" text="See which devices have an identified primary user and which do not." stat="92.3%"/><ExampleRow icon="os" title="OS versions by platform" text="Windows, Android, iOS/iPadOS, macOS and Linux version distributions." stat="5 platforms"/><ExampleRow icon="activity" title="Check-in age" text="Find active devices and stale inventory without manually calculating dates." stat="30+ days"/></div>
     </section>
 
@@ -43,7 +43,7 @@ export default function LandingContent({onOpenExport=()=>document.querySelector<
     </section>
 
     <section className="idaReportsTeaser">
-      <div className="idaReportsTeaserCopy"><span>REPORTS · IN DEVELOPMENT</span><h2>Three ready-to-use stories from one inventory.</h2><p>The report format is designed for actual reuse: a short interpretation, the supporting visual and the underlying inventory context stay together.</p><div><ReportPoint title="Security posture" text="Compliance, encryption and activity in one management-ready story."/><ReportPoint title="Estate composition" text="Platform, manufacturer, model and OS-version standardization."/><ReportPoint title="Lifecycle & updates" text="Lifecycle exposure and update position by platform."/></div><button onClick={onOpenReports}>See the report preview <span>→</span></button></div>
+      <div className="idaReportsTeaserCopy"><span>REPORTS · IN DEVELOPMENT</span><h2>Three report previews from one inventory.</h2><p>The report format is designed for actual reuse: a short interpretation, the supporting visual and the underlying inventory context stay together.</p><div><ReportPoint title="Security posture" text="Compliance, encryption and activity in one management-ready story."/><ReportPoint title="Estate composition" text="Platform, manufacturer, model and OS-version standardization."/><ReportPoint title="Lifecycle & updates" text="Lifecycle exposure and update position by platform."/></div><button onClick={onOpenReports}>See the report preview <span>→</span></button></div>
       <ReportDocumentPreview/>
     </section>
 
@@ -54,21 +54,14 @@ export default function LandingContent({onOpenExport=()=>document.querySelector<
   </div>;
 }
 
-function CardStyleComparison({onOpenDemo,onOpenReports}:{onOpenDemo:()=>void;onOpenReports:()=>void}){
-  return <section className="idaCardStyleCompare" aria-label="Temporary card style comparison">
-    <VariantBlock label="CURRENT" name="Current style" className="idaVariantCurrent" onOpenDemo={onOpenDemo} onOpenReports={onOpenReports}/>
-    <VariantBlock label="OPTION 1" name="Calm" className="idaVariantCalm" onOpenDemo={onOpenDemo} onOpenReports={onOpenReports}/>
-    <VariantBlock label="OPTION 3" name="Tooling" className="idaVariantTooling" onOpenDemo={onOpenDemo} onOpenReports={onOpenReports}/>
-  </section>;
-}
-
-function VariantBlock({label,name,className,onOpenDemo,onOpenReports}:{label:string;name:string;className:string;onOpenDemo:()=>void;onOpenReports:()=>void}){
-  return <section className={`idaVariantBlock ${className}`}>
-    <header className="idaVariantHeader"><span>{label}</span><strong>{name}</strong></header>
+function CapabilityOverview({onOpenDemo,onOpenDevices,onOpenReports}:{onOpenDemo:()=>void;onOpenDevices:()=>void;onOpenReports:()=>void}){
+  return <section className="idaCardStyleCompare" aria-label="Analyzer capabilities">
+    <div className="idaVariantBlock idaVariantCurrent">
     <div className="idaCapabilityGrid idaCapabilityGridCompare">
       <CapabilityCard className="dashboard" eyebrow="01 · DASHBOARD" title="See the estate before you start digging" text="Compliance, encryption, activity, hardware, users, OS versions and lifecycle are organized into focused sections instead of one giant export." action="Explore dashboard" onClick={onOpenDemo}><DashboardMini/></CapabilityCard>
-      <CapabilityCard className="explorer" eyebrow="02 · DEVICE EXPLORER" title="Move from a percentage to the exact devices" text="Use fixed filters, dashboard drill-through, search and original Intune fields to inspect the inventory without losing the context behind the finding." action="Open Device Explorer" onClick={onOpenDemo}><ExplorerMini/></CapabilityCard>
+      <CapabilityCard className="explorer" eyebrow="02 · DEVICE EXPLORER" title="Move from a percentage to the exact devices" text="Use fixed filters, dashboard drill-through, search and original Intune fields to inspect the inventory without losing the context behind the finding." action="Open Device Explorer" onClick={onOpenDevices}><ExplorerMini/></CapabilityCard>
       <CapabilityCard className="reports" eyebrow="03 · REPORTS" title="Turn findings into a story, not another screenshot" text="Reports are being built around three reusable stories that combine plain-language interpretation with the graph or diagram that proves the point." action="Preview Reports" onClick={onOpenReports}><ReportMini/></CapabilityCard>
+    </div>
     </div>
   </section>;
 }
