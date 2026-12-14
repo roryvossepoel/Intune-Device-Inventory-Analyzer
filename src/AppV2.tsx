@@ -202,10 +202,27 @@ function Overview({devices,summary,assessmentTime,compliance,activePlatform,dril
     </section>
     <section className="inventoryAttentionPanel">
       <header><div><h2>Attention required</h2><p>Select a finding to inspect matching devices. Findings may overlap.</p></div><span>{findings.length} findings</span></header>
-      {visibleGroups.length?<div className="inventoryAttentionGroups">{visibleGroups.map(group=><section className="inventoryAttentionGroup" key={group.title}><h3><AttentionGroupIcon name={group.icon}/>{group.title}</h3><div className="inventoryAttentionList">{group.items.map(f=><button type="button" key={f.id} onClick={()=>onFinding(f.id)} className={'inventoryAttentionRow '+f.tone} title={f.detail} aria-label={f.label+': '+formatNumber(f.deviceIds.length)+' devices. '+f.detail}><span className="inventoryAttentionDot" aria-hidden="true"/><span className="inventoryAttentionText"><strong>{f.label}</strong></span><b>{formatNumber(f.deviceIds.length)}</b><span aria-hidden="true">›</span></button>)}</div></section>)}</div>:<p className="inventoryAttentionEmpty">No matching findings in this scope. Unreported information does not establish that a device is healthy.</p>}
+      {visibleGroups.length?<div className="inventoryAttentionGroups">{visibleGroups.map(group=><section className="inventoryAttentionGroup" key={group.title}><h3><AttentionGroupIcon name={group.icon}/>{group.title}</h3><div className="inventoryAttentionList">{group.items.map(f=><button type="button" key={f.id} onClick={()=>onFinding(f.id)} className={'inventoryAttentionRow '+f.tone} title={f.detail} aria-label={f.label+': '+formatNumber(f.deviceIds.length)+' devices. '+f.detail}><FindingIcon id={f.id}/><span className="inventoryAttentionText"><strong>{f.label}</strong></span><b>{formatNumber(f.deviceIds.length)}</b><span aria-hidden="true">›</span></button>)}</div></section>)}</div>:<p className="inventoryAttentionEmpty">No matching findings in this scope. Unreported information does not establish that a device is healthy.</p>}
     </section>
     <DashboardSections devices={devices} assessmentTime={assessmentTime} summary={summary} allDevices={devices} total={total} compliance={compliance} compliant={compliant} noncompliant={noncompliant} grace={grace} stale={activity.inactive} platform={activePlatform} drill={drill}/>
   </div>;
+}
+
+function FindingIcon({id}:{id:FindingId}){
+  const paths:Record<FindingId,ReactNode>={
+    'active-noncompliant':<><path d="M12 3 5 6v5c0 4.5 2.9 7.3 7 9 4.1-1.7 7-4.5 7-9V6l-7-3Z"/><path d="M12 8v4m0 3h.01"/></>,
+    'active-unencrypted':<><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2M12 15v2"/></>,
+    'android-patch-old':<><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M12 7v5l2 1.5M11 18.5h2"/></>,
+    'certificate-expired':<><path d="M14 3H5v17h6M14 3v5h5m-5-5 5 5v4"/><circle cx="17" cy="16.5" r="4"/><path d="m15.5 15 3 3m0-3-3 3"/></>,
+    'certificate-due':<><path d="M14 3H5v17h6M14 3v5h5m-5-5 5 5v4"/><circle cx="17" cy="16.5" r="4"/><path d="M17 14.5v2l1.5 1"/></>,
+    'critical-storage':<><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 14h18m-14 3h.1M16 17h2M12 8v3m0 1h.01"/></>,
+    'approval-pending':<><circle cx="9" cy="7" r="3"/><path d="M3 18v-2a6 6 0 0 1 10-4.5"/><circle cx="17" cy="16.5" r="4"/><path d="M17 14.5v2l1.5 1"/></>,
+    'wipe-pending':<><path d="M3 6h12M6 6l1 14h7M8 6V3h5v3m-3 4v6"/><circle cx="18" cy="16" r="4"/><path d="M18 14v2l1.5 1"/></>,
+    'inactive-90':<><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></>,
+    'unknown-checkin':<><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.1 1.9c-1 .7-1.6 1.2-1.6 2.6M12 17h.01"/></>,
+    'duplicate-serial':<><rect x="3" y="3" width="12" height="12" rx="2"/><rect x="9" y="9" width="12" height="12" rx="2"/></>
+  };
+  return <span className="inventoryFindingIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[id]}</svg></span>
 }
 
 function AttentionGroupIcon({name}:{name:'security'|'management'|'inventory'}){
