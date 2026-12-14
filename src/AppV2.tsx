@@ -13,7 +13,8 @@ import ShareMenu from './ShareMenu';
 import MobileNavigation from './MobileNavigation';
 import DeviceDetailPanel from './DeviceDetail';
 import { describeOsVersion } from './deviceIntelligence';
-import { lifecycleRiskSummary } from './lifecycleRisk';
+import { parseInventoryDate, selectInventoryScope, summarizeInventory } from './inventoryIntelligence';
+import type { ActivityScope, FindingId, InventorySummary } from './inventoryIntelligence';
 import { hardwareType } from './hardwareClassification';
 import type { HardwareExplorerFilterState } from './HardwareExplorerFilters';
 import type { DeviceTableInitialFilters, SmartColumn } from './SmartTable';
@@ -24,8 +25,7 @@ const platformKey=(platform:string)=>platform==='ios'||platform==='ipados'?'appl
 const dashboardPlatformLabel=(platform:string)=>platformLabel[platform]||platform;
 const key=(value:string|null)=>value?.trim()||'Unknown';
 const formatNumber=(value:number)=>value.toLocaleString();
-const formatDateTime=(value:string|null)=>{if(!value)return '—';const date=new Date(value);if(Number.isNaN(date.getTime()))return value;return new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'}).format(date)};
-const daysSince=(value:string|null)=>{if(!value)return null;const time=Date.parse(value);return Number.isFinite(time)?(Date.now()-time)/86400000:null};
+const formatDateTime=(value:string|null)=>{const time=parseInventoryDate(value);return time===null?'—':new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'}).format(time)};
 const intelligencePlatform=(value:string)=>platformKey(value) as 'windows'|'android'|'applemobile'|'macos'|'linux'|'unknown';
 const displayOsVersion=(device:Device)=>describeOsVersion(intelligencePlatform(device.platform),device.osVersion)||(device.osVersion||'');
 const countBy=(devices:Device[],selector:(device:Device)=>string)=>Object.entries(devices.reduce<Record<string,number>>((acc,device)=>{const value=selector(device);acc[value]=(acc[value]??0)+1;return acc},{})).sort((a,b)=>b[1]-a[1]) as [string,number][];
@@ -41,6 +41,9 @@ export default function AppV2(){
   const [query,setQuery]=useState('');
   const [platformsSelected,setPlatformsSelected]=useState<string[]>([]);
   const [filter,setFilter]=useState<Filter>(null);
+  const [activity,setActivity]=useState<ActivityScope>('all');
+  const [assessmentTime,setAssessmentTime]=useState(()=>Date.now());
+  const [findingId,setFindingId]=useState<FindingId|null>(null);
   const [hardwareFilters,setHardwareFilters]=useState<HardwareExplorerFilterState>(()=>emptyHardwareExplorerFilters());
   const [selected,setSelected]=useState<Device|null>(null);
   const [demoMode,setDemoMode]=useState(false);
@@ -49,19 +52,19 @@ export default function AppV2(){
   async function open(file?:File){
     if(!file)return;
     setBusy(true);setError(null);
-    try{setData(await importInventory(file));setDemoMode(false);setView('overview');setPlatformsSelected([]);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters());setQuery('')}
+    try{setData(await importInventory(file));setAssessmentTime(Date.now());setActivity('all');setFindingId(null);setSelected(null);setDemoMode(false);setView('overview');setPlatformsSelected([]);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters());setQuery('')}
     catch(error){setError(error instanceof Error?error.message:'The export could not be read.')}
     finally{setBusy(false)}
   }
 
   function openDemo(target:View='overview'){
-    setData(createDemoInventory());setDemoMode(true);setView(target);setPlatformsSelected([]);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters());setQuery('');window.scrollTo({top:0,behavior:'smooth'});
+    setData(createDemoInventory());setAssessmentTime(Date.now());setActivity('all');setFindingId(null);setSelected(null);setDemoMode(true);setView(target);setPlatformsSelected([]);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters());setQuery('');window.scrollTo({top:0,behavior:'smooth'});
   }
 
   function navigate(target:View){
-    if(target==='faq'){setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters());setView('faq');window.scrollTo({top:0,behavior:'smooth'});return}
+    if(target==='faq'){setFindingId(null);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters());setView('faq');window.scrollTo({top:0,behavior:'smooth'});return}
     if(!data){openDemo(target);return}
-    if(target!=='devices'){setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters())}
+    if(target!=='devices'){setFindingId(null);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters())}
     setView(target);setQuery('');window.scrollTo({top:0,behavior:'smooth'});
   }
 
@@ -70,7 +73,10 @@ export default function AppV2(){
     setView('overview');setQuery('');window.scrollTo({top:0,behavior:'smooth'});
   }
 
+  function clearExplorerSelection(){setFilter(null);setFindingId(null);setHardwareFilters(emptyHardwareExplorerFilters());setQuery('')}
+  function openFinding(id:FindingId){clearExplorerSelection();setFindingId(id);setView('devices');window.scrollTo({top:0,behavior:'smooth'})}
   function drill(field:NonNullable<Filter>['field'],label:string,value:string){
+    setFindingId(null);
     if(field==='deviceType'||field==='appleDeviceFamily'||field==='cellularCapability'||field==='windowsRelease'){
       setFilter(null);
       setHardwareFilters({
@@ -86,17 +92,15 @@ export default function AppV2(){
     setView('devices');setQuery('');window.scrollTo({top:0,behavior:'smooth'});
   }
 
-  const base=useMemo(()=>data?.devices.filter(device=>!platformsSelected.length||platformsSelected.includes(platformKey(device.platform)))??[],[data,platformsSelected]);
+  const base=useMemo(()=>selectInventoryScope(data?.devices??[],platformsSelected,activity,assessmentTime),[data,platformsSelected,activity,assessmentTime]);
   const platforms=useMemo(()=>data?countBy(data.devices,device=>platformKey(device.platform)):[],[data]);
   const activePlatform=platformsSelected.length===1?platformsSelected[0]:null;
   const compliance=useMemo(()=>countBy(base,device=>key(device.compliance)),[base]);
-  const compliant=compliance.find(([value])=>value.toLowerCase()==='compliant')?.[1]??0;
-  const noncompliant=compliance.find(([value])=>value.toLowerCase()==='noncompliant')?.[1]??0;
-  const grace=compliance.find(([value])=>value.toLowerCase()==='ingraceperiod')?.[1]??0;
-  const stale=useMemo(()=>base.filter(device=>{const age=daysSince(device.lastCheckIn);return age!==null&&age>30}).length,[base]);
-  const lifecycle=useMemo(()=>lifecycleRiskSummary(base),[base]);
+  const summary=useMemo(()=>summarizeInventory(base,assessmentTime),[base,assessmentTime]);
+  const finding=summary.findings.find(item=>item.id===findingId);
+  const findingIds=useMemo(()=>finding?new Set(finding.deviceIds):null,[finding]);
   const q=query.trim().toLowerCase();
-  const deviceRows=useMemo(()=>data?.devices.filter(device=>hardwareExplorerFilterMatches(device,hardwareFilters)&&(!q||[device.deviceName,device.serialNumber,device.userDisplayName,device.userUpn,device.manufacturer,device.model,device.osVersion,device.sourceOS].some(value=>value?.toLowerCase().includes(q))))??[],[data,q,hardwareFilters]);
+  const deviceRows=useMemo(()=>base.filter(device=>(!findingIds||findingIds.has(device.id))&&hardwareExplorerFilterMatches(device,hardwareFilters)&&(!q||[device.deviceName,device.serialNumber,device.userDisplayName,device.userUpn,device.manufacturer,device.model,device.osVersion,device.sourceOS].some(value=>value?.toLowerCase().includes(q)))),[base,findingIds,q,hardwareFilters]);
 
   const deviceInitialFilters=useMemo<DeviceTableInitialFilters>(()=>{
     const initial:DeviceTableInitialFilters={};
@@ -132,11 +136,7 @@ export default function AppV2(){
 
   const nav:[Exclude<View,'faq'>,string][]=[['overview','Dashboard'],['devices','Device Explorer'],['reports','Reports']];
   const overviewTitle=activePlatform?`${dashboardPlatformLabel(activePlatform)} dashboard`:'Inventory dashboard';
-  const overviewDescription=platformsSelected.length===0
-    ?`Health, composition, lifecycle and management insights across ${formatNumber(data?.devices.length??0)} managed devices.`
-    :platformsSelected.length===1
-      ?`Health, composition, lifecycle and management insights across ${formatNumber(base.length)} ${dashboardPlatformLabel(activePlatform!)} devices.`
-      :`Health, composition, lifecycle and management insights across ${formatNumber(base.length)} managed devices in ${platformsSelected.length} selected platforms.`;
+  const overviewDescription=`Health, composition, lifecycle and management insights across ${formatNumber(base.length)} devices in the selected scope.`;
   const pageTitle=view==='overview'?overviewTitle:view==='devices'?'Device Explorer':view==='reports'?'Reports':'FAQ';
   const pageDescription=view==='overview'?overviewDescription:view==='devices'?'Search and inspect every device in the imported inventory.':'Turn the current inventory into reusable management stories with the visual evidence beside the conclusion.';
 
@@ -158,10 +158,16 @@ export default function AppV2(){
       <LandingContent onOpenExport={()=>input.current?.click()} onOpenDemo={()=>openDemo('overview')} onOpenDevices={()=>openDemo('devices')} onOpenReports={()=>openDemo('reports')} busy={busy} error={error}/>
     </main>:<main className="workspace dashboardWorkspace">
       {demoMode&&<div className="demoBanner"><span>Demo inventory</span><strong>You're exploring fictional data.</strong><button onClick={()=>input.current?.click()}>Open your own export</button></div>}
-      <section className="pageHead dashboardHead"><div>{view!=='overview'&&<span className="eyebrow">{view==='devices'?'DEVICE EXPLORER':view.toUpperCase()}</span>}<h1>{pageTitle}</h1><p>{pageDescription}</p></div>{view==='overview'?<DashboardPlatformFilter platforms={platforms} selected={platformsSelected} onChange={values=>{setPlatformsSelected(values);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters())}}/>:view==='devices'?<Search value={query} setValue={setQuery}/>:null}</section>
-      {view==='overview'&&<Overview devices={base} allDevices={platformsSelected.length?base:data.devices} total={base.length} lifecycle={lifecycle} compliant={compliant} noncompliant={noncompliant} grace={grace} stale={stale} compliance={compliance} platformsSelected={platformsSelected} activePlatform={activePlatform} drill={drill}/>} 
-      {view==='devices'&&<DataCard title="Device inventory" subtitle=""><HardwareExplorerFilters devices={data.devices} value={hardwareFilters} onChange={setHardwareFilters}/><SmartTable rows={deviceRows} columns={deviceColumns} rowKey={device=>device.id} exportName="intune-devices" onRowClick={setSelected} initialFilters={deviceInitialFilters} onClearFilters={()=>{setPlatformsSelected([]);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters())}} searchQuery={query} onClearSearch={()=>setQuery('')}/></DataCard>}
-      {view==='reports'&&<ReportsPage devices={data.devices} demoMode={demoMode}/>} 
+      <section className="pageHead dashboardHead"><div><h1>{pageTitle}</h1><p>{pageDescription}</p></div>{view==='devices'&&<Search value={query} setValue={setQuery}/>}</section>
+      <section className="inventoryScopeBar" aria-label="Inventory scope">
+        <DashboardPlatformFilter platforms={platforms} selected={platformsSelected} onChange={values=>{setPlatformsSelected(values);clearExplorerSelection()}}/>
+        <label className="inventoryActivityControl"><span>Activity</span><select value={activity} onChange={event=>{setActivity(event.target.value as ActivityScope);clearExplorerSelection()}}><option value="all">All activity states</option><option value="active">Checked in within 30 days</option><option value="inactive">Last check-in over 30 days ago</option><option value="unknown">Unknown last check-in</option></select></label>
+        <div className="inventoryScopeCount"><strong>{formatNumber(base.length)} of {formatNumber(data.devices.length)} devices</strong><small>Assessment: {new Date(assessmentTime).toLocaleDateString()}</small></div>
+        {(platformsSelected.length>0||activity!=='all')&&<button type="button" className="inventoryScopeReset" onClick={()=>{setPlatformsSelected([]);setActivity('all');clearExplorerSelection()}}>Reset scope</button>}
+      </section>
+      {view==='overview'&&<Overview devices={base} summary={summary} compliance={compliance} activePlatform={activePlatform} drill={drill} onFinding={openFinding}/>}
+      {view==='devices'&&<DataCard title="Device inventory" subtitle="">{finding&&<div className="inventoryFindingFilter"><div><strong>{finding.label}</strong><small>{formatNumber(finding.deviceIds.length)} matching devices in scope · {finding.detail}</small></div><button type="button" onClick={()=>setFindingId(null)}>Clear finding</button></div>}<HardwareExplorerFilters devices={base} value={hardwareFilters} onChange={setHardwareFilters}/><SmartTable rows={deviceRows} columns={deviceColumns} rowKey={device=>device.id} exportName="intune-devices" onRowClick={setSelected} initialFilters={deviceInitialFilters} onClearFilters={clearExplorerSelection} searchQuery={query} onClearSearch={()=>setQuery('')}/></DataCard>}
+      {view==='reports'&&<ReportsPage devices={base} demoMode={demoMode}/>}
     </main>}
 
     <footer className="siteFooter productFooter"><div className="productFooterInner">
@@ -177,26 +183,30 @@ export default function AppV2(){
   </div>;
 }
 
-function Overview({devices,allDevices,total,lifecycle,compliant,noncompliant,grace,stale,compliance,platformsSelected,activePlatform,drill}:{devices:Device[];allDevices:Device[];total:number;lifecycle:ReturnType<typeof lifecycleRiskSummary>;compliant:number;noncompliant:number;grace:number;stale:number;compliance:[string,number][];platformsSelected:string[];activePlatform:string|null;drill:(field:NonNullable<Filter>['field'],label:string,value:string)=>void}){
-  const compliancePct=total?compliant/total*100:0;
-  const inactivityPct=total?stale/total*100:0;
-  const lifecyclePct=lifecycle.assessed?lifecycle.risk/lifecycle.assessed*100:0;
-  const lifecycleNote=lifecycle.assessed===0
-    ?'No lifecycle data for this scope'
-    :lifecycle.assessed===total
-      ?`${lifecyclePct.toFixed(1)}% of current scope`
-      :`${lifecyclePct.toFixed(1)}% at risk · ${formatNumber(lifecycle.assessed)} of ${formatNumber(total)} assessed`;
-  const lifecycleTone=lifecycle.assessed===0?'neutral':lifecycle.expired>0?'bad':lifecycle.risk>0?'warn':'good';
+function Overview({devices,summary,compliance,activePlatform,drill,onFinding}:{devices:Device[];summary:InventorySummary;compliance:[string,number][];activePlatform:string|null;drill:(field:NonNullable<Filter>['field'],label:string,value:string)=>void;onFinding:(id:FindingId)=>void}){
+  const {total,compliant,noncompliant,grace,activity,complianceByActivity,encryption}=summary;
+  const percent=(n:number,d:number)=>d?(n/d*100).toFixed(1)+'%':'—';
+  const findings=summary.findings.filter(f=>f.deviceIds.length>0);
   return <div className="inventoryDashboard">
-    <section className="healthKpis"><HealthKpi icon="devices" label="Managed devices" value={formatNumber(total)} note="Current scope" tone="blue"/><HealthKpi icon="compliance" label="Compliant devices" value={`${compliancePct.toFixed(1)}%`} note={`${formatNumber(compliant)} of ${formatNumber(total)} compliant`} tone={compliancePct>=90?'good':compliancePct>=75?'warn':'bad'}/><HealthKpi icon="lifecycle" label="Lifecycle risk" value={lifecycle.assessed?formatNumber(lifecycle.risk):'—'} note={lifecycleNote} tone={lifecycleTone}/><HealthKpi icon="inactive" label="No check-in for 30+ days" value={formatNumber(stale)} note={`${inactivityPct.toFixed(1)}% of current scope`} tone={stale?'warn':'good'}/></section>
-    <DashboardSections devices={devices} allDevices={allDevices} total={total} compliance={compliance} compliant={compliant} noncompliant={noncompliant} grace={grace} stale={stale} platform={activePlatform} drill={drill}/>
+    <section className="healthKpis">
+      <HealthKpi icon="devices" label="Managed devices" value={formatNumber(total)} note={formatNumber(activity.active)+' checked in within 30 days'} tone="blue"/>
+      <HealthKpi icon="compliance" label="Compliance" value={percent(compliant,total)} note={percent(complianceByActivity.active.compliant,activity.active)+' among recently active devices'} tone={!total?'neutral':compliant/total>=.9?'good':compliant/total>=.75?'warn':'bad'}/>
+      <HealthKpi icon="encryption" label="Reported encryption" value={percent(encryption.encrypted,total)} note={formatNumber(encryption.notEncrypted)+' not encrypted · '+formatNumber(encryption.unknown)+' unknown'} tone={encryption.notEncrypted?'warn':encryption.unknown||!total?'neutral':'good'}/>
+      <HealthKpi icon="inactive" label="Inactive devices" value={formatNumber(activity.inactive)} note={formatNumber(summary.stale90)+' over 90 days · '+formatNumber(activity.unknown)+' unknown'} tone={activity.inactive?'warn':activity.unknown?'neutral':'good'}/>
+    </section>
+    <section className="inventoryAttentionPanel">
+      <header><div><h2>Attention required</h2><p>Actionable signals from the selected scope. Findings may overlap.</p></div><span>{findings.length} findings</span></header>
+      {findings.length?<div className="inventoryAttentionList">{findings.map(f=><button type="button" key={f.id} onClick={()=>onFinding(f.id)} className={'inventoryAttentionRow '+f.tone}><span className="inventoryAttentionDot" aria-hidden="true"/><span className="inventoryAttentionText"><strong>{f.label}</strong><small>{f.detail}</small></span><b>{formatNumber(f.deviceIds.length)}</b><span aria-hidden="true">›</span></button>)}</div>:<p className="inventoryAttentionEmpty">No matching findings in this scope. Unreported information does not establish that a device is healthy.</p>}
+    </section>
+    <DashboardSections devices={devices} allDevices={devices} total={total} compliance={compliance} compliant={compliant} noncompliant={noncompliant} grace={grace} stale={activity.inactive} platform={activePlatform} drill={drill}/>
   </div>;
 }
 
-function HealthKpi({icon,label,value,note,tone}:{icon:'devices'|'compliance'|'lifecycle'|'inactive';label:string;value:string;note:string;tone:string}){return <article className={`healthKpi ${tone}`}><span className={`healthIcon ${icon}`}><KpiIcon name={icon}/></span><div><span>{label}</span><strong>{value}</strong><small>{note}</small></div></article>}
-function KpiIcon({name}:{name:'devices'|'compliance'|'lifecycle'|'inactive'}){
+function HealthKpi({icon,label,value,note,tone}:{icon:'devices'|'compliance'|'lifecycle'|'inactive'|'encryption';label:string;value:string;note:string;tone:string}){return <article className={`healthKpi ${tone}`}><span className={`healthIcon ${icon}`}><KpiIcon name={icon}/></span><div><span>{label}</span><strong>{value}</strong><small>{note}</small></div></article>}
+function KpiIcon({name}:{name:'devices'|'compliance'|'lifecycle'|'inactive'|'encryption'}){
   if(name==='devices')return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="14" height="10.5" rx="1.8"/><path d="M7 19h5m-2.5-4.5V19"/><rect x="16.2" y="8.5" width="5.3" height="11" rx="1.4"/><path d="M18.2 17.3h1.3"/></svg>;
   if(name==='compliance')return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 2.9 7.3 7 9 4.1-1.7 7-4.5 7-9V6l-7-3Z"/><path d="m8.4 11.8 2.2 2.2 5-5"/></svg>;
+  if(name==='encryption')return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/></svg>;
   if(name==='lifecycle')return <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 6.5V10l2.5 1.7"/><path d="m17.7 13.8 4 6.9h-8l4-6.9Z"/><path d="M17.7 16.5v1.8m0 1.1v.1"/></svg>;
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.4 7.1A8 8 0 1 1 4.2 15"/><path d="M4 3.5v4.7h4.7"/><path d="M12 7.2V12l3.2 2"/></svg>;
 }
