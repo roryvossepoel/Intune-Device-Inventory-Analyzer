@@ -444,3 +444,99 @@
 .inventoryAttentionRow .inventoryFindingIcon{color:#526f90}
 .inventoryAttentionRow.bad .inventoryFindingIcon{color:#bb3845}
 .inventoryAttentionRow.warn .inventoryFindingIcon{color:#ad7111}
+
+/* Shared card header contract. The same inset controls all three edges
+   (top, left and icon-to-copy); a two-line heading is 47px tall. */
+.inventoryDashboard .dashboardCategory .standardInsightCard{
+  --card-inset:24px;
+  padding:var(--card-inset)!important;
+  border-radius:16px!important;
+  min-width:0;
+}
+.inventoryDashboard .dashboardCategory .standardInsightCard>.unifiedCardHeader{
+  display:flex!important;
+  align-items:flex-start!important;
+  justify-content:flex-start!important;
+  gap:var(--card-inset)!important;
+  min-height:48px!important;
+  margin:0 0 18px!important;
+  padding:0!important;
+}
+.inventoryDashboard .dashboardCategory .standardInsightCard.healthOverviewCard>.unifiedCardHeader{margin:0!important}
+.inventoryDashboard .dashboardCategory .standardInsightCard>.unifiedCardHeader::before,
+.inventoryDashboard .dashboardCategory .standardInsightCard>.unifiedCardHeader::after,
+.inventoryDashboard .dashboardCategory .standardInsightCard>.unifiedCardHeader .unifiedCardIcon::before,
+.inventoryDashboard .dashboardCategory .standardInsightCard>.unifiedCardHeader .unifiedCardIcon::after{content:none!important;display:none!important}
+.inventoryDashboard .dashboardCategory .standardInsightCard .unifiedCardIcon{
+  display:grid!important;
+  place-items:center!important;
+  box-sizing:border-box!important;
+  flex:0 0 48px!important;
+  width:48px!important;
+  height:48px!important;
+  padding:0!important;
+  margin:0!important;
+  border-radius:12px!important;
+}
+.inventoryDashboard .dashboardCategory .standardInsightCard .unifiedCardIcon svg{
+  display:block!important;
+  width:24px!important;
+  height:24px!important;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.inventoryDashboard .dashboardCategory .standardInsightCard .unifiedCardHeaderCopy{
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  gap:3px!important;
+  min-height:48px!important;
+  min-width:0!important;
+  flex:1 1 auto;
+  padding:0!important;
+  margin:0!important;
+}
+.inventoryDashboard .dashboardCategory .standardInsightCard .unifiedCardHeaderCopy h2{
+  font-size:var(--dash-final-card-title)!important;
+  line-height:24px!important;
+  font-weight:650!important;
+  margin:0!important;
+  padding:0!important;
+  color:#0b1f44!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere;
+}
+.inventoryDashboard .dashboardCategory .standardInsightCard .unifiedCardHeaderCopy p{
+  font-size:14px!important;
+  line-height:20px!important;
+  font-weight:400!important;
+  margin:0!important;
+  padding:0!important;
+  color:#526b85!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere;
+}
+.inventoryDashboard .dashboardCategory .standardInsightCard .unifiedCardHeaderCopy p::after{content:none!important}
+.inventoryDashboard .dashboardCategory .standardInsightCard .unifiedCardHeaderAside{
+  flex:0 0 auto;
+  margin-left:auto;
+  align-self:center;
+  font-size:14px!important;
+}
+.inventoryDashboard .dashboardCategory .standardInsightCard .unifiedCardIcon[data-icon="quality"],
+.inventoryDashboard .dashboardCategory .standardInsightCard .unifiedCardIcon[data-icon="join"],
+.inventoryDashboard .dashboardCategory .standardInsightCard .unifiedCardIcon[data-icon="management"]{color:#7253ac;background:#f0ebfb;border-color:#e4daf6}
+.inventoryDashboard .dashboardCategory .standardInsightCard .unifiedCardIcon[data-icon="android"],
+.inventoryDashboard .dashboardCategory .standardInsightCard .unifiedCardIcon[data-icon="cellular"]{color:#087d70;background:#e2f4ee;border-color:#cce9df}
+.inventoryDashboard .dashboardCategory .standardInsightCard .unifiedCardIcon[data-icon="signals"]{color:#a76b0c;background:#fff0d5;border-color:#f1dbb2}
+@media(min-width:1101px) and (max-width:1450px){
+  .inventoryDashboard .dashboardCategory .standardInsightCard{--card-inset:22px}
+}
+@media(max-width:760px){
+  .inventoryDashboard .dashboardCategory .standardInsightCard{--card-inset:18px}
+  .inventoryDashboard .dashboardCategory .standardInsightCard .unifiedCardHeaderAside{align-self:flex-start;max-width:100%;margin-left:0}
+  .inventoryDashboard .dashboardCategory .standardInsightCard>.windowsLifecycleHead.unifiedCardHeader{flex-wrap:wrap}
+}
