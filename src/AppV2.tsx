@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { importInventory } from './importer';
 import { createDemoInventory } from './demoData';
 import SmartTable from './SmartTable';
@@ -13,6 +14,7 @@ import MobileNavigation from './MobileNavigation';
 import DeviceDetailPanel from './DeviceDetail';
 import { describeOsVersion } from './deviceIntelligence';
 import { lifecycleRiskSummary } from './lifecycleRisk';
+import { hardwareType } from './hardwareClassification';
 import type { HardwareExplorerFilterState } from './HardwareExplorerFilters';
 import type { DeviceTableInitialFilters, SmartColumn } from './SmartTable';
 import type { Device, ImportResult } from './types';
@@ -118,7 +120,7 @@ export default function AppV2(){
   },[platformsSelected,filter]);
 
   const deviceColumns:SmartColumn<Device>[]=[
-    {key:'device',label:'Device',value:d=>d.deviceName||'',render:d=><><strong>{d.deviceName||'—'}</strong><small>{d.serialNumber}</small></>},
+    {key:'device',label:'Device',value:d=>d.deviceName||'',render:d=><span className="deviceNameCell"><DeviceTypeIcon device={d}/><span className="deviceNameText"><strong>{d.deviceName||'—'}</strong><small>{d.serialNumber}</small></span></span>},
     {key:'platform',label:'Platform',value:d=>platformLabel[platformKey(d.platform)]||d.platform,render:d=><span className="tag">{platformLabel[platformKey(d.platform)]||d.platform}</span>},
     {key:'os',label:'OS version',value:d=>displayOsVersion(d)},
     {key:'manufacturer',label:'Manufacturer',value:d=>d.manufacturer||''},
@@ -198,6 +200,20 @@ function KpiIcon({name}:{name:'devices'|'compliance'|'lifecycle'|'inactive'}){
   if(name==='lifecycle')return <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 6.5V10l2.5 1.7"/><path d="m17.7 13.8 4 6.9h-8l4-6.9Z"/><path d="M17.7 16.5v1.8m0 1.1v.1"/></svg>;
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.4 7.1A8 8 0 1 1 4.2 15"/><path d="M4 3.5v4.7h4.7"/><path d="M12 7.2V12l3.2 2"/></svg>;
 }
+function DeviceTypeIcon({device}:{device:Device}){
+  const type=hardwareType(device);
+  const shapes:Record<string,ReactNode>={
+    Laptop:<><rect x="4" y="3.5" width="16" height="13" rx="1.6"/><path d="M4 16.5 2 20h20l-2-3.5M9 20h6"/></>,
+    Desktop:<><rect x="2.5" y="3.5" width="19" height="13" rx="1.7"/><path d="M12 16.5V21M8 21h8"/></>,
+    Smartphone:<><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M10.5 5h3M11 19h2"/></>,
+    Tablet:<><rect x="4.5" y="2" width="15" height="20" rx="2"/><path d="M11 19h2"/></>,
+    Virtual:<><rect x="3" y="3" width="13" height="12" rx="1.5" strokeDasharray="2.5 2"/><rect x="8" y="8" width="13" height="11" rx="1.5"/><path d="M14.5 19v3M11.5 22h6"/></>,
+    Server:<><rect x="4" y="3" width="16" height="8" rx="1.5"/><rect x="4" y="13" width="16" height="8" rx="1.5"/><path d="M7.5 7h.1M7.5 17h.1M11 7h5M11 17h5"/></>,
+    Unknown:<><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9.5 9a2.5 2.5 0 1 1 4.1 1.9c-1 .7-1.6 1.2-1.6 2.6M12 16.7h.01"/></>
+  };
+  return <span className="deviceTypeIcon" title={type==='Unknown'?'Unknown device type':type} role="img" aria-label={type==='Unknown'?'Unknown device type':type}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">{shapes[type]??shapes.Unknown}</svg></span>
+}
+
 function GithubIcon(){return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.02c-3.22.7-3.9-1.37-3.9-1.37-.52-1.34-1.29-1.69-1.29-1.69-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.2 1.77 1.2 1.04 1.78 2.72 1.27 3.38.97.1-.75.4-1.27.73-1.56-2.57-.29-5.27-1.29-5.27-5.72 0-1.27.45-2.3 1.19-3.11-.12-.29-.52-1.47.11-3.07 0 0 .97-.31 3.16 1.19a10.96 10.96 0 0 1 5.76 0c2.19-1.5 3.16-1.19 3.16-1.19.63 1.6.23 2.78.11 3.07.74.81 1.19 1.84 1.19 3.11 0 4.44-2.71 5.42-5.29 5.71.42.36.79 1.07.79 2.16v3.2c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>}
 function Search({value,setValue}:{value:string;setValue:(value:string)=>void}){return <div className="search"><span className="searchIcon" aria-hidden="true">⌕</span><input value={value} onChange={event=>setValue(event.target.value)} placeholder="Search…"/>{value&&<button type="button" className="searchClear" onClick={()=>setValue('')} aria-label="Clear search"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m4.5 4.5 7 7M11.5 4.5l-7 7"/></svg></button>}</div>}
 function DataCard({title,subtitle,children}:{title:string;subtitle:string;children:React.ReactNode}){return <section className="dataCard"><div className="dataHead"><div><h2>{title}</h2><p>{subtitle}</p></div></div>{children}</section>}
