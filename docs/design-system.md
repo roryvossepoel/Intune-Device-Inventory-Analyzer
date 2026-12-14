@@ -1,0 +1,100 @@
+# IntuneInventory design system
+
+Status: working design standard for the preview branch, established during the December 2026 UI review. Apply to the homepage, Dashboard, Device Explorer, Reports, dialogs and generated reports. Values below describe the current design direction; legacy components must be brought into line during their own review. Do not redesign already approved sections without a reason.
+
+## 1. Design intent
+
+- Calm, spacious, modern and professional; information density must never compromise readability.
+- Prefer consistent components, explicit design tokens and visual hierarchy over ad hoc CSS overrides.
+- White cards on a soft, continuous page surface. Use restrained, meaningful color, not a monochrome or washed-out interface.
+- Every card must have a clear purpose; avoid repeated information, unnecessary labels and decorative complexity.
+
+## 2. Typography
+
+| Role | Target CSS size |
+| --- | --- |
+| Page title | 32 px |
+| KPI value | 30 px |
+| Section title | 18 px (17 px on compact screens) |
+| Card title | 19 px (18 px for compact variants) |
+| Attention panel title | 20 px |
+| KPI and group label | 15 px |
+| Normal content, chart legends, controls and tables | At least 14 px |
+| Supporting text, percentages, captions, footnotes and secondary metadata | At least 14 px |
+| Report body | 14–15 px or larger as appropriate |
+
+14 px is the minimum for all readable UI text, including homepage previews, dropdowns, tooltips, navigation, badges and device details. Never reduce font size to force content into a card. Wrap text, shorten redundant copy, or adapt the layout. Use intentionally hidden text rules only for content that is not meant to be visually read; preserve accessible names. Keep adequate contrast: target at least 4.5:1 for normal text. Use regular/medium weight for body text and semibold for titles and important counts. Avoid excessive uppercase, bold or low-contrast gray. Use tabular numerals for comparable values.
+
+The PostCSS rule in `vite.config.ts` enforces a 14 px floor for common CSS font-size declarations. This is a safeguard, not a substitute for inspecting rendered text; inline styles, SVG text, browser scaling and inherited styles still need review. Standalone HTML report styles must apply the same floor independently.
+
+## 3. Spacing and alignment
+
+| Element | Desktop baseline |
+| --- | --- |
+| Standard insight card inset | 24 px |
+| Standard icon-to-title gap | Exactly equal to the card inset (24 px) |
+| Compact insight card inset and icon gap | 22 px at intermediate widths; 18 px on small screens |
+| KPI card inset and icon gap | 18 px (16 px on small screens) |
+| Space between dashboard cards | 20 px |
+| Header-to-content rhythm | 18 px for insight cards |
+| Attention panel inset | 28 px |
+| Attention group gap | 26 px |
+| Attention item padding | 15 px vertical / 18 px horizontal |
+| Attention item gap | 12 px |
+| Interactive status row padding | 10 px vertical / 12–14 px horizontal; narrower donut legends may use 8 px horizontally |
+| Scope bar padding | 16 px vertical / 22 px horizontal |
+| Standard card radius | 16 px |
+| Interactive finding radius | 12 px |
+
+**Icon alignment rule:** the left edge and top edge of the icon container sit one card inset from the inner card boundary. The gap between the icon container and the title block is that exact same inset. Use one CSS variable for both padding and gap so they scale together. Measure the icon container, not the SVG path. Apply this to new cards as well as KPI cards.
+
+Align sibling card headers, values and comparable rows. Preserve generous breathing room around content, but keep headline KPI cards compact. Equal heights within a row are acceptable when driven by the content; do not impose excessive minimum heights. A long label may wrap rather than clip. Hover backgrounds must have comfortable padding on all sides and never shift text or bars on hover. Use consistent vertical rhythm across sections. Adjust responsive grids rather than squeezing columns or reducing readable fonts.
+
+## 4. Icons and color
+
+Use consistent outline SVG icons with semantic meaning, a 24 × 24 viewBox and approximately 1.7–1.8 stroke width. Standard card icons render at 22 px inside a 40 px container; headline KPI containers are 48 px with approximately 26 px artwork; findings use 20 px artwork. Keep shape, border radius and baseline alignment consistent within a component family.
+
+- Primary text: #0b1f44. Secondary text: #425b79 or #526b85 on suitable light surfaces.
+- Page surface: #f4f7fb. Cards: #ffffff. Borders: #dce6f1.
+- Category accents: blue for inventory/compliance/activity, teal for encryption and integrity, violet for certificates. Use soft tinted icon containers. Category color is not a health verdict.
+- Status/chart palette: good #12855c, bad #c74450, warning #bb7c14, neutral #8796a8.
+- Status semantics: green for healthy/confirmed positive status, red for an explicit adverse finding, amber for warning or grace period, gray for unknown/other where appropriate. Never treat missing data as healthy or unhealthy by default.
+- Keep chart segment colors consistent with the legend. Do not assign severity colors by arbitrary sort order. Use text labels and icons as well as color.
+- Prefer white surfaces with restrained accents in icons, graphs and borders. Do not paint entire cards yellow or red just to indicate an exception.
+
+## 5. Interaction and responsive layout
+
+- Remove redundant visible control labels when the selected value communicates the purpose (e.g. All platforms and All activity states). Retain programmatic accessible names and keyboard focus.
+- Maintain consistent dropdown sizes, alignment and placement. Keep menus above surrounding cards.
+- Clickable findings, chart rows and relevant status labels lead to the matching devices in the Explorer with the same scope. Do not imply clickability when no action is available.
+- Allow content to reflow on small screens. No horizontal page overflow, overlap, truncated critical labels or clipped counts. Tables may scroll within their container.
+- Maintain a visible focus indicator and meaningful keyboard navigation. Test normal and hover/focus states. Use native accessible controls where possible.
+- Keep Dashboard, Explorer and Reports consistent in platform/activity scope and assessment timestamp. Use shared calculation/classification logic; distinguish unknown, unsupported and explicitly negative results.
+- Report output should be self-contained, readable, accurate and explicit about source, scope, assessment date and limitations. Do not infer policy failures, vulnerabilities or hardware age from insufficient source fields.
+- Never commit actual customer inventory exports, identifiers or screenshots containing personal information. Use demo or synthetic test data.
+
+## 6. Implementation and review
+
+Existing references:
+- `src/dashboard-finalization.css`: current reading scale, health cards, overview and spacing.
+- `src/HealthSecurity.tsx`: status palette, card headers and exact device drill-through.
+- `src/AppV2.tsx`: KPI, scope and attention overview.
+- `vite.config.ts`: minimum font-size build rule.
+- `scripts/windows-reference.test.mjs`: existing regression coverage, including font rule.
+
+Reuse the shared styling and components before adding rules. Consolidate legacy CSS as sections are revisited; do not introduce a new competing style layer for each review. Maintain this document when a design decision changes. Values above are design baselines, not a claim that every legacy component currently meets them.
+
+### Required review checklist
+
+- [ ] No readable text below 14 px; no clipping or faint secondary text.
+- [ ] Card insets, icon gaps and comparable alignments follow the same tokens.
+- [ ] KPI cards remain compact; larger cards have balanced whitespace.
+- [ ] Status colors and icons have consistent meaning and contrast.
+- [ ] Hover/focus backgrounds have adequate padding; interaction remains accessible.
+- [ ] No redundant labels, duplicate cards or unnecessary decoration.
+- [ ] Scope, counts, denominators, unknown values and drill-through agree.
+- [ ] Check the full page at representative desktop, laptop and mobile widths (e.g. 1920, 1440, 1280 and 390 CSS px), including browser zoom and long labels.
+- [ ] Run the build and regression tests; visually verify on preview with demo data and, where appropriate, a private local import.
+- [ ] Obtain review before promoting changes to production.
+
+Documentation does not replace testing. Preview deployment success alone is not visual approval.
