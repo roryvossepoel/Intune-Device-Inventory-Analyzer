@@ -4,6 +4,8 @@ import EncryptionCard, { securityAttention } from './SecurityInsights';
 import { getWindowsIntelligence, windowsReferenceDate } from './deviceIntelligence';
 import { appleDeviceFamily, cellularCapability, hardwareType } from './hardwareClassification';
 import type { Device } from './types';
+import { inventoryAge, summarizeInventory, primaryUserKey } from './inventoryIntelligence';
+import type { InventorySummary } from './inventoryIntelligence';
 
 type DrillField='compliance'|'osVersion'|'manufacturer'|'model'|'user'|'encryption'|'checkInAge'|'enrollmentAge'|'inventoryQuality'|'deviceType'|'appleDeviceFamily'|'cellularCapability'|'windowsRelease'|'primaryUser'|'userDensity'|'ownership';
 type Drill=(field:DrillField,label:string,value:string)=>void;
@@ -17,8 +19,6 @@ const platformKey=(value:string)=>value==='ios'||value==='ipados'?'applemobile':
 
 function rawValue(device:Device,patterns:RegExp[]){for(const [name,value] of Object.entries(device.raw)){if(patterns.some(p=>p.test(name))&&value?.trim())return value.trim()}return ''}
 function countValues(values:string[]){return Object.entries(values.reduce<Record<string,number>>((a,v)=>{a[v]=(a[v]??0)+1;return a},{})).sort((a,b)=>b[1]-a[1]) as Row[]}
-function daysSince(value:string|null){if(!value)return null;const time=Date.parse(value);return Number.isFinite(time)?(Date.now()-time)/86400000:null}
-function daysOld(value:string){const time=Date.parse(value);return Number.isFinite(time)?(Date.now()-time)/86400000:null}
 function architecture(device:Device){return rawValue(device,[/^ProcessorArchitecture$/i,/^Architecture$/i])||'Unknown'}
 function macArchitecture(device:Device){const value=architecture(device).toLowerCase();if(/arm64|aarch64/.test(value))return 'Apple Silicon';if(/x64|x86_64|amd64/.test(value))return 'Intel';return 'Unknown'}
 function joinType(device:Device){return rawValue(device,[/^JoinType$/i,/^Join type$/i])||'Unknown'}
@@ -31,13 +31,13 @@ function androidMode(device:Device){
   const source=clean(device.sourceOS);
   const raw=rawValue(device,[/^ManagementMode$/i,/^Management mode$/i,/^EnrollmentType$/i,/^Enrollment type$/i]);
   const value=raw||source;
+  if(/^aosp/i.test(value))return value.replace(/^AOSP\s*/i,'AOSP ');
   const match=value.match(/\((.+)\)/);
   if(match)return match[1];
   if(/corporate.*work profile|cope/i.test(value))return 'Corporate-owned work profile (COPE)';
   if(/fully managed|cobo/i.test(value))return 'Fully managed (COBO)';
   if(/dedicated|cosu/i.test(value))return 'Dedicated (COSU)';
   if(/personally.*work profile|byod/i.test(value))return 'Personally owned work profile (BYOD)';
-  if(/^aosp/i.test(value))return value.replace(/^AOSP\s*/i,'AOSP ');
   return value==='Android'?'Android / Unknown':value;
 }
 function supervision(device:Device){const value=rawValue(device,[/^Supervised$/i]);if(/^true$/i.test(value))return 'Supervised';if(/^false$/i.test(value))return 'Not supervised';return 'Unknown'}
@@ -79,7 +79,7 @@ function versionPositionRows(rows:Row[]):Row[]{
   const known=rows.filter(([label])=>!/^unknown$/i.test(label)).sort((a,b)=>compareVersion(b[0],a[0]));
   return [
     ['Newest observed version',known[0]?.[1]??0],
-    ['1 version behind',known[1]?.[1]??0],
+    ['Second newest observed',known[1]?.[1]??0],
     ['Older versions',known.slice(2).reduce((sum,[,count])=>sum+count,0)],
     ['Unknown',unknown]
   ];
@@ -87,7 +87,9 @@ function versionPositionRows(rows:Row[]):Row[]{
 function versionCount(rows:Row[]){return rows.filter(([label])=>!/^unknown$/i.test(label)).length}
 function hasKnownRows(rows:Row[]){return rows.some(([label,count])=>count>0&&!/^unknown$/i.test(label)&&!/^other \/ unknown$/i.test(label))}
 
-export default function DashboardSections({devices,allDevices,total,compliance,compliant,noncompliant,grace,stale,platform,drill}:{devices:Device[];allDevices:Device[];total:number;compliance:Row[];compliant:number;noncompliant:number;grace:number;stale:number;platform:string|null;drill:Drill}){
+export default function DashboardSections({devices,allDevices,total,compliance,compliant,noncompliant,grace,stale,platform,drill,assessmentTime=Date.now(),summary=summarizeInventory(devices,assessmentTime)}:{assessmentTime?:number;summary?:InventorySummary;devices:Device[];allDevices:Device[];total:number;compliance:Row[];compliant:number;noncompliant:number;grace:number;stale:number;platform:string|null;drill:Drill}){
+  const daysSince=(value:string|null)=>inventoryAge(value,assessmentTime);
+  const daysOld=(value:string)=>inventoryAge(value,assessmentTime);
   const security=securityAttention(devices);
   const compliancePct=total?compliant/total*100:0;
   const complianceTone:SecurityTone=compliancePct>=90?'good':compliancePct>=75?'warn':'bad';
@@ -145,8 +147,8 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
   const models=countValues(devices.map(d=>clean(d.model))).filter(([label])=>label!=='Unknown');
   const types=countValues(devices.map(hardwareType));
   const ownership=countValues(devices.map(d=>clean(d.ownership)));
-  const userCounts=countValues(devices.map(d=>clean(d.userUpn||d.userDisplayName)).filter(v=>v!=='Unknown'));
-  const noPrimaryUser=devices.filter(d=>!d.userUpn&&!d.userDisplayName).length;
+  const userCounts=countValues(devices.map(primaryUserKey).filter(Boolean));
+  const noPrimaryUser=devices.filter(d=>!primaryUserKey(d)).length;
   const identifiedUsers=userCounts.length;
   const primaryUserCoverage:Row[]=[['Primary user assigned',Math.max(0,total-noPrimaryUser)],['No primary user',noPrimaryUser]];
   const userDensity:Row[]=[
@@ -179,7 +181,7 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
     ['31–60 days',android.filter(d=>{const age=daysOld(patchLevel(d));return age!==null&&age>30&&age<=60}).length],
     ['61–90 days',android.filter(d=>{const age=daysOld(patchLevel(d));return age!==null&&age>60&&age<=90}).length],
     ['> 90 days',android.filter(d=>{const age=daysOld(patchLevel(d));return age!==null&&age>90}).length],
-    ['Unknown',android.filter(d=>!patchLevel(d)).length]
+    ['Unknown',android.filter(d=>daysOld(patchLevel(d))===null).length]
   ];
   const androidOldPatch=androidPatchFreshness.find(([label])=>label==='> 90 days')?.[1]??0;
   const androidUnknownPatch=androidPatchFreshness.find(([label])=>label==='Unknown')?.[1]??0;
@@ -215,8 +217,8 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
   const osAttention:[number,string,string,(()=>void)|undefined][]=[
     [windowsBehind+windowsEditionReview,'Windows servicing attention','warn',undefined],
     [androidOldPatch+androidUnknownPatch,'Android patch attention','warn',undefined],
-    [appleBehind,'iOS/iPadOS behind newest observed','warn',undefined],
-    [macBehind,'macOS behind newest observed','warn',undefined],
+    [appleBehind,'iOS/iPadOS below newest observed (not patch status)','neutral',undefined],
+    [macBehind,'macOS below newest observed (not patch status)','neutral',undefined],
     [Math.max(0,total-knownPlatforms),'Unknown operating system','warn',undefined]
   ];
 
@@ -225,8 +227,9 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
       <div className="dashboardMainGrid securityMainGrid">
         <Card title="Compliance status" subtitle="Current device compliance state" tone={complianceTone}><Donut total={total} items={compliance} center={`${compliancePct.toFixed(1)}%`} label="compliant"/><Distribution rows={compliance} total={total} onClick={label=>drill('compliance','Compliance',label)}/></Card>
         <EncryptionCard devices={devices} onEncrypted={()=>drill('encryption','Encryption','true')} onNotEncrypted={()=>security.notEncrypted&&drill('encryption','Encryption','false')} onUnknown={()=>security.unknownEncryption&&drill('encryption','Encryption','Unknown')}/>
-        <Card title="Security attention" subtitle="Explicit security signals requiring review" tone={securityTone}><SignalList rows={[[security.notEncrypted,'Not encrypted','warn',()=>security.notEncrypted&&drill('encryption','Encryption','false')],[security.unknownEncryption,'Encryption status unknown','warn',()=>security.unknownEncryption&&drill('encryption','Encryption','Unknown')],[security.rooted,'Jailbroken / rooted','bad',undefined]]}/></Card>
+        <Card title="Compliance by activity" subtitle="Compliant devices within each check-in group"><Distribution rows={[[`Recently active · ${summary.activity.active?Math.round(summary.complianceByActivity.active.compliant/summary.activity.active*1000)/10+'%':'—'}`,summary.complianceByActivity.active.compliant],[`Inactive · ${summary.activity.inactive?Math.round(summary.complianceByActivity.inactive.compliant/summary.activity.inactive*1000)/10+'%':'—'}`,summary.complianceByActivity.inactive.compliant],[`Unknown check-in · ${summary.activity.unknown?Math.round(summary.complianceByActivity.unknown.compliant/summary.activity.unknown*1000)/10+'%':'—'}`,summary.complianceByActivity.unknown.compliant]]} total={total}/><p className="dashboardListNote">{fmt(summary.complianceByActivity.active.noncompliant)} recently active noncompliant · {fmt(summary.complianceByActivity.inactive.noncompliant)} inactive noncompliant</p></Card>
       </div>
+      <div className="extendedInsightGrid twoInsightGrid"><Card title="Management certificates" subtitle="Reported certificate expiration relative to assessment time"><Distribution rows={[["Expired",summary.certificates.expired],["Expires within 30 days",summary.certificates.due30],["Valid for over 30 days",summary.certificates.valid],["Unknown",summary.certificates.unknown]]} total={total}/></Card><Card title="Device integrity" subtitle="Explicit jailbreak / root signals; unknown does not imply safe"><SignalList rows={[[security.rooted,'Jailbroken / rooted','bad',undefined]]}/></Card></div>
     </DashboardSection>
 
     <DashboardSection icon="activity" title="Inventory & Activity" subtitle="Inventory freshness, device activity and data-quality signals.">
@@ -257,7 +260,7 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
       <div className="dashboardMainGrid osOverviewGrid">
         <Card title="OS breakdown" subtitle="Device distribution across operating-system families"><div className="hardwareDonutLayout"><Donut total={total} items={osBreakdown} center={fmt(total)} label="devices"/><Distribution rows={osBreakdown} total={total}/></div></Card>
         <Card title="Version fragmentation" subtitle="Distinct reported OS versions by platform; higher counts indicate more fragmentation"><MetricList rows={versionSpread}/></Card>
-        <Card title="OS attention" subtitle={`Platform update, patch and lifecycle signals · Windows reference: ${windowsReferenceDate}`}><SignalList rows={osAttention}/></Card>
+        <Card title="OS reference signals" subtitle={`Patch and version observations · Windows reference: ${windowsReferenceDate}`}><SignalList rows={osAttention}/></Card>
       </div>
     </DashboardSection>
 
@@ -268,7 +271,7 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
         {hasKnownRows(windowsArch)&&<PlatformCard className="windowsCompositionCard windowsArchitectureCard" platform="windows" title="Windows architecture" subtitle="Processor architecture across Windows devices"><div className="hardwareDonutLayout"><Donut total={windows.length} items={windowsArch} center={fmt(windows.length)} label="devices"/><Distribution rows={windowsArch} total={windows.length}/></div></PlatformCard>}
         {hasKnownRows(windowsOwnership)&&<PlatformCard className="windowsCompositionCard windowsOwnershipCard" platform="windows" title="Ownership" subtitle="Company and Personal Windows devices"><div className="hardwareDonutLayout"><Donut total={windows.length} items={windowsOwnership} center={fmt(windows.length)} label="devices"/><Distribution rows={windowsOwnership} total={windows.length}/></div></PlatformCard>}
         {hasKnownRows(windowsJoin)&&<PlatformCard className="windowsCompositionCard windowsJoinTypeCard" platform="windows" title="Windows join type" subtitle="Microsoft Entra registration and join state"><div className="hardwareDonutLayout"><Donut total={windows.length} items={windowsJoin} center={fmt(windows.length)} label="devices"/><Distribution rows={windowsJoin} total={windows.length}/></div></PlatformCard>}
-        {hasKnownRows(windowsManaged)&&<PlatformCard className="windowsCompositionCard windowsManagedByCard" platform="windows" title="Managed by" subtitle="Management agent reported for Windows devices"><div className="hardwareDonutLayout"><Donut total={windows.length} items={windowsManaged} center={fmt(windows.length)} label="devices"/><Distribution rows={windowsManaged} total={windows.length}/></div></PlatformCard>}
+        {hasKnownRows(windowsManaged)&&windowsManaged.length>1&&<PlatformCard className="windowsCompositionCard windowsManagedByCard" platform="windows" title="Managed by" subtitle="Management agent reported for Windows devices"><div className="hardwareDonutLayout"><Donut total={windows.length} items={windowsManaged} center={fmt(windows.length)} label="devices"/><Distribution rows={windowsManaged} total={windows.length}/></div></PlatformCard>}
         {hasKnownRows(windowsStorage)&&<PlatformCard className="windowsCompositionCard windowsStorageCard storageAvailabilityCard" platform="windows" title="Storage availability" subtitle="Free storage as a share of reported device capacity"><Distribution rows={windowsStorage} total={windows.length}/></PlatformCard>}
       </div>
     </DashboardSection>}
