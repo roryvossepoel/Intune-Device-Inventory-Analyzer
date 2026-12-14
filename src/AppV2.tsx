@@ -153,7 +153,7 @@ export default function AppV2(){
     </div></header>
 
     {view==='faq'?<FaqPage/>:!data?<main className="landing landingPro">
-      <LandingContent onOpenExport={()=>input.current?.click()} onOpenDemo={()=>openDemo('overview')} onOpenReports={()=>openDemo('reports')} busy={busy} error={error}/>
+      <LandingContent onOpenExport={()=>input.current?.click()} onOpenDemo={()=>openDemo('overview')} onOpenDevices={()=>openDemo('devices')} onOpenReports={()=>openDemo('reports')} busy={busy} error={error}/>
     </main>:<main className="workspace dashboardWorkspace">
       {demoMode&&<div className="demoBanner"><span>Demo inventory</span><strong>You're exploring fictional data.</strong><button onClick={()=>input.current?.click()}>Open your own export</button></div>}
       <section className="pageHead dashboardHead"><div>{view!=='overview'&&<span className="eyebrow">{view==='devices'?'DEVICE EXPLORER':view.toUpperCase()}</span>}<h1>{pageTitle}</h1><p>{pageDescription}</p></div>{view==='overview'?<DashboardPlatformFilter platforms={platforms} selected={platformsSelected} onChange={values=>{setPlatformsSelected(values);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters())}}/>:view==='devices'?<Search value={query} setValue={setQuery}/>:null}</section>
