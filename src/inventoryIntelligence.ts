@@ -51,8 +51,7 @@ export function storageFreePercent(device:Device):number|null{
   if(device.platform==='android'&&f===0)return null;
   return f/t*100;
 }
-const isCompliant=(device:Device)=>device.compliance?.trim().toLowerCase()==='compliant';
-const isNoncompliant=(device:Device)=>device.compliance?.trim().toLowerCase()==='noncompliant';
+export const complianceKey=(device:Pick<Device,'compliance'>)=>(device.compliance??'').trim().toLowerCase().replace(/[\s_-]/g,'');
 const usableSerial=(device:Device)=>{
   const serial=device.serialNumber?.trim().toLowerCase()??'';
   return /^(unknown|n\/a|none|not available|default string|to be filled by o\.?e\.?m\.?|0+)$/i.test(serial)?'':serial;
@@ -87,7 +86,7 @@ export function summarizeInventory(devices:Device[],now=Date.now()){
   const index=new Map(findings.map(f=>[f.id,f]));
   const add=(id:FindingId,device:Device)=>index.get(id)!.deviceIds.push(device.id);
   const activity={active:0,inactive:0,unknown:0};
-  const complianceByActivity={active:{compliant:0,noncompliant:0,other:0},inactive:{compliant:0,noncompliant:0,other:0},unknown:{compliant:0,noncompliant:0,other:0}};
+  const complianceByActivity={active:{compliant:0,noncompliant:0,grace:0,other:0},inactive:{compliant:0,noncompliant:0,grace:0,other:0},unknown:{compliant:0,noncompliant:0,grace:0,other:0}};
   const encryption={encrypted:0,notEncrypted:0,unknown:0};
   const certificates={expired:0,due30:0,valid:0,unknown:0};
   const androidPatches={fresh:0,old:0,unknown:0};
@@ -96,10 +95,11 @@ export function summarizeInventory(devices:Device[],now=Date.now()){
   for(const d of devices){const s=usableSerial(d);if(s)serialCounts.set(s,(serialCounts.get(s)??0)+1)}
   for(const d of devices){
     const state=activityState(d,now);activity[state]++;
-    const c=isCompliant(d),nc=isNoncompliant(d);
-    if(c){compliant++;complianceByActivity[state].compliant++}
-    else if(nc){noncompliant++;complianceByActivity[state].noncompliant++;if(state==='active')add('active-noncompliant',d)}
-    else{complianceByActivity[state].other++;if(d.compliance?.trim().toLowerCase()==='ingraceperiod')grace++}
+    const status=complianceKey(d);
+    if(status==='compliant'){compliant++;complianceByActivity[state].compliant++}
+    else if(status==='noncompliant'){noncompliant++;complianceByActivity[state].noncompliant++;if(state==='active')add('active-noncompliant',d)}
+    else if(status==='ingraceperiod'){grace++;complianceByActivity[state].grace++}
+    else{complianceByActivity[state].other++}
     const enc=reportedEncryption(d);
     if(enc===true)encryption.encrypted++;
     else if(enc===false){encryption.notEncrypted++;if(state==='active')add('active-unencrypted',d)}
