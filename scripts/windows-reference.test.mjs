@@ -39,3 +39,56 @@ test('Windows reference classifies the two tracks without requiring a later OOB'
     await vite.close();
   }
 });
+
+test('shared scope and findings distinguish recent, stale and unknown devices', async () => {
+  const vite = await createServer({ server: { middlewareMode: true, ws: false }, appType: 'custom' });
+  try {
+    const { parseInventoryDate, inventoryAge, selectInventoryScope, summarizeInventory } = await vite.ssrLoadModule('/src/inventoryIntelligence.ts');
+    const now = Date.parse('2026-12-14T23:59:59Z');
+    assert.equal(parseInventoryDate('2026-12-14 17:58:57.9250000'), Date.parse('2026-12-14T17:58:57.925Z'));
+    assert.equal(parseInventoryDate('2026-12-14T18:58:57.925+01:00'), Date.parse('2026-12-14T17:58:57.925Z'));
+    for (const date of ['0001-01-01 00:00:00.0000000','9999-12-31','2026-02-30','invalid','']) assert.equal(parseInventoryDate(date), null);
+    assert.equal(inventoryAge('2026-12-15', now), null);
+    const device = (id, platform, lastCheckIn, compliance, raw={}, serialNumber=null) => ({id,platform,lastCheckIn,compliance,raw,serialNumber,userUpn:null,userDisplayName:null});
+    const rows = [
+      device('a','windows','2026-12-13','Noncompliant',{'Encrypted':'False','Intune registered':'ApprovalPending','Management certificate expiration date':'2026-12-01','Total storage':'100','Free storage':'9'},'SYNTH-01'),
+      device('b','android','2026-12-10','Compliant',{'Encrypted':'True','Security patch level':'2026-08-01','Total storage':'100','Free storage':'0','Management certificate expiration date':'2027-01-01'},'SYNTH-01'),
+      device('c','ios','2026-09-01','Noncompliant',{'Encrypted':'Unknown','Device state':'WipePending'},'0'),
+      device('d','ipados','0001-01-01 00:00:00.0000000','Not Evaluated',{},'0'),
+      device('e','windows','2026-11-14T23:59:59Z','Compliant',{'Encrypted':'True'}),
+      device('f','windows','2026-11-14T23:59:58Z','Noncompliant',{'Encrypted':'True'}),
+    ];
+    const s = summarizeInventory(rows, now);
+    assert.deepEqual(s.activity,{active:3,inactive:2,unknown:1});
+    assert.deepEqual(s.complianceByActivity.active,{compliant:2,noncompliant:1,other:0});
+    assert.deepEqual(s.encryption,{encrypted:3,notEncrypted:1,unknown:2});
+    assert.deepEqual(s.certificates,{expired:1,due30:1,valid:0,unknown:4});
+    assert.deepEqual(s.androidPatches,{fresh:0,old:1,unknown:0});
+    const ids=id=>s.findings.find(f=>f.id===id).deviceIds;
+    for(const [id,expected] of [
+      ['active-noncompliant',['a']],['active-unencrypted',['a']],['android-patch-old',['b']],
+      ['certificate-expired',['a']],['certificate-due',['b']],['critical-storage',['a']],
+      ['approval-pending',['a']],['wipe-pending',['c']],['inactive-90',['c']],
+      ['unknown-checkin',['d']],['duplicate-serial',['a','b']]
+    ]) assert.deepEqual(ids(id),expected,id);
+    const scoped=selectInventoryScope(rows,['windows','android'],'active',now);
+    assert.deepEqual(scoped.map(d=>d.id),['a','b','e']);
+    assert.equal(summarizeInventory(scoped,now).findings.find(f=>f.id==='active-noncompliant').deviceIds.length,1);
+    assert.deepEqual(selectInventoryScope(rows,['applemobile'],'all',now).map(d=>d.id),['c','d']);
+  } finally { await vite.close(); }
+});
+
+test('scoped report preview uses aggregate results without exposing device identities', async () => {
+  const vite = await createServer({ server: { middlewareMode: true, ws: false }, appType: 'custom' });
+  try {
+    const { summarizeInventory } = await vite.ssrLoadModule('/src/inventoryIntelligence.ts');
+    const { default: ReportsPage } = await vite.ssrLoadModule('/src/ReportsPage.tsx');
+    const now=Date.parse('2026-12-14T23:59:59Z');
+    const rows=[{id:'secret-device-id',deviceName:'secret-device-name',userUpn:'private@example.invalid',platform:'windows',lastCheckIn:'2026-12-14',compliance:'Compliant',raw:{Encrypted:'True'}}];
+    const html=renderToStaticMarkup(createElement(ReportsPage,{devices:rows,summary:summarizeInventory(rows,now),assessmentTime:now,demoMode:false,scopeLabel:'Windows'}));
+    assert.ok(html.includes('Report Builder'));
+    assert.ok(html.includes('Download HTML'));
+    assert.ok(html.includes('100.0%'));
+    assert.ok(!html.includes('secret-device-name')&&!html.includes('private@example.invalid')&&!html.includes('secret-device-id'));
+  } finally { await vite.close(); }
+});
