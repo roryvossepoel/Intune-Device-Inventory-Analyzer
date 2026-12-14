@@ -1,3 +1,4 @@
+import InsightCardHeader from './InsightCardHeader';
 import type { ReactNode } from 'react';
 import type { Device } from './types';
 import { activityState, certificateState, mobileIntegrityState, reportedEncryption } from './inventoryIntelligence';
@@ -18,19 +19,8 @@ const width=(n:number,total:number)=>total?n/total*100:0;
 const segment=(label:string,tone:Tone,devices:Device[]):Segment=>({label,tone,deviceIds:devices.map(d=>d.id)});
 const complianceKey=(d:Device)=>(d.compliance??'').trim().toLowerCase().replace(/[\s_-]/g,'');
 
-function CardIcon({name}:{name:Icon}){
-  const paths:Record<Icon,ReactNode>={
-    compliance:<><path d="M12 3 5 6v5c0 4.5 2.9 7.3 7 9 4.1-1.7 7-4.5 7-9V6l-7-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></>,
-    encryption:<><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/></>,
-    activity:<><path d="M3 12h4l3-7 4 14 3-7h4"/></>,
-    certificate:<><path d="M13 3H5v18h7M13 3v6h6l-6-6M19 9v3M8 7h2M8 12h4"/><circle cx="17" cy="16" r="3"/><path d="m15 18.5-1 3 3-1 3 1-1-3"/></>,
-    integrity:<><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M10 18.5h4M12 6l-4 1.5v3c0 2.5 1.5 4 4 5 2.5-1 4-2.5 4-5v-3L12 6Z"/><path d="m10.5 10.5 1 1 2-2"/></>
-  };
-  return <span className="healthCardIcon" data-icon={name} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg></span>;
-}
-
 function Card({title,subtitle,icon,children}:{title:string;subtitle:string;icon:Icon;children:ReactNode}){
-  return <article className="healthOverviewCard"><header className="healthOverviewHead"><CardIcon name={icon}/><div><h2>{title}</h2><p>{subtitle}</p></div></header>{children}</article>;
+  return <article className="healthOverviewCard standardInsightCard"><InsightCardHeader title={title} subtitle={subtitle} icon={icon} className="healthOverviewHead"/>{children}</article>;
 }
 
 function StatusRows({rows,total,detail,onInspect,bars=false}:{rows:Segment[];total:number;detail:string;onInspect:Inspect;bars?:boolean}){
