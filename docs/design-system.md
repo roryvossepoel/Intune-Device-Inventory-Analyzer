@@ -48,11 +48,13 @@ The PostCSS rule in `vite.config.ts` enforces a 14 px floor for common CSS font-
 
 **Icon alignment rule:** the left edge and top edge of the icon container sit one card inset from the inner card boundary. The gap between the icon container and the title block is that exact same inset. Use one CSS variable for both padding and gap so they scale together. Measure the icon container, not the SVG path. Apply this to new cards as well as KPI cards.
 
+**Vertical header alignment:** a standard two-line card heading uses a 48 px icon container, a 24 px title line height, a 3 px interline gap and a 20 px subtitle line height. Center the text group within that 48 px height so its line boxes align with the icon's upper and lower edges. Keep title and subtitle visually connected; remove default heading margins. If text wraps, allow the header to grow and keep the icon top-aligned. Never shrink fonts to make the block fit.
+
 Align sibling card headers, values and comparable rows. Preserve generous breathing room around content, but keep headline KPI cards compact. Equal heights within a row are acceptable when driven by the content; do not impose excessive minimum heights. A long label may wrap rather than clip. Hover backgrounds must have comfortable padding on all sides and never shift text or bars on hover. Use consistent vertical rhythm across sections. Adjust responsive grids rather than squeezing columns or reducing readable fonts.
 
 ## 4. Icons and color
 
-Use consistent outline SVG icons with semantic meaning, a 24 × 24 viewBox and approximately 1.7–1.8 stroke width. Standard card icons render at 22 px inside a 40 px container; headline KPI containers are 48 px with approximately 26 px artwork; findings use 20 px artwork. Keep shape, border radius and baseline alignment consistent within a component family.
+Use consistent outline SVG icons with semantic meaning, a 24 × 24 viewBox and approximately 1.7–1.8 stroke width. Standard card icons render at 24 px inside a 48 px container; headline KPI containers are 48 px with approximately 26 px artwork; findings use 20 px artwork. Keep shape, border radius and baseline alignment consistent within a component family.
 
 - Primary text: #0b1f44. Secondary text: #425b79 or #526b85 on suitable light surfaces.
 - Page surface: #f4f7fb. Cards: #ffffff. Borders: #dce6f1.
@@ -88,6 +90,7 @@ Reuse the shared styling and components before adding rules. Consolidate legacy 
 
 - [ ] No readable text below 14 px; no clipping or faint secondary text.
 - [ ] Card insets, icon gaps and comparable alignments follow the same tokens.
+- [ ] A normal two-line card heading aligns vertically with its icon container; wrapped subtitles remain readable.
 - [ ] KPI cards remain compact; larger cards have balanced whitespace.
 - [ ] Status colors and icons have consistent meaning and contrast.
 - [ ] Hover/focus backgrounds have adequate padding; interaction remains accessible.
