@@ -117,3 +117,17 @@ test('health cards present full status labels, zero compromised and explicit unk
     assert.ok(html.includes('Unknown means the status was not established'));
   } finally { await vite.close(); }
 });
+
+
+test('shared CSS reading scale preserves larger and intentionally hidden font sizes', async () => {
+  const { loadConfigFromFile } = await import('vite');
+  const loaded = await loadConfigFromFile({ command: 'build', mode: 'production' });
+  const plugin = loaded.config.css.postcss.plugins.find(p => p.postcssPlugin === 'intune-minimum-readable-font');
+  for (const [prop, value, expected] of [['font-size','13px','14px'],['font-size','10.5px','14px'],['font-size','19px','19px'],['font-size','0','0'],['font-size','0px','0px'],['font-size','0.8rem','max(14px, 0.8rem)'],['font','600 12px/1.5 system-ui','600 14px/1.5 system-ui']]) {
+    const declaration = { prop, value };
+    plugin.Declaration(declaration);
+    assert.equal(declaration.value, expected);
+    plugin.Declaration(declaration);
+    assert.equal(declaration.value, expected);
+  }
+});
