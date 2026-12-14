@@ -2,7 +2,7 @@
    Keep one readable native-font hierarchy across KPI, section, card, row and control layers. */
 
 .inventoryDashboard{
-  --dash-final-section-title:18px;
+  --dash-final-section-title:22px;
   --dash-final-card-title:19px;
   --dash-final-body:14px;
   --dash-final-meta:14px;
@@ -41,10 +41,11 @@
 }
 .inventoryDashboard .dashboardCategoryHead:after{
   width:48px!important;
-  height:2px!important;
+  height:3px!important;
   margin-top:10px!important;
-  background:#9ebad6!important;
-  opacity:.55!important;
+  background:#3978cc!important;
+  opacity:.8!important;
+  border-radius:2px;
 }
 
 /* Remove legacy Fleet-specific presentation hacks so every category header is rendered from the same markup. */
@@ -281,7 +282,7 @@
 
 @media(max-width:760px){
   .inventoryDashboard{
-    --dash-final-section-title:17px;
+    --dash-final-section-title:20px;
     --dash-final-card-title:18px;
     --dash-final-body:14px;
   }
@@ -387,7 +388,7 @@
 .healthStatusRow:not(:disabled):hover,.healthActivityRow:not(:disabled):hover{background:var(--dash-hover)}
 .healthStatusRow:focus-visible,.healthActivityRow:focus-visible{outline:2px solid #3978cc;outline-offset:2px}
 .healthStatusRow:disabled,.healthActivityRow:disabled{cursor:default;opacity:1}
-.healthStatusTrack,.healthActivityTrack{height:7px;display:flex;overflow:hidden;border-radius:4px;background:#dfe7ef}
+.healthStatusTrack,.healthActivityTrack{height:9px;display:flex;overflow:hidden;border-radius:4px;background:#dfe7ef}
 .healthStatusTrack{grid-column:2/-1}
 .healthStatusTrack>span,.healthActivityTrack>span{display:block;height:100%}
 .healthActivityRow{grid-template-columns:minmax(0,1fr) auto minmax(43px,auto);font-size:14px}
@@ -600,3 +601,10 @@
 @media(max-width:760px){
   .inventoryDashboard{--dash-content-row-inset:10px;--dash-legend-row-inset:8px}
 }
+
+/* Larger chart at wide viewports only; preserve compact layouts and readable legends. */
+@media(min-width:1600px){
+  .healthDonutLayout{grid-template-columns:160px minmax(0,1fr)}
+  .healthStatusDonut{width:160px;height:160px}
+}
+.healthDonutNote{margin-top:auto}
