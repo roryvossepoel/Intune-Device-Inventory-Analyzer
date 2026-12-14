@@ -280,10 +280,10 @@
 .workspace .inventoryScopeBar .inventoryActivityControl{
   display:grid!important;
   grid-template-columns:minmax(0,1fr)!important;
-  grid-template-rows:18px 40px;
+  grid-template-rows:40px;
   align-items:stretch!important;
-  align-self:flex-end;
-  gap:6px!important;
+  align-self:center;
+  gap:0!important;
   width:230px;
   min-width:0;
 }
@@ -402,7 +402,7 @@
 .inventoryDashboard .healthKpi>div>strong{margin:4px 0!important}
 .inventoryDashboard .healthKpi>div>small{display:block;line-height:1.4!important}
 .inventoryDashboard .healthKpi .healthIcon{width:48px;height:48px;flex:0 0 48px;border-radius:12px}
-.workspace .inventoryScopeBar{padding:18px 22px!important;gap:18px!important}
+.workspace .inventoryScopeBar{padding:16px 22px!important;gap:18px!important;align-items:center}
 .inventoryDashboard .inventoryAttentionPanel{padding:28px!important;border-radius:16px}
 .inventoryDashboard .inventoryAttentionPanel>header{margin-bottom:24px!important}
 .inventoryDashboard .inventoryAttentionGroups{gap:26px!important}
