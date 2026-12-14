@@ -4,6 +4,7 @@ import { importInventory } from './importer';
 import { createDemoInventory } from './demoData';
 import SmartTable from './SmartTable';
 import DashboardSections from './DashboardSections';
+import type { HealthSelection } from './HealthSecurity';
 import DashboardPlatformFilter from './DashboardPlatformFilter';
 import HardwareExplorerFilters, { emptyHardwareExplorerFilters, hardwareExplorerFilterMatches } from './HardwareExplorerFilters';
 import LandingContent from './LandingContent';
@@ -44,6 +45,7 @@ export default function AppV2(){
   const [activity,setActivity]=useState<ActivityScope>('all');
   const [assessmentTime,setAssessmentTime]=useState(()=>Date.now());
   const [findingId,setFindingId]=useState<FindingId|null>(null);
+  const [healthSelection,setHealthSelection]=useState<HealthSelection|null>(null);
   const [hardwareFilters,setHardwareFilters]=useState<HardwareExplorerFilterState>(()=>emptyHardwareExplorerFilters());
   const [selected,setSelected]=useState<Device|null>(null);
   const [demoMode,setDemoMode]=useState(false);
@@ -52,19 +54,19 @@ export default function AppV2(){
   async function open(file?:File){
     if(!file)return;
     setBusy(true);setError(null);
-    try{setData(await importInventory(file));setAssessmentTime(Date.now());setActivity('all');setFindingId(null);setSelected(null);setDemoMode(false);setView('overview');setPlatformsSelected([]);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters());setQuery('')}
+    try{setData(await importInventory(file));setAssessmentTime(Date.now());setActivity('all');setFindingId(null);setHealthSelection(null);setSelected(null);setDemoMode(false);setView('overview');setPlatformsSelected([]);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters());setQuery('')}
     catch(error){setError(error instanceof Error?error.message:'The export could not be read.')}
     finally{setBusy(false)}
   }
 
   function openDemo(target:View='overview'){
-    setData(createDemoInventory());setAssessmentTime(Date.now());setActivity('all');setFindingId(null);setSelected(null);setDemoMode(true);setView(target);setPlatformsSelected([]);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters());setQuery('');window.scrollTo({top:0,behavior:'smooth'});
+    setData(createDemoInventory());setAssessmentTime(Date.now());setActivity('all');setFindingId(null);setHealthSelection(null);setSelected(null);setDemoMode(true);setView(target);setPlatformsSelected([]);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters());setQuery('');window.scrollTo({top:0,behavior:'smooth'});
   }
 
   function navigate(target:View){
-    if(target==='faq'){setFindingId(null);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters());setView('faq');window.scrollTo({top:0,behavior:'smooth'});return}
+    if(target==='faq'){setFindingId(null);setHealthSelection(null);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters());setView('faq');window.scrollTo({top:0,behavior:'smooth'});return}
     if(!data){openDemo(target);return}
-    if(target!=='devices'){setFindingId(null);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters())}
+    if(target!=='devices'){setFindingId(null);setHealthSelection(null);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters())}
     setView(target);setQuery('');window.scrollTo({top:0,behavior:'smooth'});
   }
 
@@ -73,10 +75,11 @@ export default function AppV2(){
     setView('overview');setQuery('');window.scrollTo({top:0,behavior:'smooth'});
   }
 
-  function clearExplorerSelection(){setFilter(null);setFindingId(null);setHardwareFilters(emptyHardwareExplorerFilters());setQuery('')}
+  function clearExplorerSelection(){setFilter(null);setFindingId(null);setHealthSelection(null);setHardwareFilters(emptyHardwareExplorerFilters());setQuery('')}
   function openFinding(id:FindingId){clearExplorerSelection();setFindingId(id);setView('devices');window.scrollTo({top:0,behavior:'smooth'})}
+  function inspectHealth(selection:HealthSelection){clearExplorerSelection();setHealthSelection(selection);setView('devices');window.scrollTo({top:0,behavior:'smooth'})}
   function drill(field:NonNullable<Filter>['field'],label:string,value:string){
-    setFindingId(null);
+    setFindingId(null);setHealthSelection(null);
     if(field==='deviceType'||field==='appleDeviceFamily'||field==='cellularCapability'||field==='windowsRelease'){
       setFilter(null);
       setHardwareFilters({
@@ -97,7 +100,7 @@ export default function AppV2(){
   const activePlatform=platformsSelected.length===1?platformsSelected[0]:null;
   const compliance=useMemo(()=>countBy(base,device=>key(device.compliance)),[base]);
   const summary=useMemo(()=>summarizeInventory(base,assessmentTime),[base,assessmentTime]);
-  const finding=summary.findings.find(item=>item.id===findingId);
+  const finding=summary.findings.find(item=>item.id===findingId)??healthSelection;
   const findingIds=useMemo(()=>finding?new Set(finding.deviceIds):null,[finding]);
   const q=query.trim().toLowerCase();
   const deviceRows=useMemo(()=>base.filter(device=>(!findingIds||findingIds.has(device.id))&&hardwareExplorerFilterMatches(device,hardwareFilters)&&(!q||[device.deviceName,device.serialNumber,device.userDisplayName,device.userUpn,device.manufacturer,device.model,device.osVersion,device.sourceOS].some(value=>value?.toLowerCase().includes(q)))),[base,findingIds,q,hardwareFilters]);
@@ -165,8 +168,8 @@ export default function AppV2(){
         <div className="inventoryScopeCount"><strong>{formatNumber(base.length)} of {formatNumber(data.devices.length)} devices</strong><small>Assessment: {new Date(assessmentTime).toLocaleDateString()}</small></div>
         {(platformsSelected.length>0||activity!=='all')&&<button type="button" className="inventoryScopeReset" onClick={()=>{setPlatformsSelected([]);setActivity('all');clearExplorerSelection()}}>Reset scope</button>}
       </section>
-      {view==='overview'&&<Overview devices={base} assessmentTime={assessmentTime} summary={summary} compliance={compliance} activePlatform={activePlatform} drill={drill} onFinding={openFinding}/>}
-      {view==='devices'&&<DataCard title="Device inventory" subtitle="">{finding&&<div className="inventoryFindingFilter"><div><strong>{finding.label}</strong><small>{formatNumber(finding.deviceIds.length)} matching devices in scope · {finding.detail}</small></div><button type="button" onClick={()=>setFindingId(null)}>Clear finding</button></div>}<HardwareExplorerFilters devices={base} value={hardwareFilters} onChange={setHardwareFilters}/><SmartTable rows={deviceRows} contextRows={base} assessmentTime={assessmentTime} columns={deviceColumns} rowKey={device=>device.id} exportName="intune-devices" onRowClick={setSelected} initialFilters={deviceInitialFilters} onClearFilters={clearExplorerSelection} searchQuery={query} onClearSearch={()=>setQuery('')}/></DataCard>}
+      {view==='overview'&&<Overview devices={base} assessmentTime={assessmentTime} summary={summary} compliance={compliance} activePlatform={activePlatform} drill={drill} onFinding={openFinding} onInspect={inspectHealth}/>}
+      {view==='devices'&&<DataCard title="Device inventory" subtitle="">{finding&&<div className="inventoryFindingFilter"><div><strong>{finding.label}</strong><small>{formatNumber(finding.deviceIds.length)} matching devices in scope · {finding.detail}</small></div><button type="button" onClick={()=>{setFindingId(null);setHealthSelection(null)}}>Clear finding</button></div>}<HardwareExplorerFilters devices={base} value={hardwareFilters} onChange={setHardwareFilters}/><SmartTable rows={deviceRows} contextRows={base} assessmentTime={assessmentTime} columns={deviceColumns} rowKey={device=>device.id} exportName="intune-devices" onRowClick={setSelected} initialFilters={deviceInitialFilters} onClearFilters={clearExplorerSelection} searchQuery={query} onClearSearch={()=>setQuery('')}/></DataCard>}
       {view==='reports'&&<ReportsPage devices={base} summary={summary} assessmentTime={assessmentTime} scopeLabel={`${platformsSelected.length?platformsSelected.map(p=>platformLabel[p]||p).join(', '):'All platforms'} · ${activity==='active'?'Recently active (≤30 days)':activity==='inactive'?'Inactive (>30 days)':activity==='unknown'?'Unknown check-in':'All activity states'}`} demoMode={demoMode}/>}
     </main>}
 
@@ -183,7 +186,7 @@ export default function AppV2(){
   </div>;
 }
 
-function Overview({devices,summary,assessmentTime,compliance,activePlatform,drill,onFinding}:{devices:Device[];assessmentTime:number;summary:InventorySummary;compliance:[string,number][];activePlatform:string|null;drill:(field:NonNullable<Filter>['field'],label:string,value:string)=>void;onFinding:(id:FindingId)=>void}){
+function Overview({devices,summary,assessmentTime,compliance,activePlatform,drill,onFinding,onInspect}:{onInspect:(selection:HealthSelection)=>void;devices:Device[];assessmentTime:number;summary:InventorySummary;compliance:[string,number][];activePlatform:string|null;drill:(field:NonNullable<Filter>['field'],label:string,value:string)=>void;onFinding:(id:FindingId)=>void}){
   const {total,compliant,noncompliant,grace,activity,complianceByActivity,encryption}=summary;
   const percent=(n:number,d:number)=>d?new Intl.NumberFormat(undefined,{style:'percent',minimumFractionDigits:1,maximumFractionDigits:1}).format(n/d):'—';
   const findings=summary.findings.filter(f=>f.deviceIds.length>0);
@@ -204,7 +207,7 @@ function Overview({devices,summary,assessmentTime,compliance,activePlatform,dril
       <header><div><h2>Attention required</h2><p>Select a finding to inspect matching devices. Findings may overlap.</p></div><span>{findings.length} findings</span></header>
       {visibleGroups.length?<div className="inventoryAttentionGroups">{visibleGroups.map(group=><section className="inventoryAttentionGroup" key={group.title}><h3><AttentionGroupIcon name={group.icon}/>{group.title}</h3><div className="inventoryAttentionList">{group.items.map(f=><button type="button" key={f.id} onClick={()=>onFinding(f.id)} className={'inventoryAttentionRow '+f.tone} title={f.detail} aria-label={f.label+': '+formatNumber(f.deviceIds.length)+' devices. '+f.detail}><FindingIcon id={f.id}/><span className="inventoryAttentionText"><strong>{f.label}</strong></span><b>{formatNumber(f.deviceIds.length)}</b><span aria-hidden="true">›</span></button>)}</div></section>)}</div>:<p className="inventoryAttentionEmpty">No matching findings in this scope. Unreported information does not establish that a device is healthy.</p>}
     </section>
-    <DashboardSections devices={devices} assessmentTime={assessmentTime} summary={summary} allDevices={devices} total={total} compliance={compliance} compliant={compliant} noncompliant={noncompliant} grace={grace} stale={activity.inactive} platform={activePlatform} drill={drill}/>
+    <DashboardSections devices={devices} assessmentTime={assessmentTime} summary={summary} allDevices={devices} total={total} compliance={compliance} compliant={compliant} noncompliant={noncompliant} grace={grace} stale={activity.inactive} platform={activePlatform} drill={drill} onInspect={onInspect}/>
   </div>;
 }
 
