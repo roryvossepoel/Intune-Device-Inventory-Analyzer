@@ -15,13 +15,15 @@ Status: working design standard for the preview branch, established during the D
 | --- | --- |
 | Page title | 32 px |
 | KPI value | 30 px |
-| Section title | 18 px (17 px on compact screens) |
+| Section title | 22 px (20 px on compact screens) |
 | Card title | 19 px (18 px for compact variants) |
 | Attention panel title | 20 px |
 | KPI and group label | 15 px |
 | Normal content, chart legends, controls and tables | At least 14 px |
 | Supporting text, percentages, captions, footnotes and secondary metadata | At least 14 px |
 | Report body | 14–15 px or larger as appropriate |
+
+Section titles must be visually stronger than card titles. Use a short, 3 px blue section accent; do not introduce oversized headings.
 
 14 px is the minimum for all readable UI text, including homepage previews, dropdowns, tooltips, navigation, badges and device details. Never reduce font size to force content into a card. Wrap text, shorten redundant copy, or adapt the layout. Use intentionally hidden text rules only for content that is not meant to be visually read; preserve accessible names. Keep adequate contrast: target at least 4.5:1 for normal text. Use regular/medium weight for body text and semibold for titles and important counts. Avoid excessive uppercase, bold or low-contrast gray. Use tabular numerals for comparable values.
 
@@ -104,3 +106,5 @@ Reuse the shared styling and components before adding rules. Consolidate legacy 
 - [ ] Obtain review before promoting changes to production.
 
 Documentation does not replace testing. Preview deployment success alone is not visual approval.
+
+Health & Security chart refinements: 9 px status tracks, 160 px donuts on wide viewports (1600 px and above), 146 px at regular sizes and compact variants as before. Preserve the semantic amber grace-period category in both overall and activity-group compliance. Group counts must partition their own denominator exactly. Card footnotes should clarify the denominator or interpretation rather than repeat Attention required findings.
