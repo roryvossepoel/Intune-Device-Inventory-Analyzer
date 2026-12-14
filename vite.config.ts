@@ -28,10 +28,11 @@ const minimumReadableFont = {
       }
     } else if (property === 'font') {
       // The first explicit pixel size is the size, not the optional line height.
-      declaration.value = declaration.value.replace(/(^|\s)([\d.]+)px(?=\s|\/|$)/i, (match, prefix, number) => {
+      const updated = declaration.value.replace(/(^|\s)([\d.]+)px(?=\s|\/|$)/i, (match, prefix, number) => {
         const size = Number(number);
         return size > 0 && size < 14 ? prefix + '14px' : match;
       });
+      if (updated !== declaration.value) declaration.value = updated;
     }
   },
 };
