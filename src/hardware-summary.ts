@@ -93,11 +93,11 @@ function architectureMarkup(sources:ArchitectureSource[]){
 function ensureArchitectureCard(grid:HTMLElement,sources:ArchitectureSource[]){
   let summary=grid.querySelector<HTMLElement>(':scope > .hardwareArchitectureSummaryCard');
   if(!sources.length){summary?.remove();return}
-  if(!summary){summary=document.createElement('article');summary.className='dashboardCard extendedInsightCard hardwareArchitectureSummaryCard';grid.append(summary)}
+  if(!summary){summary=document.createElement('article');summary.className='dashboardCard extendedInsightCard hardwareArchitectureSummaryCard standardInsightCard';grid.append(summary)}
   const signature=sources.map(source=>`${source.platform}:${source.rows.map(row=>`${row.label}:${row.count}:${row.percent}`).join(',')}`).join('|');
   if(summary.dataset.summarySignature===signature)return;
   summary.dataset.summarySignature=signature;
-  summary.innerHTML=`<header class="dashboardCardHead insightCardHead"><div><h2>Processor architecture</h2><p>Architecture mix across Windows, macOS and Linux devices</p></div></header>${architectureMarkup(sources)}`;
+  summary.innerHTML=`<header class="dashboardCardHead insightCardHead unifiedCardHeader"><span class="healthCardIcon unifiedCardIcon" data-icon="architecture" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></svg></span><div class="unifiedCardHeaderCopy"><h2>Processor architecture</h2><p>Architecture mix across Windows, macOS and Linux devices</p></div></header>${architectureMarkup(sources)}`;
 }
 function markCard(card:HTMLElement|null,className:string){if(card&&!card.classList.contains(className))card.classList.add(className)}
 function setupFleet(){
