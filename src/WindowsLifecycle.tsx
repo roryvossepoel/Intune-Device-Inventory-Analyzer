@@ -1,3 +1,4 @@
+import InsightCardHeader from './InsightCardHeader';
 import { getWindowsIntelligence } from './deviceIntelligence';
 import type { Device } from './types';
 
@@ -55,8 +56,8 @@ function lifecycleRows(devices:Device[]):LifecycleRow[]{
 export default function WindowsLifecycle({devices,title='Release lifecycle',onReleaseClick}:{devices:Device[];title?:string;onReleaseClick?:(releaseName:string)=>void}){
   const rows=lifecycleRows(devices);
   if(!devices.length||!rows.length)return null;
-  return <article className="dashboardCard windowsLifecycleCard">
-    <header className="dashboardCardHead windowsLifecycleHead"><div className="windowsLifecycleTitle"><span className="windowsLifecycleLogo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5.5 10.5 4v7H3V5.5Zm8.5-1.7L21 2v9h-9.5V3.8ZM3 12h7.5v8L3 18.5V12Zm8.5 0H21v10l-9.5-1.8V12Z"/></svg></span><div><h2>{title}</h2><p>Support lifecycle of Windows releases in the current inventory.</p></div></div><span>{rows.length} release{rows.length===1?'':'s'}</span></header>
+  return <article className="dashboardCard windowsLifecycleCard standardInsightCard">
+    <InsightCardHeader title={title} subtitle="Support lifecycle of Windows releases in the current inventory." icon="windows" className="dashboardCardHead windowsLifecycleHead" aside={<>{rows.length} release{rows.length===1?'':'s'}</>}/>
     <div className="windowsLifecycleTableWrap"><table className="windowsLifecycleTable"><thead><tr><th>Windows version</th><th>Devices</th><th>End of support</th><th>Support remaining</th><th>Percentage</th></tr></thead><tbody>{rows.map(row=>{const clickable=Boolean(onReleaseClick&&row.releaseName);const activate=()=>{if(row.releaseName)onReleaseClick?.(row.releaseName)};return <tr key={row.key} className={`windowsLifecycleRow ${row.tone}${clickable?' clickable':''}`} role={clickable?'button':undefined} tabIndex={clickable?0:undefined} aria-label={clickable?`Show ${row.label} devices in Device Explorer`:undefined} onClick={clickable?activate:undefined} onKeyDown={clickable?event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();activate()}}:undefined}><td><strong>{row.label}</strong></td><td>{formatCount(row.devices)}</td><td title={row.mixedEditions?'Multiple Windows edition families are present. The earliest applicable support date is shown.':undefined}>{formatDate(row.endDate)}</td><td>{row.remaining}</td><td>{formatPercentage(row.percentage)}</td></tr>})}</tbody></table></div>
   </article>;
 }
