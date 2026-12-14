@@ -36,7 +36,7 @@ The PostCSS rule in `vite.config.ts` enforces a 14 px floor for common CSS font-
 | Compact insight card inset and icon gap | 22 px at intermediate widths; 18 px on small screens |
 | KPI card inset and icon gap | 18 px (16 px on small screens) |
 | Space between dashboard cards | 20 px |
-| Header-to-content rhythm | 18 px for insight cards |
+| Header-to-content rhythm | 22 px for insight cards (including Health & Security) |
 | Attention panel inset | 28 px |
 | Attention group gap | 26 px |
 | Attention item padding | 15 px vertical / 18 px horizontal |
@@ -59,7 +59,7 @@ Align sibling card headers, values and comparable rows. Preserve generous breath
 Use consistent outline SVG icons with semantic meaning, a 24 × 24 viewBox and approximately 1.7–1.8 stroke width. Standard card icons render at 24 px inside a 48 px container; headline KPI containers are 48 px with approximately 26 px artwork; findings use 20 px artwork. Keep shape, border radius and baseline alignment consistent within a component family.
 
 - Primary text: #0b1f44. Secondary text: #425b79 or #526b85 on suitable light surfaces.
-- Page surface: #f4f7fb. Cards: #ffffff. Dashboard card borders: #cddbea. Finding surfaces: #eff4fa with #dce6f0 borders. Interactive hover: #e3eefc with #b4cbe6 borders where applicable. Use subtle shadows to distinguish surfaces, not strong gradients.
+- Page surface: #f4f7fb. Cards: subtle vertical gradient from #ffffff to #f8fbff, shared by standard insights, headline KPIs and Attention required. Dashboard card borders: #cddbea. Finding surfaces: #eff4fa with #dce6f0 borders. Interactive hover: #e3eefc with #b4cbe6 borders where applicable. Use subtle shadows to distinguish surfaces, not strong gradients.
 - Category accents: blue for inventory/compliance/activity, teal for encryption and integrity, violet for certificates. Use soft tinted icon containers. Category color is not a health verdict.
 - Status/chart palette: good #12855c, bad #c74450, warning #bb7c14, neutral #8796a8.
 - Status semantics: green for healthy/confirmed positive status, red for an explicit adverse finding, amber for warning or grace period, gray for unknown/other where appropriate. Never treat missing data as healthy or unhealthy by default.
