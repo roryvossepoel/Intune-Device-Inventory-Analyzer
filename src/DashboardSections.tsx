@@ -93,7 +93,6 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
   const security=securityAttention(devices);
   const compliancePct=total?compliant/total*100:0;
   const complianceTone:SecurityTone=compliancePct>=90?'good':compliancePct>=75?'warn':'bad';
-  const securityTone:SecurityTone=security.rooted>0?'bad':security.notEncrypted>0||security.unknownEncryption>0?'warn':'good';
   const windows=platformDevices(allDevices,platform,'windows',devices);
   const android=platformDevices(allDevices,platform,'android',devices);
   const apple=platformDevices(allDevices,platform,'applemobile',devices);
@@ -145,6 +144,12 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
 
   const manufacturers=countValues(devices.map(d=>clean(d.manufacturer))).filter(([label])=>label!=='Unknown');
   const models=countValues(devices.map(d=>clean(d.model))).filter(([label])=>label!=='Unknown');
+  const knownModelDevices=models.reduce((sum,[,n])=>sum+n,0);
+  const topFiveModels=models.slice(0,5).reduce((sum,[,n])=>sum+n,0);
+  const biosDevices=windows.filter(d=>rawValue(d,[/^SystemManagementBIOSVersion$/i]));
+  const biosModels=new Map<string,Set<string>>();
+  for(const d of biosDevices){const model=d.model?.trim();if(!model)continue;const versions=biosModels.get(model)??new Set<string>();versions.add(rawValue(d,[/^SystemManagementBIOSVersion$/i]));biosModels.set(model,versions)}
+  const biosVersionSpread:Row[]=models.filter(([model])=>biosModels.has(model)).slice(0,6).map(([model])=>[model,biosModels.get(model)!.size]);
   const types=countValues(devices.map(hardwareType));
   const ownership=countValues(devices.map(d=>clean(d.ownership)));
   const userCounts=countValues(devices.map(primaryUserKey).filter(Boolean));
@@ -164,7 +169,10 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
   const appleVersions=countValues(apple.map(d=>clean(d.osVersion)));
   const macosVersions=countValues(macos.map(d=>clean(d.osVersion)));
   const linuxVersions=countValues(linux.map(d=>clean(d.osVersion)));
-  const applePosition=versionPositionRows(appleVersions);
+  const applePhoneVersions=countValues(apple.filter(d=>appleDeviceFamily(d)==='iPhone').map(d=>clean(d.osVersion)));
+  const appleTabletVersions=countValues(apple.filter(d=>appleDeviceFamily(d)==='iPad').map(d=>clean(d.osVersion)));
+  const mobile=[...android,...apple];
+  const integrityRows=countValues(mobile.map(d=>{const state=rawValue(d,[/^Jailbroken$/i,/^Rooted$/i]).toLowerCase();return state==='true'?'Reported compromised':state==='false'?'Reported not compromised':'Unknown'}));
   const macPosition=versionPositionRows(macosVersions);
 
   const windowsSkus=countValues(windows.map(sku));
@@ -212,13 +220,11 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
     ['macOS',versionCount(macosVersions)],
     ['Linux',versionCount(linuxVersions)]
   ];
-  const appleBehind=(applePosition[1]?.[1]??0)+(applePosition[2]?.[1]??0);
-  const macBehind=(macPosition[1]?.[1]??0)+(macPosition[2]?.[1]??0);
   const osAttention:[number,string,string,(()=>void)|undefined][]=[
-    [windowsBehind+windowsEditionReview,'Windows servicing attention','warn',undefined],
-    [androidOldPatch+androidUnknownPatch,'Android patch attention','warn',undefined],
-    [appleBehind,'iOS/iPadOS below newest observed (not patch status)','neutral',undefined],
-    [macBehind,'macOS below newest observed (not patch status)','neutral',undefined],
+    [windowsBehind,'Windows behind known build','warn',undefined],
+    [windowsEditionReview,'Windows edition review','neutral',undefined],
+    [androidOldPatch,'Android patch older than 90 days','warn',undefined],
+    [androidUnknownPatch,'Android patch date unknown','neutral',undefined],
     [Math.max(0,total-knownPlatforms),'Unknown operating system','warn',undefined]
   ];
 
@@ -227,9 +233,9 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
       <div className="dashboardMainGrid securityMainGrid">
         <Card title="Compliance status" subtitle="Current device compliance state" tone={complianceTone}><Donut total={total} items={compliance} center={`${compliancePct.toFixed(1)}%`} label="compliant"/><Distribution rows={compliance} total={total} onClick={label=>drill('compliance','Compliance',label)}/></Card>
         <EncryptionCard devices={devices} onEncrypted={()=>drill('encryption','Encryption','true')} onNotEncrypted={()=>security.notEncrypted&&drill('encryption','Encryption','false')} onUnknown={()=>security.unknownEncryption&&drill('encryption','Encryption','Unknown')}/>
-        <Card title="Compliance by activity" subtitle="Compliant devices within each check-in group"><Distribution rows={[[`Recently active · ${summary.activity.active?Math.round(summary.complianceByActivity.active.compliant/summary.activity.active*1000)/10+'%':'—'}`,summary.complianceByActivity.active.compliant],[`Inactive · ${summary.activity.inactive?Math.round(summary.complianceByActivity.inactive.compliant/summary.activity.inactive*1000)/10+'%':'—'}`,summary.complianceByActivity.inactive.compliant],[`Unknown check-in · ${summary.activity.unknown?Math.round(summary.complianceByActivity.unknown.compliant/summary.activity.unknown*1000)/10+'%':'—'}`,summary.complianceByActivity.unknown.compliant]]} total={total}/><p className="dashboardListNote">{fmt(summary.complianceByActivity.active.noncompliant)} recently active noncompliant · {fmt(summary.complianceByActivity.inactive.noncompliant)} inactive noncompliant</p></Card>
+        <Card title="Compliance by activity" subtitle="Compliance rate within each check-in group"><div className="distributionList">{(['active','inactive','unknown'] as const).map(state=>{const n=summary.activity[state],values=summary.complianceByActivity[state],label=state==='active'?'Recently active':state==='inactive'?'Inactive':'Unknown check-in';return <div key={state}><span className="distributionDot dot0"/><span className="truncate" title={label}>{label}</span><strong>{fmt(values.compliant)} / {fmt(n)}</strong><small>{n?pct(values.compliant,n):'—'}</small><i><b style={{width:pct(values.compliant,n)}}/></i></div>})}</div><p className="dashboardListNote">{fmt(summary.complianceByActivity.active.noncompliant)} recently active noncompliant · {fmt(summary.complianceByActivity.inactive.noncompliant)} inactive noncompliant</p></Card>
       </div>
-      <div className="extendedInsightGrid twoInsightGrid"><Card title="Management certificates" subtitle="Reported certificate expiration relative to assessment time"><Distribution rows={[["Expired",summary.certificates.expired],["Expires within 30 days",summary.certificates.due30],["Valid for over 30 days",summary.certificates.valid],["Unknown",summary.certificates.unknown]]} total={total}/></Card><Card title="Device integrity" subtitle="Explicit jailbreak / root signals; unknown does not imply safe"><SignalList rows={[[security.rooted,'Jailbroken / rooted','bad',undefined]]}/></Card></div>
+      <div className="extendedInsightGrid twoInsightGrid"><Card title="Management certificates" subtitle="Reported certificate expiration relative to assessment time"><Distribution rows={[["Expired",summary.certificates.expired],["Expires within 30 days",summary.certificates.due30],["Valid for over 30 days",summary.certificates.valid],["Unknown",summary.certificates.unknown]]} total={total}/></Card>{mobile.length>0&&<Card title="Mobile device integrity" subtitle="Reported jailbreak / root state. Unknown does not imply safe"><Distribution rows={integrityRows} total={mobile.length} showZero/></Card>}</div>
     </DashboardSection>
 
     <DashboardSection icon="activity" title="Inventory & Activity" subtitle="Inventory freshness, device activity and data-quality signals.">
@@ -244,7 +250,7 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
       <div className="extendedInsightGrid twoInsightGrid">
         <Card title="Device types" subtitle="Form factor inferred from inventory and known model families"><Distribution rows={types} total={total} onClick={label=>drill('deviceType','Device type',label)}/></Card>
         <Card title="Manufacturers" subtitle="Largest device vendors in the current scope"><Distribution rows={manufacturers} total={total} limit={6} onClick={label=>drill('manufacturer','Manufacturer',label)}/>{manufacturers.length>6&&<ListCoverageNote shown={6} total={manufacturers.length} label="manufacturers"/>}</Card>
-        <Card title="Models" subtitle="Most common reported models in the current scope"><Distribution rows={models} total={total} limit={8} onClick={label=>drill('model','Model',label)}/>{models.length>8&&<ListCoverageNote shown={8} total={models.length} label="models"/>}</Card>
+        <Card title="Models" subtitle="Most common reported models in the current scope"><Distribution rows={models} total={total} limit={8} onClick={label=>drill('model','Model',label)}/>{models.length>8&&<ListCoverageNote shown={8} total={models.length} label="models"/>}<p className="dashboardListNote">Top 5 model share: {knownModelDevices?pct(topFiveModels,knownModelDevices):'—'} of registrations with a known model · {fmt(total-knownModelDevices)} unknown</p></Card>
       </div>
     </DashboardSection>
 
@@ -272,6 +278,7 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
         {hasKnownRows(windowsOwnership)&&<PlatformCard className="windowsCompositionCard windowsOwnershipCard" platform="windows" title="Ownership" subtitle="Company and Personal Windows devices"><div className="hardwareDonutLayout"><Donut total={windows.length} items={windowsOwnership} center={fmt(windows.length)} label="devices"/><Distribution rows={windowsOwnership} total={windows.length}/></div></PlatformCard>}
         {hasKnownRows(windowsJoin)&&<PlatformCard className="windowsCompositionCard windowsJoinTypeCard" platform="windows" title="Windows join type" subtitle="Microsoft Entra registration and join state"><div className="hardwareDonutLayout"><Donut total={windows.length} items={windowsJoin} center={fmt(windows.length)} label="devices"/><Distribution rows={windowsJoin} total={windows.length}/></div></PlatformCard>}
         {hasKnownRows(windowsManaged)&&windowsManaged.length>1&&<PlatformCard className="windowsCompositionCard windowsManagedByCard" platform="windows" title="Managed by" subtitle="Management agent reported for Windows devices"><div className="hardwareDonutLayout"><Donut total={windows.length} items={windowsManaged} center={fmt(windows.length)} label="devices"/><Distribution rows={windowsManaged} total={windows.length}/></div></PlatformCard>}
+        {biosDevices.length>0&&<PlatformCard platform="windows" title="BIOS inventory" subtitle="Distinct reported BIOS versions per common model"><MetricList rows={biosVersionSpread}/><p className="dashboardListNote">{fmt(biosDevices.length)} of {fmt(windows.length)} Windows devices report BIOS information. Version diversity is not a firmware compliance assessment.</p></PlatformCard>}
         {hasKnownRows(windowsStorage)&&<PlatformCard className="windowsCompositionCard windowsStorageCard storageAvailabilityCard" platform="windows" title="Storage availability" subtitle="Free storage as a share of reported device capacity"><Distribution rows={windowsStorage} total={windows.length}/></PlatformCard>}
       </div>
     </DashboardSection>}
@@ -288,7 +295,7 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
     {apple.length>0&&<DashboardSection icon="lifecycle" title="iOS / iPadOS" subtitle={`${fmt(apple.length)} Apple mobile devices · versions, hardware and management intelligence.`} className="platformCategory platformCategory-applemobile">
       <div className="extendedInsightGrid twoInsightGrid">
         <PlatformCard className="osVersionCard" platform="applemobile" title="iOS/iPadOS versions" subtitle={`${fmt(apple.length)} devices · ${appleVersions.length} reported version${appleVersions.length===1?'':'s'}`}><Distribution rows={appleVersions} total={apple.length} limit={appleVersions.length} onClick={label=>drill('osVersion','OS version',label)}/></PlatformCard>
-        <PlatformCard platform="applemobile" title="Version position" subtitle="Relative to the newest version observed in this inventory"><Distribution rows={applePosition} total={apple.length}/></PlatformCard>
+        <PlatformCard platform="applemobile" title="Versions by device family" subtitle="Observed OS versions, not a vendor support assessment"><p className="dashboardListNote">iPhone · {fmt(applePhoneVersions.reduce((n,[,v])=>n+v,0))} devices</p><Distribution rows={applePhoneVersions} total={applePhoneVersions.reduce((n,[,v])=>n+v,0)}/><p className="dashboardListNote">iPad · {fmt(appleTabletVersions.reduce((n,[,v])=>n+v,0))} devices</p><Distribution rows={appleTabletVersions} total={appleTabletVersions.reduce((n,[,v])=>n+v,0)}/></PlatformCard>
         {hasKnownRows(appleFamilies)&&<PlatformCard platform="applemobile" title="Device family" subtitle="iPhone and iPad distribution"><div className="hardwareDonutLayout"><Donut total={apple.length} items={appleFamilies} center={fmt(apple.length)} label="devices"/><Distribution rows={appleFamilies} total={apple.length} onClick={label=>drill('appleDeviceFamily','Device family',label)}/></div></PlatformCard>}
         {hasKnownRows(appleCellular)&&<PlatformCard platform="applemobile" title="Cellular capability" subtitle="Cellular support reported for iPhone and iPad devices"><div className="hardwareDonutLayout"><Donut total={apple.length} items={appleCellular} center={fmt(apple.length)} label="devices"/><Distribution rows={appleCellular} total={apple.length}/></div></PlatformCard>}
         {hasKnownRows(appleSupervision)&&<PlatformCard platform="applemobile" title="Supervision" subtitle="Supervision state reported by Intune"><Distribution rows={appleSupervision} total={apple.length}/></PlatformCard>}
