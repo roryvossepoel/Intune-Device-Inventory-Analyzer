@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import InsightCardHeader, { type InsightIcon } from './InsightCardHeader';
 import DashboardSection from './DashboardSection';
 import WindowsLifecycle from './WindowsLifecycle';
@@ -15,7 +16,7 @@ type Row=[string,number];
 type SecurityTone='good'|'warn'|'bad';
 
 const fmt=(n:number)=>n.toLocaleString();
-const pct=(n:number,total:number)=>{const value=total?n/total*100:0;const rounded=Math.round(value*10)/10;return `${Number.isInteger(rounded)?rounded.toFixed(0):rounded.toFixed(1)}%`};
+const pct=(n:number,total:number)=>total?new Intl.NumberFormat(undefined,{style:'percent',maximumFractionDigits:1}).format(n/total):'—';
 const clean=(v:string|null|undefined)=>v?.trim()||'Unknown';
 const platformKey=(value:string)=>value==='ios'||value==='ipados'?'applemobile':value;
 
@@ -168,8 +169,8 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
   const appleVersions=countValues(apple.map(d=>clean(d.osVersion)));
   const macosVersions=countValues(macos.map(d=>clean(d.osVersion)));
   const linuxVersions=countValues(linux.map(d=>clean(d.osVersion)));
-  const applePhoneVersions=countValues(apple.filter(d=>appleDeviceFamily(d)==='iPhone').map(d=>clean(d.osVersion)));
-  const appleTabletVersions=countValues(apple.filter(d=>appleDeviceFamily(d)==='iPad').map(d=>clean(d.osVersion)));
+  const applePhoneVersions=countValues(apple.filter(d=>appleDeviceFamily(d)==='iPhone').map(d=>clean(d.osVersion))).sort((a,b)=>compareVersion(b[0],a[0]));
+  const appleTabletVersions=countValues(apple.filter(d=>appleDeviceFamily(d)==='iPad').map(d=>clean(d.osVersion))).sort((a,b)=>compareVersion(b[0],a[0]));
   const macPosition=versionPositionRows(macosVersions);
 
   const windowsSkus=countValues(windows.map(sku));
@@ -232,24 +233,24 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
 
     <DashboardSection icon="activity" title="Inventory & Activity" subtitle="Inventory freshness, device activity and data-quality signals.">
       <div className="extendedInsightGrid inventoryActivityGrid">
-        <Card title="Check-in age" icon="clock" subtitle="Time since last Intune check-in"><Distribution rows={staleBuckets} total={total} onClick={label=>drill('checkInAge','Check-in age',label)}/></Card>
-        <Card title="Enrollment age" icon="calendar" subtitle="Time since enrollment in Intune"><Distribution rows={enrollmentBuckets} total={total} onClick={label=>drill('enrollmentAge','Enrollment age',label)}/></Card>
+        <Card title="Check-in age" icon="clock" subtitle="Time since last Intune check-in"><Distribution rows={staleBuckets} total={total} colorFor={label=>label==='Unknown'?'#8796a8':label==='90+ days'?'#c74450':label==='31–90 days'?'#bb7c14':'#12855c'} onClick={label=>drill('checkInAge','Check-in age',label)}/></Card>
+        <Card title="Enrollment age" icon="calendar" subtitle="Time since enrollment in Intune"><Distribution rows={enrollmentBuckets} total={total} colorFor={label=>label==='Unknown'?'#8796a8':'#3269c9'} onClick={label=>drill('enrollmentAge','Enrollment age',label)}/></Card>
         <Card title="Inventory quality" icon="quality" subtitle="Duplicate and incomplete inventory signals"><div className="inventoryQualitySummary"><strong>{fmt(inventoryQualityAffected)}</strong><span>{inventoryQualityAffected===1?'device needs':'devices need'} data-quality review</span></div><SignalList rows={inventoryQuality.map(([label,value])=>[value,label,value?'warn':'neutral',value?()=>drill('inventoryQuality','Inventory quality',label):undefined])}/></Card>
       </div>
     </DashboardSection>
 
     <DashboardSection icon="fleet" title="Fleet & Hardware" subtitle="Cross-platform form factor, vendor and model overview.">
-      <div className="extendedInsightGrid twoInsightGrid">
+      <div className="extendedInsightGrid fleetInsightGrid">
         <Card title="Device types" icon="devices" subtitle="Form factor inferred from inventory and known model families"><Distribution rows={types} total={total} onClick={label=>drill('deviceType','Device type',label)}/></Card>
-        <Card title="Manufacturers" icon="manufacturer" subtitle="Largest device vendors in the current scope"><Distribution rows={manufacturers} total={total} limit={6} onClick={label=>drill('manufacturer','Manufacturer',label)}/>{manufacturers.length>6&&<ListCoverageNote shown={6} total={manufacturers.length} label="manufacturers"/>}</Card>
-        <Card title="Models" icon="model" subtitle="Most common reported models in the current scope"><Distribution rows={models} total={total} limit={8} onClick={label=>drill('model','Model',label)}/>{models.length>8&&<ListCoverageNote shown={8} total={models.length} label="models"/>}<p className="dashboardListNote">Top 5 model share: {knownModelDevices?pct(topFiveModels,knownModelDevices):'—'} of registrations with a known model · {fmt(total-knownModelDevices)} unknown</p></Card>
+        <Card title="Manufacturers" icon="manufacturer" subtitle="Largest device vendors in the current scope"><ExpandableDistribution rows={manufacturers} total={total} label="manufacturers" onClick={label=>drill('manufacturer','Manufacturer',label)}/></Card>
+        <Card title="Models" icon="model" subtitle="Most common reported models in the current scope"><ExpandableDistribution rows={models} total={total} label="models" onClick={label=>drill('model','Model',label)}/><p className="dashboardListNote">Top 5 model share: {knownModelDevices?pct(topFiveModels,knownModelDevices):'—'} of registrations with a known model · {fmt(total-knownModelDevices)} unknown</p></Card>
       </div>
     </DashboardSection>
 
     <DashboardSection icon="users" title="Users & Ownership" subtitle="Primary-user coverage, device density and ownership state.">
       <div className="extendedInsightGrid usersOwnershipGrid">
-        <Card className="usersPrimaryCoverageCard" title="Primary user coverage" icon="user" subtitle="Devices with an identified primary user"><div className="usersDonutLayout"><Donut total={total} items={primaryUserCoverage} center={fmt(total)} label="devices"/><Distribution rows={primaryUserCoverage} total={total} onClick={label=>drill('primaryUser','Primary user',label==='Primary user assigned'?'Has primary user':'No primary user')}/></div></Card>
-        {identifiedUsers>0&&<Card className="usersDensityCard" title="Devices per user" icon="users" subtitle="Distribution across identified primary users"><Distribution rows={userDensity} total={identifiedUsers} limit={5} showZero onClick={label=>drill('userDensity','Devices per user',label)}/></Card>}
+        <Card className="usersPrimaryCoverageCard" title="Primary user coverage" icon="user" subtitle="Devices with an identified primary user"><div className="usersDonutLayout"><Donut total={total} items={primaryUserCoverage} center={pct(total-noPrimaryUser,total)} label="assigned"/><Distribution rows={primaryUserCoverage} total={total} onClick={label=>drill('primaryUser','Primary user',label==='Primary user assigned'?'Has primary user':'No primary user')}/></div></Card>
+        {identifiedUsers>0&&<Card className="usersDensityCard" title="Devices per user" icon="users" subtitle="Distribution across identified primary users"><Distribution rows={userDensity} total={identifiedUsers} limit={5} onClick={label=>drill('userDensity','Devices per user',label)}/><p className="dashboardListNote">{fmt(identifiedUsers)} identified users · {identifiedUsers?((total-noPrimaryUser)/identifiedUsers).toFixed(2):'—'} devices per user on average</p></Card>}
         <Card className="usersOwnershipCard" title="Ownership" icon="ownership" subtitle="Corporate, personal and other ownership states"><div className="usersDonutLayout"><Donut total={total} items={ownership} center={fmt(total)} label="devices"/><Distribution rows={ownership} total={total} onClick={label=>drill('ownership','Ownership',label)}/></div></Card>
       </div>
     </DashboardSection>
@@ -257,8 +258,8 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
     <DashboardSection icon="lifecycle" title="Operating Systems" subtitle="Cross-platform operating system distribution, fragmentation and attention signals.">
       <div className="dashboardMainGrid osOverviewGrid">
         <Card title="OS breakdown" icon="os" subtitle="Device distribution across operating-system families"><div className="hardwareDonutLayout"><Donut total={total} items={osBreakdown} center={fmt(total)} label="devices"/><Distribution rows={osBreakdown} total={total}/></div></Card>
-        <Card title="Version fragmentation" icon="versions" subtitle="Distinct reported OS versions by platform; higher counts indicate more fragmentation"><MetricList rows={versionSpread}/></Card>
-        <Card title="OS reference signals" icon="signals" subtitle={`Patch and version observations · Windows reference: ${windowsReferenceDate}`}><SignalList rows={osAttention}/></Card>
+        <Card title="Version fragmentation" icon="versions" subtitle="Number of distinct reported versions by platform"><MetricList rows={versionSpread}/></Card>
+        <Card title="OS reference signals" icon="signals" subtitle="Patch and build-reference observations"><SignalList rows={osAttention}/><p className="dashboardListNote">Windows reference: {windowsReferenceDate}. Observations are not a vulnerability assessment.</p></Card>
       </div>
     </DashboardSection>
 
@@ -271,14 +272,14 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
         {hasKnownRows(windowsJoin)&&<PlatformCard className="windowsCompositionCard windowsJoinTypeCard" platform="windows" title="Windows join type" icon="join" subtitle="Microsoft Entra registration and join state"><div className="hardwareDonutLayout"><Donut total={windows.length} items={windowsJoin} center={fmt(windows.length)} label="devices"/><Distribution rows={windowsJoin} total={windows.length}/></div></PlatformCard>}
         {hasKnownRows(windowsManaged)&&windowsManaged.length>1&&<PlatformCard className="windowsCompositionCard windowsManagedByCard" platform="windows" title="Managed by" icon="management" subtitle="Management agent reported for Windows devices"><div className="hardwareDonutLayout"><Donut total={windows.length} items={windowsManaged} center={fmt(windows.length)} label="devices"/><Distribution rows={windowsManaged} total={windows.length}/></div></PlatformCard>}
         {biosDevices.length>0&&<PlatformCard platform="windows" title="BIOS inventory" icon="architecture" subtitle="Distinct reported BIOS versions per common model"><MetricList rows={biosVersionSpread}/><p className="dashboardListNote">{fmt(biosDevices.length)} of {fmt(windows.length)} Windows devices report BIOS information. Version diversity is not a firmware compliance assessment.</p></PlatformCard>}
-        {hasKnownRows(windowsStorage)&&<PlatformCard className="windowsCompositionCard windowsStorageCard storageAvailabilityCard" platform="windows" title="Storage availability" icon="storage" subtitle="Free storage as a share of reported device capacity"><Distribution rows={windowsStorage} total={windows.length}/></PlatformCard>}
+        {hasKnownRows(windowsStorage)&&<PlatformCard className="windowsCompositionCard windowsStorageCard storageAvailabilityCard" platform="windows" title="Storage availability" icon="storage" subtitle="Free storage as a share of reported device capacity"><Distribution rows={windowsStorage} total={windows.length} colorFor={storageTone}/></PlatformCard>}
       </div>
     </DashboardSection>}
 
     {android.length>0&&<DashboardSection icon="lifecycle" title="Android" subtitle={`${fmt(android.length)} Android devices · versions, patch freshness, hardware and management intelligence.`} className="platformCategory platformCategory-android">
       <div className="extendedInsightGrid twoInsightGrid">
         <PlatformCard className="osVersionCard" platform="android" title="Android versions" icon="android" subtitle={`${fmt(android.length)} devices · ${androidVersions.length} reported version${androidVersions.length===1?'':'s'}`}><Distribution rows={androidVersions} total={android.length} limit={androidVersions.length} onClick={label=>drill('osVersion','OS version',label)}/></PlatformCard>
-        {hasKnownRows(androidPatchFreshness)&&<PlatformCard platform="android" title="Security patch freshness" icon="lifecycle" subtitle="Age of the reported Android security patch level"><Distribution rows={androidPatchFreshness} total={android.length}/></PlatformCard>}
+        {hasKnownRows(androidPatchFreshness)&&<PlatformCard platform="android" title="Security patch freshness" icon="lifecycle" subtitle="Age of the reported Android security patch level"><Distribution rows={androidPatchFreshness} total={android.length} showZero colorFor={label=>label==='Unknown'?'#8796a8':label==='> 90 days'?'#c74450':label==='61–90 days'?'#bb7c14':'#12855c'} onClick={label=>{const group=android.filter(d=>{const age=daysOld(patchLevel(d));return label==='Unknown'?age===null:age!==null&&(label==='≤ 30 days'?age<=30:label==='31–60 days'?age>30&&age<=60:label==='61–90 days'?age>60&&age<=90:age>90)});onInspect({label:'Android security patch · '+label,detail:'Reported patch age',deviceIds:group.map(d=>d.id)})}}/></PlatformCard>}
         {hasKnownRows(androidCellular)&&<PlatformCard platform="android" title="Cellular capability" icon="cellular" subtitle="Cellular support reported for Android devices"><div className="hardwareDonutLayout"><Donut total={android.length} items={androidCellular} center={fmt(android.length)} label="devices"/><Distribution rows={androidCellular} total={android.length}/></div></PlatformCard>}
         {hasKnownRows(androidModes)&&<PlatformCard platform="android" title="Android management type" icon="management" subtitle="COPE, COBO, Dedicated, BYOD and other reported modes"><Distribution rows={androidModes} total={android.length}/></PlatformCard>}
       </div>
@@ -287,11 +288,11 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
     {apple.length>0&&<DashboardSection icon="lifecycle" title="iOS / iPadOS" subtitle={`${fmt(apple.length)} Apple mobile devices · versions, hardware and management intelligence.`} className="platformCategory platformCategory-applemobile">
       <div className="extendedInsightGrid twoInsightGrid">
         <PlatformCard className="osVersionCard" platform="applemobile" title="iOS/iPadOS versions" icon="applemobile" subtitle={`${fmt(apple.length)} devices · ${appleVersions.length} reported version${appleVersions.length===1?'':'s'}`}><Distribution rows={appleVersions} total={apple.length} limit={appleVersions.length} onClick={label=>drill('osVersion','OS version',label)}/></PlatformCard>
-        <PlatformCard platform="applemobile" title="Versions by device family" icon="devices" subtitle="Observed OS versions, not a vendor support assessment"><p className="dashboardListNote">iPhone · {fmt(applePhoneVersions.reduce((n,[,v])=>n+v,0))} devices</p><Distribution rows={applePhoneVersions} total={applePhoneVersions.reduce((n,[,v])=>n+v,0)}/><p className="dashboardListNote">iPad · {fmt(appleTabletVersions.reduce((n,[,v])=>n+v,0))} devices</p><Distribution rows={appleTabletVersions} total={appleTabletVersions.reduce((n,[,v])=>n+v,0)}/></PlatformCard>
+        <PlatformCard platform="applemobile" className="familyVersionCard" title="Versions by device family" icon="devices" subtitle="Observed OS versions, not a vendor support assessment"><p className="dashboardListNote">iPhone · {fmt(applePhoneVersions.reduce((n,[,v])=>n+v,0))} devices</p><Distribution rows={applePhoneVersions} total={applePhoneVersions.reduce((n,[,v])=>n+v,0)}/><p className="dashboardListNote">iPad · {fmt(appleTabletVersions.reduce((n,[,v])=>n+v,0))} devices</p><Distribution rows={appleTabletVersions} total={appleTabletVersions.reduce((n,[,v])=>n+v,0)}/></PlatformCard>
         {hasKnownRows(appleFamilies)&&<PlatformCard platform="applemobile" title="Device family" icon="devices" subtitle="iPhone and iPad distribution"><div className="hardwareDonutLayout"><Donut total={apple.length} items={appleFamilies} center={fmt(apple.length)} label="devices"/><Distribution rows={appleFamilies} total={apple.length} onClick={label=>drill('appleDeviceFamily','Device family',label)}/></div></PlatformCard>}
         {hasKnownRows(appleCellular)&&<PlatformCard platform="applemobile" title="Cellular capability" icon="cellular" subtitle="Cellular support reported for iPhone and iPad devices"><div className="hardwareDonutLayout"><Donut total={apple.length} items={appleCellular} center={fmt(apple.length)} label="devices"/><Distribution rows={appleCellular} total={apple.length}/></div></PlatformCard>}
         {hasKnownRows(appleSupervision)&&<PlatformCard platform="applemobile" title="Supervision" icon="compliance" subtitle="Supervision state reported by Intune"><Distribution rows={appleSupervision} total={apple.length}/></PlatformCard>}
-        {hasKnownRows(appleStorage)&&<PlatformCard className="storageAvailabilityCard" platform="applemobile" title="Storage availability" icon="storage" subtitle="Free storage as a share of reported device capacity"><Distribution rows={appleStorage} total={apple.length}/></PlatformCard>}
+        {hasKnownRows(appleStorage)&&<PlatformCard className="storageAvailabilityCard" platform="applemobile" title="Storage availability" icon="storage" subtitle="Free storage as a share of reported device capacity"><Distribution rows={appleStorage} total={apple.length} colorFor={storageTone}/></PlatformCard>}
       </div>
     </DashboardSection>}
 
@@ -315,8 +316,21 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
 
 function Card({title,subtitle,icon,children,tone,className=''}:{title:string;subtitle:string;icon:InsightIcon;children:React.ReactNode;tone?:SecurityTone;className?:string}){return <article className={`dashboardCard extendedInsightCard standardInsightCard${tone?` tone-${tone}`:''}${className?` ${className}`:''}`}><InsightCardHeader title={title} subtitle={subtitle} icon={icon} className="dashboardCardHead insightCardHead"/>{children}</article>}
 function PlatformCard({platform,title,subtitle,icon,children,className=''}:{platform:string;title:string;subtitle:string;icon:InsightIcon;children:React.ReactNode;className?:string}){return <article className={`dashboardCard extendedInsightCard standardInsightCard platformSpecificCard${className?` ${className}`:''}`}><InsightCardHeader title={title} subtitle={subtitle} icon={icon} platform={platformKey(platform)} className="dashboardCardHead insightCardHead"/>{children}</article>}
-function Distribution({rows,total,onClick,limit=8,showZero=false}:{rows:Row[];total:number;onClick?:(label:string)=>void;limit?:number;showZero?:boolean}){const visible=(showZero?rows:rows.filter(([,n])=>n>0)).slice(0,limit);return <div className="distributionList">{visible.map(([label,n],i)=>{const body=<><span className={`distributionDot dot${i%6}`}/><span className="truncate" title={label}>{label}</span><strong>{fmt(n)}</strong><small>{pct(n,total)}</small><i><b style={{width:pct(n,total)}}/></i></>;return onClick&&n>0?<button type="button" className="distributionAction" key={label} onClick={()=>onClick(label)}>{body}</button>:<div key={label}>{body}</div>})}</div>}
+const storageTone=(label:string)=>label==='Unknown'?'#8796a8':label==='< 10% free'?'#c74450':label==='10–20% free'?'#bb7c14':'#12855c';
+function Distribution({rows,total,onClick,limit=8,showZero=false,colorFor}:{rows:Row[];total:number;onClick?:(label:string)=>void;limit?:number;showZero?:boolean;colorFor?:(label:string)=>string}){
+  const visible=rows.map(([label,n],index)=>({label,n,index})).filter(row=>showZero||row.n>0).slice(0,limit);
+  return <div className="distributionList unifiedDistribution">{visible.map(({label,n,index})=>{
+    const color=colorFor?.(label)??(label==='Unknown'||label==='Other / Unknown'?'#8796a8':'#3269c9');
+    const body=<><span className={`distributionDot dot${index%6}`}/><span className="truncate" title={label}>{label}</span><strong>{fmt(n)}</strong><small>{pct(n,total)}</small><i aria-hidden="true"><b style={{width:(total?Math.min(100,n/total*100):0)+'%',background:color}}/></i></>;
+    return onClick&&n>0?<button type="button" className="distributionAction" key={label} onClick={()=>onClick(label)}>{body}</button>:<div key={label}>{body}</div>
+  })}</div>
+}
+function ExpandableDistribution({rows,total,label,onClick}:{rows:Row[];total:number;label:string;onClick:(value:string)=>void}){
+  const [expanded,setExpanded]=useState(false);
+  const known=rows.filter(([,n])=>n>0),shown=expanded?known.length:Math.min(5,known.length);
+  return <><Distribution rows={known} total={total} limit={shown} onClick={onClick}/>{known.length>5&&<button type="button" className="hardwareExpandToggle unifiedExpandToggle" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}>{expanded?'Show top 5':`Show all ${fmt(known.length)} ${label}`}</button>}<p className="dashboardListNote">Showing {fmt(shown)} of {fmt(known.length)} reported {label}.</p></>;
+}
 function MetricList({rows}:{rows:Row[]}){const visible=rows.filter(([,n])=>n>0);return <div className="platformSignalList">{visible.map(([label,n])=><div key={label} className="neutral"><span>{label}</span><strong>{fmt(n)}</strong></div>)}</div>}
-function ListCoverageNote({shown,total,label}:{shown:number;total:number;label:string}){return <p className="dashboardListNote">Showing top {Math.min(shown,total)} of {fmt(total)} {label}. Use Device Explorer for the complete list.</p>}
+
 function SignalList({rows}:{rows:[number,string,string,(()=>void)|undefined][]}){const visible=rows.filter(([n])=>n>0);return <div className="platformSignalList">{visible.length?visible.map(([n,label,tone,onClick])=>onClick?<button type="button" key={label} className={`${tone} signalAction`} onClick={onClick}><span>{label}</span><strong>{fmt(n)}</strong></button>:<div key={label} className={tone}><span>{label}</span><strong>{fmt(n)}</strong></div>):<div className="clear"><span>No attention signals detected in this scope</span><strong>✓</strong></div>}</div>}
 function Donut({total,items,center,label}:{total:number;items:Row[];center:string;label:string}){let cursor=0;const stops=items.map(([,n],i)=>{const start=cursor;cursor+=total?n/total*100:0;return `var(--chart-${i%6}) ${start}% ${cursor}%`});return <div className="donut" style={{background:`conic-gradient(${stops.join(',')||'#e7eef7 0 100%'})`}}><div><strong>{center}</strong><span>{label}</span></div></div>}
