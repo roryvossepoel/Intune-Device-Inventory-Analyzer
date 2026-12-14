@@ -92,3 +92,28 @@ test('scoped report preview uses aggregate results without exposing device ident
     assert.ok(!html.includes('secret-device-name')&&!html.includes('private@example.invalid')&&!html.includes('secret-device-id'));
   } finally { await vite.close(); }
 });
+
+test('health cards present full status labels, zero compromised and explicit unknowns', async () => {
+  const vite = await createServer({ server: { middlewareMode: true, ws: false }, appType: 'custom' });
+  try {
+    const { summarizeInventory, certificateState, mobileIntegrityState } = await vite.ssrLoadModule('/src/inventoryIntelligence.ts');
+    const { default: HealthSecurity } = await vite.ssrLoadModule('/src/HealthSecurity.tsx');
+    const now=Date.parse('2026-12-14T23:59:59Z');
+    const rows=[
+      {id:'a',platform:'windows',compliance:'InGracePeriod',lastCheckIn:'2026-12-14',raw:{Encrypted:'True','Management certificate expiration date':'2026-12-20'}},
+      {id:'b',platform:'android',compliance:'Noncompliant',lastCheckIn:'2026-10-14',raw:{Encrypted:'False',Jailbroken:'Unknown'}},
+      {id:'c',platform:'ios',compliance:'Compliant',lastCheckIn:'2026-12-14',raw:{Encrypted:'True',Jailbroken:'False'}}
+    ];
+    assert.equal(certificateState(rows[0],now),'due30');
+    assert.equal(certificateState(rows[1],now),'unknown');
+    assert.equal(mobileIntegrityState(rows[1]),'unknown');
+    assert.equal(mobileIntegrityState(rows[2]),'notCompromised');
+    const html=renderToStaticMarkup(createElement(HealthSecurity,{devices:rows,summary:summarizeInventory(rows,now),assessmentTime:now,onInspect:()=>{}}));
+    assert.ok(html.includes('In grace period'));
+    assert.ok(html.includes('Reported compromised'));
+    assert.ok(html.includes('Reported not compromised'));
+    assert.ok(html.includes('Management certificates'));
+    assert.ok(html.includes('healthCardIcon'));
+    assert.ok(html.includes('Unknown means the status was not established'));
+  } finally { await vite.close(); }
+});
