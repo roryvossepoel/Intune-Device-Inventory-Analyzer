@@ -60,7 +60,7 @@ test('shared scope and findings distinguish recent, stale and unknown devices', 
     ];
     const s = summarizeInventory(rows, now);
     assert.deepEqual(s.activity,{active:3,inactive:2,unknown:1});
-    assert.deepEqual(s.complianceByActivity.active,{compliant:2,noncompliant:1,other:0});
+    assert.deepEqual(s.complianceByActivity.active,{compliant:2,noncompliant:1,grace:0,other:0});
     assert.deepEqual(s.encryption,{encrypted:3,notEncrypted:1,unknown:2});
     assert.deepEqual(s.certificates,{expired:1,due30:1,valid:0,unknown:4});
     assert.deepEqual(s.androidPatches,{fresh:0,old:1,unknown:0});
@@ -108,7 +108,14 @@ test('health cards present full status labels, zero compromised and explicit unk
     assert.equal(certificateState(rows[1],now),'unknown');
     assert.equal(mobileIntegrityState(rows[1]),'unknown');
     assert.equal(mobileIntegrityState(rows[2]),'notCompromised');
-    const html=renderToStaticMarkup(createElement(HealthSecurity,{devices:rows,summary:summarizeInventory(rows,now),assessmentTime:now,onInspect:()=>{}}));
+    const summary=summarizeInventory(rows,now);
+    assert.deepEqual(summary.complianceByActivity.active,{compliant:1,noncompliant:0,grace:1,other:0});
+    assert.equal(summary.grace,1);
+    for(const state of ['active','inactive','unknown']) assert.equal(Object.values(summary.complianceByActivity[state]).reduce((a,b)=>a+b,0),summary.activity[state]);
+    const html=renderToStaticMarkup(createElement(HealthSecurity,{devices:rows,summary,assessmentTime:now,onInspect:()=>{}}));
+    assert.ok(html.includes('1 in grace period · not counted as compliant'));
+    assert.ok(html.includes('3 of 3 devices report an encryption state.'));
+    assert.ok(html.includes('1 in grace period, 0 other.'));
     assert.ok(html.includes('In grace period'));
     assert.ok(html.includes('Reported compromised'));
     assert.ok(html.includes('Reported not compromised'));
