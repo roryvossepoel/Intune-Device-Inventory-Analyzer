@@ -165,9 +165,9 @@ export default function AppV2(){
         <div className="inventoryScopeCount"><strong>{formatNumber(base.length)} of {formatNumber(data.devices.length)} devices</strong><small>Assessment: {new Date(assessmentTime).toLocaleDateString()}</small></div>
         {(platformsSelected.length>0||activity!=='all')&&<button type="button" className="inventoryScopeReset" onClick={()=>{setPlatformsSelected([]);setActivity('all');clearExplorerSelection()}}>Reset scope</button>}
       </section>
-      {view==='overview'&&<Overview devices={base} summary={summary} compliance={compliance} activePlatform={activePlatform} drill={drill} onFinding={openFinding}/>}
-      {view==='devices'&&<DataCard title="Device inventory" subtitle="">{finding&&<div className="inventoryFindingFilter"><div><strong>{finding.label}</strong><small>{formatNumber(finding.deviceIds.length)} matching devices in scope · {finding.detail}</small></div><button type="button" onClick={()=>setFindingId(null)}>Clear finding</button></div>}<HardwareExplorerFilters devices={base} value={hardwareFilters} onChange={setHardwareFilters}/><SmartTable rows={deviceRows} columns={deviceColumns} rowKey={device=>device.id} exportName="intune-devices" onRowClick={setSelected} initialFilters={deviceInitialFilters} onClearFilters={clearExplorerSelection} searchQuery={query} onClearSearch={()=>setQuery('')}/></DataCard>}
-      {view==='reports'&&<ReportsPage devices={base} demoMode={demoMode}/>}
+      {view==='overview'&&<Overview devices={base} assessmentTime={assessmentTime} summary={summary} compliance={compliance} activePlatform={activePlatform} drill={drill} onFinding={openFinding}/>}
+      {view==='devices'&&<DataCard title="Device inventory" subtitle="">{finding&&<div className="inventoryFindingFilter"><div><strong>{finding.label}</strong><small>{formatNumber(finding.deviceIds.length)} matching devices in scope · {finding.detail}</small></div><button type="button" onClick={()=>setFindingId(null)}>Clear finding</button></div>}<HardwareExplorerFilters devices={base} value={hardwareFilters} onChange={setHardwareFilters}/><SmartTable rows={deviceRows} contextRows={base} assessmentTime={assessmentTime} columns={deviceColumns} rowKey={device=>device.id} exportName="intune-devices" onRowClick={setSelected} initialFilters={deviceInitialFilters} onClearFilters={clearExplorerSelection} searchQuery={query} onClearSearch={()=>setQuery('')}/></DataCard>}
+      {view==='reports'&&<ReportsPage devices={base} summary={summary} assessmentTime={assessmentTime} scopeLabel={`${platformsSelected.length?platformsSelected.map(p=>platformLabel[p]||p).join(', '):'All platforms'} · ${activity==='active'?'Recently active (≤30 days)':activity==='inactive'?'Inactive (>30 days)':activity==='unknown'?'Unknown check-in':'All activity states'}`} demoMode={demoMode}/>}
     </main>}
 
     <footer className="siteFooter productFooter"><div className="productFooterInner">
@@ -183,7 +183,7 @@ export default function AppV2(){
   </div>;
 }
 
-function Overview({devices,summary,compliance,activePlatform,drill,onFinding}:{devices:Device[];summary:InventorySummary;compliance:[string,number][];activePlatform:string|null;drill:(field:NonNullable<Filter>['field'],label:string,value:string)=>void;onFinding:(id:FindingId)=>void}){
+function Overview({devices,summary,assessmentTime,compliance,activePlatform,drill,onFinding}:{devices:Device[];assessmentTime:number;summary:InventorySummary;compliance:[string,number][];activePlatform:string|null;drill:(field:NonNullable<Filter>['field'],label:string,value:string)=>void;onFinding:(id:FindingId)=>void}){
   const {total,compliant,noncompliant,grace,activity,complianceByActivity,encryption}=summary;
   const percent=(n:number,d:number)=>d?(n/d*100).toFixed(1)+'%':'—';
   const findings=summary.findings.filter(f=>f.deviceIds.length>0);
@@ -198,7 +198,7 @@ function Overview({devices,summary,compliance,activePlatform,drill,onFinding}:{d
       <header><div><h2>Attention required</h2><p>Actionable signals from the selected scope. Findings may overlap.</p></div><span>{findings.length} findings</span></header>
       {findings.length?<div className="inventoryAttentionList">{findings.map(f=><button type="button" key={f.id} onClick={()=>onFinding(f.id)} className={'inventoryAttentionRow '+f.tone}><span className="inventoryAttentionDot" aria-hidden="true"/><span className="inventoryAttentionText"><strong>{f.label}</strong><small>{f.detail}</small></span><b>{formatNumber(f.deviceIds.length)}</b><span aria-hidden="true">›</span></button>)}</div>:<p className="inventoryAttentionEmpty">No matching findings in this scope. Unreported information does not establish that a device is healthy.</p>}
     </section>
-    <DashboardSections devices={devices} allDevices={devices} total={total} compliance={compliance} compliant={compliant} noncompliant={noncompliant} grace={grace} stale={activity.inactive} platform={activePlatform} drill={drill}/>
+    <DashboardSections devices={devices} assessmentTime={assessmentTime} summary={summary} allDevices={devices} total={total} compliance={compliance} compliant={compliant} noncompliant={noncompliant} grace={grace} stale={activity.inactive} platform={activePlatform} drill={drill}/>
   </div>;
 }
 
