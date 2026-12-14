@@ -58,6 +58,17 @@ const usableSerial=(device:Device)=>{
   return /^(unknown|n\/a|none|not available|default string|to be filled by o\.?e\.?m\.?|0+)$/i.test(serial)?'':serial;
 };
 
+export type CertificateState='expired'|'due30'|'valid'|'unknown';
+export function certificateState(device:InventoryFields,now=Date.now()):CertificateState{
+  const time=parseInventoryDate(rawField(device,/^Management certificate expiration date$/i));
+  return time===null?'unknown':time<now?'expired':time-now<=30*DAY?'due30':'valid';
+}
+export type MobileIntegrityState='compromised'|'notCompromised'|'unknown';
+export function mobileIntegrityState(device:InventoryFields):MobileIntegrityState{
+  const value=rawField(device,/^Jailbroken$|^Rooted$/i).toLowerCase();
+  return value==='true'?'compromised':value==='false'?'notCompromised':'unknown';
+}
+
 export function summarizeInventory(devices:Device[],now=Date.now()){
   const definitions:[FindingId,string,string,Finding['tone']][]=[
     ['active-noncompliant','Active noncompliant devices','Checked in within 30 days','bad'],
@@ -96,11 +107,10 @@ export function summarizeInventory(devices:Device[],now=Date.now()){
     const age=inventoryAge(d.lastCheckIn,now);
     if(age===null)add('unknown-checkin',d);
     else if(age>90){stale90++;add('inactive-90',d)}
-    const cert=parseInventoryDate(rawField(d,/^Management certificate expiration date$/i));
-    if(cert===null)certificates.unknown++;
-    else if(cert<now){certificates.expired++;add('certificate-expired',d)}
-    else if(cert-now<=30*DAY){certificates.due30++;add('certificate-due',d)}
-    else certificates.valid++;
+    const cert=certificateState(d,now);
+    certificates[cert]++;
+    if(cert==='expired')add('certificate-expired',d);
+    else if(cert==='due30')add('certificate-due',d);
     if(d.platform==='android'){
       const patch=inventoryAge(rawField(d,/^Security patch level$/i),now);
       if(patch===null)androidPatches.unknown++;
