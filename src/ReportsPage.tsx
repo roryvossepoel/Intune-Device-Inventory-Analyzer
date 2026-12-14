@@ -1,94 +1,90 @@
-import { encryptionState } from './SecurityInsights';
-import { getWindowsIntelligence } from './deviceIntelligence';
-import { lifecycleRiskSummary } from './lifecycleRisk';
+import { useMemo, useState } from 'react';
+import { getWindowsIntelligence, windowsReferenceDate } from './deviceIntelligence';
+import { platformGroup, summarizeInventory, primaryUserKey, rawField } from './inventoryIntelligence';
+import type { InventorySummary } from './inventoryIntelligence';
 import type { Device } from './types';
 
-type Props={devices:Device[];demoMode:boolean};
+type Props={devices:Device[];demoMode:boolean;summary?:InventorySummary;assessmentTime?:number;scopeLabel?:string};
+type Metric={label:string;value:string;detail:string};
 type Row=[string,number];
+type ReportSection={id:string;title:string;description:string;narrative:string;metrics:Metric[];charts:{label:string;rows:Row[];total:number}[]};
+const fmt=(n:number)=>n.toLocaleString();
+const percent=(n:number,d:number)=>d?(n/d*100).toFixed(1)+'%':'—';
+const platformLabel:Record<string,string>={windows:'Windows',android:'Android / AOSP',applemobile:'iOS / iPadOS',macos:'macOS',linux:'Linux',unknown:'Unknown'};
+const count=(values:string[]):Row[]=>{const counts=new Map<string,number>();for(const value of values)counts.set(value,(counts.get(value)??0)+1);return [...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))};
+const metric=(label:string,value:string,detail:string):Metric=>({label,value,detail});
 
-const fmt=(value:number)=>value.toLocaleString();
-const pct=(value:number,total:number)=>total?value/total*100:0;
-const pctLabel=(value:number,total:number)=>{const p=pct(value,total);const rounded=Math.round(p*10)/10;return `${Number.isInteger(rounded)?rounded.toFixed(0):rounded.toFixed(1)}%`};
-const platformKey=(value:string)=>value==='ios'||value==='ipados'?'applemobile':value;
-const platformLabel:Record<string,string>={windows:'Windows',android:'Android',applemobile:'iOS/iPadOS',macos:'macOS',linux:'Linux',unknown:'Unknown'};
-function count(values:string[]){return Object.entries(values.reduce<Record<string,number>>((acc,value)=>{acc[value]=(acc[value]||0)+1;return acc},{})).sort((a,b)=>b[1]-a[1]) as Row[]}
-function raw(device:Device,pattern:RegExp){return Object.entries(device.raw).find(([name])=>pattern.test(name))?.[1]?.trim()||''}
-function daysOld(value:string){const time=Date.parse(value);return Number.isFinite(time)?(Date.now()-time)/86400000:null}
-
-export default function ReportsPage({devices,demoMode}:Props){
-  const total=devices.length;
-  const compliant=devices.filter(device=>device.compliance?.toLowerCase()==='compliant').length;
-  const noncompliant=devices.filter(device=>device.compliance?.toLowerCase()==='noncompliant').length;
-  const stale30=devices.filter(device=>{const value=device.lastCheckIn?Date.parse(device.lastCheckIn):Number.NaN;return Number.isFinite(value)&&(Date.now()-value)/86400000>30}).length;
-  let encrypted=0,notEncrypted=0,unknownEncryption=0;
-  for(const device of devices){const state=encryptionState(device);if(state===true)encrypted++;else if(state===false)notEncrypted++;else unknownEncryption++}
-  const platforms=count(devices.map(device=>platformKey(device.platform)));
-  const manufacturers=count(devices.map(device=>device.manufacturer?.trim()||'Unknown').filter(value=>value!=='Unknown'));
-  const models=new Set(devices.map(device=>device.model?.trim()).filter(Boolean)).size;
-  const osVersions=new Set(devices.map(device=>`${platformKey(device.platform)}|${device.osVersion?.trim()||'Unknown'}`)).size;
-  const users=new Set(devices.map(device=>device.userUpn||device.userDisplayName).filter(Boolean)).size;
-  const lifecycle=lifecycleRiskSummary(devices);
-  const windows=devices.filter(device=>platformKey(device.platform)==='windows');
-  const android=devices.filter(device=>platformKey(device.platform)==='android');
-  const windowsBehind=windows.filter(device=>getWindowsIntelligence(device.osVersion)?.updateHealth==='behind').length;
-  const androidOldPatch=android.filter(device=>{const age=daysOld(raw(device,/^Security patch level$/i));return age!==null&&age>90}).length;
-  const topPlatform=platforms[0];
-  const topManufacturer=manufacturers[0];
-  const securityScore=Math.round((pct(compliant,total)+pct(encrypted,total))/2);
-
-  return <section className="reportStudio">
-    <header className="reportStudioHero">
-      <div><span className="reportEyebrow">REPORT STUDIO</span><h2>Turn inventory findings into stories people can use.</h2><p>Reports will combine plain-language interpretation with the exact charts and diagrams behind the finding, so each story can be copied directly into a management update, presentation or technical review.</p></div>
-      <div className="reportPlanCard"><span>{demoMode?'Demo inventory':'Current inventory'}</span><strong>{fmt(total)} devices</strong><small>{fmt(users)} identified users · {platforms.length} platform{platforms.length===1?'':'s'}</small><div><b>PDF</b><b>PowerPoint</b><b>Copy story</b></div></div>
+function buildSections(devices:Device[],s:InventorySummary):ReportSection[]{
+  const total=s.total, a=s.activity, e=s.encryption,c=s.certificates,p=s.androidPatches;
+  const windows=devices.filter(d=>d.platform==='windows'), android=devices.filter(d=>d.platform==='android');
+  const platforms=count(devices.map(d=>platformLabel[platformGroup(d.platform)]??'Unknown'));
+  const manufacturers=count(devices.map(d=>d.manufacturer?.trim()||'Unknown'));
+  const models=count(devices.map(d=>d.model?.trim()||'Unknown'));
+  const knownModels=models.filter(([label])=>label!=='Unknown');
+  const topFive=knownModels.slice(0,5).reduce((sum,[,n])=>sum+n,0);
+  const knownModelCount=knownModels.reduce((sum,[,n])=>sum+n,0);
+  const windowsBehind=windows.filter(d=>getWindowsIntelligence(d.osVersion)?.updateHealth==='behind').length;
+  const windowsCurrent=windows.filter(d=>getWindowsIntelligence(d.osVersion)?.updateHealth==='current').length;
+  const userAssigned=devices.filter(d=>primaryUserKey(d)).length;
+  const ownership=count(devices.map(d=>d.ownership?.trim()||'Unknown'));
+  const findings=s.findings.filter(f=>f.deviceIds.length>0);
+  const signal=(id:string)=>s.findings.find(f=>f.id===id)?.deviceIds.length??0;
+  const biosReported=windows.filter(d=>rawField(d,/^SystemManagementBIOSVersion$/i)).length;
+  return [
+    {id:'executive',title:'Executive summary',description:'Inventory scope, headline metrics and priorities',
+      narrative:total?fmt(total)+' managed device registrations are included in this assessment. '+fmt(a.active)+' checked in within 30 days. Compliance is '+percent(s.compliant,total)+' across this scope and '+percent(s.complianceByActivity.active.compliant,a.active)+' among recently active devices. Review the findings below; individual devices may appear in multiple findings.':'No devices match the selected scope.',
+      metrics:[metric('Managed devices',fmt(total),'Selected scope'),metric('Compliance',percent(s.compliant,total),fmt(s.compliant)+' compliant'),metric('Reported encryption',percent(e.encrypted,total),fmt(e.unknown)+' unknown')],
+      charts:[{label:'Platform distribution',rows:platforms,total},{label:'Priority findings (may overlap)',rows:findings.slice(0,6).map(f=>[f.label,f.deviceIds.length]),total}]},
+    {id:'security',title:'Security & Compliance',description:'Compliance, encryption and the effect of check-in age',
+      narrative:fmt(s.complianceByActivity.active.noncompliant)+' recently active devices are noncompliant. '+fmt(s.complianceByActivity.inactive.noncompliant)+' noncompliant registrations have not checked in within 30 days. Reported encryption is not a policy-level assessment.',
+      metrics:[metric('Active compliance',percent(s.complianceByActivity.active.compliant,a.active),fmt(a.active)+' recently active'),metric('Not encrypted',fmt(e.notEncrypted),fmt(signal('active-unencrypted'))+' recently active'),metric('Unknown encryption',fmt(e.unknown),'Not counted as encrypted')],
+      charts:[{label:'Compliance',rows:[['Compliant',s.compliant],['Noncompliant',s.noncompliant],['Other states',total-s.compliant-s.noncompliant]],total},{label:'Reported encryption',rows:[['Encrypted',e.encrypted],['Not encrypted',e.notEncrypted],['Unknown',e.unknown]],total}]},
+    {id:'servicing',title:'OS servicing & patch management',description:'Known Windows build positions and Android patch freshness',
+      narrative:'Windows build classifications use reference data dated '+windowsReferenceDate+'. Android patch age is a separate signal, not proof of OS lifecycle status or a specific vulnerability. A device outside the known Windows reference tracks remains unclassified.',
+      metrics:[metric('Windows behind reference',fmt(windowsBehind),fmt(windows.length)+' Windows devices'),metric('Android patch >90 days',fmt(p.old),fmt(signal('android-patch-old'))+' recently active'),metric('Android patch unknown',fmt(p.unknown),fmt(android.length)+' Android / AOSP devices')],
+      charts:[{label:'Windows build reference',rows:[['Current known build',windowsCurrent],['Behind reference',windowsBehind],['Other / edition review / unknown',windows.length-windowsBehind-windowsCurrent]],total:windows.length},{label:'Android patch age',rows:[['90 days or less',p.fresh],['Over 90 days',p.old],['Unknown',p.unknown]],total:android.length}]},
+    {id:'hardware',title:'Hardware & Standardization',description:'Manufacturers, models and hardware reporting coverage',
+      narrative:fmt(knownModels.length)+' distinct reported models are present. The five largest known models represent '+percent(topFive,knownModelCount)+' of registrations with a known model. BIOS inventory alone does not establish whether firmware is current.',
+      metrics:[metric('Known models',fmt(knownModels.length),fmt(total-knownModelCount)+' registrations without known model'),metric('Top five model share',percent(topFive,knownModelCount),'Known models only'),metric('Windows BIOS reported',fmt(biosReported),fmt(windows.length)+' Windows devices')],
+      charts:[{label:'Top manufacturers',rows:manufacturers.slice(0,8),total},{label:'Top known models',rows:knownModels.slice(0,8),total:knownModelCount}]},
+    {id:'hygiene',title:'Inventory Hygiene',description:'Stale registrations, duplicates and data gaps',
+      narrative:fmt(a.inactive)+' registrations have not checked in for more than 30 days. '+fmt(a.unknown)+' have an unknown check-in. Matching serial numbers are candidates for investigation, not automatic deletion instructions.',
+      metrics:[metric('Inactive >30 days',fmt(a.inactive),percent(a.inactive,total)+' of scope'),metric('Inactive >90 days',fmt(s.stale90),'Subset of inactive devices'),metric('Potential duplicate serials',fmt(signal('duplicate-serial')),'Registrations, not duplicate groups')],
+      charts:[{label:'Check-in state',rows:[['Recently active',a.active],['Inactive',a.inactive],['Unknown',a.unknown]],total}]},
+    {id:'management',title:'Management Health',description:'Certificates and registration actions',
+      narrative:fmt(c.expired)+' reported management certificates are expired and '+fmt(c.due30)+' expire within 30 days. '+fmt(c.unknown)+' have no valid reported certificate date. Validate device state before remediation.',
+      metrics:[metric('Expired certificates',fmt(c.expired),'Reported expiry'),metric('Expires within 30 days',fmt(c.due30),'Not yet expired'),metric('Approval pending',fmt(signal('approval-pending')),fmt(signal('wipe-pending'))+' wipe pending')],
+      charts:[{label:'Certificate status',rows:[['Expired',c.expired],['Expires within 30 days',c.due30],['Valid over 30 days',c.valid],['Unknown',c.unknown]],total}]},
+    {id:'users',title:'Users & Ownership',description:'Primary user coverage and reported ownership',
+      narrative:fmt(userAssigned)+' registrations have an identified primary user. Missing primary users may be expected for shared, dedicated or userless devices; the inventory does not establish whether an assignment is required.',
+      metrics:[metric('Identified primary users',fmt(s.identifiedUsers),'Unique normalized user keys'),metric('Primary user coverage',percent(userAssigned,total),fmt(userAssigned)+' registrations'),metric('No primary user',fmt(total-userAssigned),'Review context')],
+      charts:[{label:'Ownership',rows:ownership,total}]}
+  ];
+}
+const escapeHtml=(value:string)=>value.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]??ch));
+function downloadReport(sections:ReportSection[],scope:string,assessment:string,demo:boolean){
+  const esc=escapeHtml;
+  const html='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Intune Inventory Assessment</title><style>body{font:15px/1.6 system-ui,sans-serif;color:#142b4b;max-width:980px;margin:40px auto;padding:0 24px}header{border-bottom:2px solid #3978cc;padding-bottom:20px}section{margin:28px 0;break-inside:avoid}h1,h2,h3{line-height:1.2}small{color:#526b88}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.metric{border:1px solid #dce6f1;border-radius:10px;padding:12px}.metric strong{display:block;font-size:23px}.chart{margin:18px 0}.bar{height:8px;background:#e8eef5;border-radius:4px;overflow:hidden}.bar i{display:block;background:#3978cc;height:100%}.row{display:flex;justify-content:space-between;gap:12px}.item{margin:8px 0}@media print{body{margin:0;max-width:none}section{break-inside:auto}.chart,.metrics{break-inside:avoid}}</style><body><header><small>INTUNE INVENTORY ANALYZER'+(demo?' · DEMO DATA':'')+'</small><h1>Endpoint Inventory Assessment</h1><p>'+esc(scope)+' · '+esc(assessment)+'</p></header>'+
+    sections.map(s=>'<section><h2>'+esc(s.title)+'</h2><p>'+esc(s.narrative)+'</p><div class="metrics">'+s.metrics.map(m=>'<div class="metric"><small>'+esc(m.label)+'</small><strong>'+esc(m.value)+'</strong><small>'+esc(m.detail)+'</small></div>').join('')+'</div>'+s.charts.map(c=>'<div class="chart"><h3>'+esc(c.label)+'</h3>'+c.rows.map(([label,n])=>'<div class="item"><div class="row"><span>'+esc(label)+'</span><span>'+fmt(n)+' · '+percent(n,c.total)+'</span></div><div class="bar"><i style="width:'+Math.min(100,c.total?n/c.total*100:0)+'%"></i></div></div>').join('')+'</div>').join('')+'</section>').join('')+'<footer><small>Source: imported Microsoft Intune inventory. Assessment reflects reported values, not live tenant state. Generated locally on IntuneInventory.com.</small></footer></body></html>';
+  const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+  const link=document.createElement('a');link.href=url;link.download='intune-inventory-assessment.html';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+export default function ReportsPage({devices,demoMode,assessmentTime=Date.now(),summary,scopeLabel='All devices'}:Props){
+  const s=useMemo(()=>summary??summarizeInventory(devices,assessmentTime),[summary,devices,assessmentTime]);
+  const sections=useMemo(()=>buildSections(devices,s),[devices,s]);
+  const [selected,setSelected]=useState(['executive','security','servicing','hygiene']);
+  const chosen=sections.filter(section=>selected.includes(section.id));
+  const assessment=new Date(assessmentTime).toLocaleString();
+  return <section className="reportStudio reportBuilder">
+    <header className="reportStudioHero reportBuilderControls">
+      <div><h2>Report Builder</h2><p>Select the sections for your management report. All charts and figures use the inventory scope above.</p></div>
+      <div className="reportPlanCard"><span>{demoMode?'Demo inventory':'Current inventory'}</span><strong>{fmt(s.total)} devices</strong><small>{fmt(s.identifiedUsers)} identified users</small></div>
     </header>
-
-    <div className="reportStoryIntro"><span>FIRST REPORT FORMAT</span><h3>Three reusable inventory stories</h3><p>Each story is generated from the active inventory and keeps the narrative next to the visual evidence.</p></div>
-
-    <div className="reportStories">
-      <Story number="01" title="Security posture" kicker="COMPLIANCE & PROTECTION" text={securityText(total,compliant,noncompliant,encrypted,notEncrypted,stale30)}>
-        <div className="reportMetricRow"><ReportMetric label="Compliance" value={pctLabel(compliant,total)} detail={`${fmt(compliant)} compliant`}/><ReportMetric label="Encryption" value={pctLabel(encrypted,total)} detail={`${fmt(notEncrypted)} not encrypted`}/><ReportMetric label="No check-in >30d" value={fmt(stale30)} detail={`${pctLabel(stale30,total)} of inventory`}/></div>
-        <div className="reportVisualPair"><Ring value={securityScore} label="combined signal"/><BarList rows={[["Compliant",compliant],["Noncompliant",noncompliant],["Not encrypted",notEncrypted],["Encryption unknown",unknownEncryption]]} total={total}/></div>
-      </Story>
-
-      <Story number="02" title="Estate composition" kicker="PLATFORMS & STANDARDIZATION" text={estateText(total,topPlatform,topManufacturer,models,osVersions)}>
-        <div className="reportMetricRow"><ReportMetric label="Platforms" value={fmt(platforms.length)} detail={`${fmt(total)} total devices`}/><ReportMetric label="Models" value={fmt(models)} detail="reported model families"/><ReportMetric label="OS versions" value={fmt(osVersions)} detail="platform/version combinations"/></div>
-        <div className="reportVisualPair reportCompositionVisual"><BarList rows={platforms.map(([label,value])=>[platformLabel[label]||label,value])} total={total}/><BarList rows={manufacturers.slice(0,5)} total={total}/></div>
-      </Story>
-
-      <Story number="03" title="Lifecycle & update position" kicker="SERVICING RISK" text={lifecycleText(lifecycle.risk,lifecycle.assessed,windowsBehind,androidOldPatch)}>
-        <div className="reportMetricRow"><ReportMetric label="Lifecycle risk" value={fmt(lifecycle.risk)} detail={`${fmt(lifecycle.assessed)} devices assessed`}/><ReportMetric label="Windows behind" value={fmt(windowsBehind)} detail={`${fmt(windows.length)} Windows devices`}/><ReportMetric label="Android patch >90d" value={fmt(androidOldPatch)} detail={`${fmt(android.length)} Android devices`}/></div>
-        <div className="reportLifecycleDiagram"><div><span>Inventory</span><strong>{fmt(total)}</strong></div><i>→</i><div><span>Assessed</span><strong>{fmt(lifecycle.assessed)}</strong></div><i>→</i><div className={lifecycle.risk?'attention':'good'}><span>Needs attention</span><strong>{fmt(lifecycle.risk)}</strong></div></div>
-      </Story>
+    <section className="reportSelection reportBuilderControls"><h3>Report sections</h3><div className="reportSelectionGrid">{sections.map(section=><label key={section.id}><input type="checkbox" checked={selected.includes(section.id)} onChange={event=>setSelected(current=>event.target.checked?[...current,section.id]:current.filter(id=>id!==section.id))}/><span><strong>{section.title}</strong><small>{section.description}</small></span></label>)}</div><div className="reportBuilderActions"><small>{chosen.length} sections selected · Aggregate figures only</small><button type="button" disabled={!chosen.length} onClick={()=>downloadReport(chosen,scopeLabel,assessment,demoMode)}>Download HTML</button><button type="button" disabled={!chosen.length} onClick={()=>window.print()}>Print / Save as PDF</button></div></section>
+    <div className="reportDocument">
+      <header className="reportDocumentHeader"><small>INTUNE INVENTORY ANALYZER {demoMode?'· DEMO DATA':''}</small><h2>Endpoint Inventory Assessment</h2><p>{scopeLabel} · {fmt(s.total)} devices</p><p>Assessment: {assessment}</p></header>
+      {!chosen.length?<p>Select at least one report section.</p>:chosen.map((section,i)=><article className="reportStory" key={section.id}><header><span>{String(i+1).padStart(2,'0')}</span><div><h3>{section.title}</h3></div></header><p className="reportNarrative">{section.narrative}</p><div className="reportMetricRow">{section.metrics.map(m=><div key={m.label} className="reportMetric"><span>{m.label}</span><strong>{m.value}</strong><small>{m.detail}</small></div>)}</div><div className="reportVisualPair">{section.charts.map(c=><div className="reportBars" key={c.label}><h4>{c.label}</h4>{c.rows.map(([label,n])=><div key={label}><div><span>{label}</span><strong>{fmt(n)}</strong><small>{percent(n,c.total)}</small></div><i><b style={{width:Math.min(100,c.total?n/c.total*100:0)+'%'}}/></i></div>)}</div>)}</div></article>)}
+      <footer className="reportDocumentFooter">Source: imported Microsoft Intune inventory. Assessment reflects reported values, not live tenant state. Generated locally on IntuneInventory.com.</footer>
     </div>
-
-    <section className="reportRoadmap">
-      <div><span>WHAT COMES NEXT</span><h3>From preview to exportable report pack</h3><p>The next step is turning these generated stories into reusable output rather than another dashboard to read.</p></div>
-      <div className="reportRoadmapItems"><Roadmap n="1" title="Generate" text="Create the three stories from the current inventory and selected scope."/><Roadmap n="2" title="Refine" text="Keep the narrative and its chart together while choosing what belongs in the final pack."/><Roadmap n="3" title="Export" text="Produce management-ready PDF and PowerPoint output without sending inventory to a backend."/></div>
-    </section>
   </section>;
 }
-
-function securityText(total:number,compliant:number,noncompliant:number,encrypted:number,notEncrypted:number,stale:number){
-  if(!total)return 'No devices are available in the current inventory.';
-  const parts=[`${pctLabel(compliant,total)} of devices are compliant`];
-  if(noncompliant)parts.push(`${fmt(noncompliant)} devices are noncompliant`);
-  parts.push(`${pctLabel(encrypted,total)} report an encrypted state`);
-  if(notEncrypted)parts.push(`${fmt(notEncrypted)} devices report that they are not encrypted`);
-  if(stale)parts.push(`${fmt(stale)} devices have not checked in for more than 30 days`);
-  return `${parts.join('. ')}. This story combines the current compliance, encryption and activity signals so the reader can immediately see both coverage and exceptions.`;
-}
-function estateText(total:number,topPlatform:Row|undefined,topManufacturer:Row|undefined,models:number,versions:number){
-  const lead=topPlatform?`${platformLabel[topPlatform[0]]||topPlatform[0]} is the largest platform with ${fmt(topPlatform[1])} devices (${pctLabel(topPlatform[1],total)})`:'No dominant platform is available';
-  const vendor=topManufacturer?`${topManufacturer[0]} is the largest reported manufacturer with ${fmt(topManufacturer[1])} devices`:'manufacturer data is limited';
-  return `${lead}. ${vendor}. The current estate contains ${fmt(models)} reported models and ${fmt(versions)} platform/version combinations, giving a direct view of standardization and version diversity.`;
-}
-function lifecycleText(risk:number,assessed:number,windowsBehind:number,androidOldPatch:number){
-  const first=assessed?`${fmt(risk)} of ${fmt(assessed)} assessed devices currently carry a lifecycle or patch-age risk`:'Lifecycle could not be assessed from the current inventory';
-  const details:string[]=[];if(windowsBehind)details.push(`${fmt(windowsBehind)} Windows devices are behind the current known build`);if(androidOldPatch)details.push(`${fmt(androidOldPatch)} Android devices report a security patch older than 90 days`);
-  return `${first}.${details.length?` ${details.join('. ')}.`:''} The report keeps lifecycle and update position together so remediation can be prioritized by platform.`;
-}
-function Story({number,kicker,title,text,children}:{number:string;kicker:string;title:string;text:string;children:React.ReactNode}){return <article className="reportStory"><header><span>{number}</span><div><small>{kicker}</small><h3>{title}</h3></div></header><p className="reportNarrative">{text}</p>{children}</article>}
-function ReportMetric({label,value,detail}:{label:string;value:string;detail:string}){return <div className="reportMetric"><span>{label}</span><strong>{value}</strong><small>{detail}</small></div>}
-function Ring({value,label}:{value:number;label:string}){const safe=Math.max(0,Math.min(100,value));return <div className="reportRing" style={{background:`conic-gradient(#2563eb 0 ${safe}%,#e8eef6 ${safe}% 100%)`}}><div><strong>{safe}%</strong><span>{label}</span></div></div>}
-function BarList({rows,total}:{rows:Row[];total:number}){return <div className="reportBars">{rows.filter(([,value])=>value>0).slice(0,5).map(([label,value])=><div key={label}><div><span>{label}</span><strong>{fmt(value)}</strong><small>{pctLabel(value,total)}</small></div><i><b style={{width:pctLabel(value,total)}}/></i></div>)}</div>}
-function Roadmap({n,title,text}:{n:string;title:string;text:string}){return <article><span>{n}</span><div><strong>{title}</strong><p>{text}</p></div></article>}
