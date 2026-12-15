@@ -264,7 +264,7 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
     </DashboardSection>
 
     {windows.length>0&&<DashboardSection icon="lifecycle" title="Windows" subtitle={`${fmt(windows.length)} Windows devices · lifecycle, edition, architecture, ownership and management intelligence.`} className="platformCategory platformCategory-windows">
-      <div className="extendedInsightGrid windowsLifecycleGrid" style={{gridTemplateColumns:'1fr'}}><WindowsLifecycle devices={windows} title="Windows lifecycle" onReleaseClick={releaseName=>drill('windowsRelease','Windows release',releaseName)}/></div>
+      <div className="extendedInsightGrid windowsLifecycleGrid" style={{gridTemplateColumns:'1fr'}}><WindowsLifecycle devices={windows} title="Windows lifecycle" onInspect={onInspect} assessmentTime={assessmentTime}/></div>
       <div className="extendedInsightGrid twoInsightGrid windowsSummaryGrid">
         {hasKnownRows(windowsSkus)&&<PlatformCard className="windowsCompositionCard windowsEditionCard" platform="windows" title="Windows edition" icon="os" subtitle="Reported Windows edition mix"><div className="hardwareDonutLayout"><Donut total={windows.length} items={windowsSkus} center={fmt(windows.length)} label="devices"/><Distribution rows={windowsSkus} total={windows.length}/></div></PlatformCard>}
         {hasKnownRows(windowsArch)&&<PlatformCard className="windowsCompositionCard windowsArchitectureCard" platform="windows" title="Windows architecture" icon="architecture" subtitle="Processor architecture across Windows devices"><div className="hardwareDonutLayout"><Donut total={windows.length} items={windowsArch} center={fmt(windows.length)} label="devices"/><Distribution rows={windowsArch} total={windows.length}/></div></PlatformCard>}
@@ -321,7 +321,7 @@ function Distribution({rows,total,onClick,limit=8,showZero=false,colorFor}:{rows
   const visible=rows.map(([label,n],index)=>({label,n,index})).filter(row=>showZero||row.n>0).slice(0,limit);
   return <div className="distributionList unifiedDistribution">{visible.map(({label,n,index})=>{
     const color=colorFor?.(label)??(label==='Unknown'||label==='Other / Unknown'?'#8796a8':'#3269c9');
-    const body=<><span className={`distributionDot dot${index%6}`}/><span className="truncate" title={label}>{label}</span><strong>{fmt(n)}</strong><small>{pct(n,total)}</small><i aria-hidden="true"><b style={{width:(total?Math.min(100,n/total*100):0)+'%',background:color}}/></i></>;
+    const body=<><span className={`distributionDot dot${index%6}`}/><span className="truncate" title={label}>{label}</span><strong>{fmt(n)}</strong><small>{pct(n,total)}</small><i aria-hidden="true"><b style={{width:(total?Math.min(100,n/total*100):0)+'%','--distribution-color':color} as React.CSSProperties}/></i></>;
     return onClick&&n>0?<button type="button" className="distributionAction" key={label} onClick={()=>onClick(label)}>{body}</button>:<div key={label}>{body}</div>
   })}</div>
 }
