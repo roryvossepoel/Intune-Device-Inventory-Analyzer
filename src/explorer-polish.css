@@ -23,6 +23,8 @@
 .deviceExplorerCard .explorerAdvancedFilters{grid-template-columns:repeat(4,minmax(0,1fr));padding-top:16px;border-top:1px solid #e6edf2}
 .deviceExplorerCard .explorerAdvancedFilters .ageRangeFilter{grid-column:span 2!important;padding:14px;border:1px solid #e2e8ef;background:#fbfdff}
 .deviceExplorerCard .ageRangeHead>span,.deviceExplorerCard .ageRangeHead>strong,.deviceExplorerCard .ageRangeActions label,.deviceExplorerCard .ageRangeActions small,.deviceExplorerCard .ageRangeScale small{font-size:14px!important}
+.deviceExplorerCard .ageRangeHead>span,.deviceExplorerCard .ageRangeHead>strong{font-weight:500;line-height:20px}
+.deviceExplorerCard .ageRangeActions label,.deviceExplorerCard .ageRangeActions label span{font-weight:400;line-height:20px;color:#425b79}
 .explorerActiveFilters{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding-top:12px;border-top:1px solid #e6edf2}
 .explorerChipList{display:flex;flex:1;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .explorerFilterChip{display:inline-flex;align-items:center;gap:10px;max-width:100%;overflow-wrap:anywhere;text-align:left;border:1px solid #cedeef;background:#edf5fc;border-radius:8px;padding:7px 10px;font:inherit;font-size:14px;font-weight:500;line-height:20px;color:#214f81;cursor:pointer}
@@ -34,6 +36,7 @@
 .deviceExplorerCard .deviceTableToolbar .tableToolbarActions{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap}
 .deviceExplorerCard .deviceCsvExport{position:static!important;z-index:auto}
 .deviceExplorerCard .tableExport{font-size:14px!important;min-height:40px;height:auto;padding:8px 12px;border:1px solid #cddbea;box-shadow:none;background:#fff}
+.deviceExplorerCard .tableColumns b{display:inline-flex;align-items:center;justify-content:center;align-self:center;flex:none;box-sizing:border-box;min-width:20px;height:20px;margin:0;padding:0 5px;border-radius:999px;font-size:14px!important;font-weight:600;font-variant-numeric:tabular-nums;line-height:1;text-align:center}
 .deviceExplorerCard .deviceResultNumbers strong{font-size:18px!important;color:#10243e}
 .deviceExplorerCard .deviceResultNumbers span{font-size:14px!important;color:#526b80}
 .deviceExplorerCard .smartTableWrap{overflow:auto!important;max-height:min(65vh,720px);max-width:100%;scrollbar-gutter:stable;isolation:isolate;border-top:0}

@@ -205,6 +205,16 @@ try {
   await advancedToggle.click();
   assert.equal(await advancedToggle.getAttribute('aria-expanded'),'true');
   assert.ok(await page.locator('.explorerAdvancedFilters').isVisible());
+  const rangeWeights=await page.locator('.ageRangeHead>span,.ageRangeHead>strong,.ageRangeActions label span').evaluateAll(elements=>elements.map(el=>Number(getComputedStyle(el).fontWeight)));
+  assert.ok(rangeWeights.length>=8&&rangeWeights.every(weight=>weight<=500));
+  const badge=await page.locator('.tableColumns b').evaluate(el=>{
+    const rect=el.getBoundingClientRect(),button=el.parentElement.getBoundingClientRect(),style=getComputedStyle(el);
+    return {delta:Math.abs(rect.top+rect.height/2-button.top-button.height/2),height:rect.height,width:rect.width,align:style.alignItems,justify:style.justifyContent,lineHeight:style.lineHeight};
+  });
+  assert.ok(badge.delta<1);
+  assert.ok(badge.width>=20&&badge.height===20);
+  assert.equal(badge.align,'center');
+  assert.equal(badge.justify,'center');
   assert.equal(await page.locator('.explorerAdvancedFilters').getByText('Windows edition',{exact:true}).count(),0);
   await page.getByRole('button',{name:'Advanced filters',exact:true}).click();
   await page.locator('.smartTable tbody tr').first().focus();
