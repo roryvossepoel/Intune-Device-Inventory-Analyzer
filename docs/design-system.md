@@ -108,3 +108,12 @@ Reuse the shared styling and components before adding rules. Consolidate legacy 
 Documentation does not replace testing. Preview deployment success alone is not visual approval.
 
 Health & Security chart refinements: 9 px status tracks, 160 px donuts on wide viewports (1600 px and above), 146 px at regular sizes and compact variants as before. Preserve the semantic amber grace-period category in both overall and activity-group compliance. Group counts must partition their own denominator exactly. Card footnotes should clarify the denominator or interpretation rather than repeat Attention required findings.
+
+### Dashboard, homepage, navigation and management reports
+
+- Use the shared dashboard header contract throughout. Reflow distributions into a label, count and percentage on one line with a 9 px track below; wrap long labels rather than shrinking text. Neutral composition bars use blue; warning, expired, unknown and positive status bars use semantic colors. Donut legends match the donut segments and use a side-by-side layout only when card width allows it.
+- Let card height follow real content and use adaptive one-, two- and three-column grids. Avoid oversized empty platforms/cards. Manufacturer and model cards initially show five entries and expose the actual full list with a native accessible toggle.
+- Windows release lifecycle partitions the selected registrations by reported edition family and assessment date; unknown and specialist editions remain unknown. Drill-through selects the exact group of device IDs, not every edition from the release.
+- The homepage uses a readable hero, accurately labeled demo summary and equal entry points for the Dashboard, Device Explorer and Reports. Feature cards follow the shared surface, 24 px inset and 20 px gap. The desktop menu is 82 px high with 16 px navigation labels (15 px at intermediate widths).
+- Reports are editorial management documents, not dashboard replicas: concise conclusions, a compact table of aggregate indicators, and recommended actions. Executive priorities are a bounded selection of existing inventory findings, sorted first by existing severity and then by count. No device identities or model lists are rendered. Preview and standalone HTML use the same escaped content, scope, timestamp and document styles. Print layout retains readable text and allows normal page breaks. 
+- Cross-surface rules are grouped in `src/experience-polish.css`; the underlying dashboard card system remains in `src/dashboard-finalization.css`.
