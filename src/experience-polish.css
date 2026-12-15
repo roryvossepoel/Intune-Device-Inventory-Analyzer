@@ -140,3 +140,17 @@
 .managementControls .managementActions button:first-of-type{background:#245bab;color:#fff;border-color:#245bab}
 .managementControls .managementActions button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:600px){.managementBuilder .managementControls{padding:18px}.managementControls .managementOptions{grid-template-columns:1fr}}
+
+/* Keep decorative workspace overflow off the page without impairing inner tables or sticky navigation. */
+.app{overflow-x:clip}
+.inventoryDashboard .dashboardCategory .standardInsightCard:has(>.hardwareDonutLayout,>.usersDonutLayout){container-type:inline-size}
+@container (min-width:470px){
+ .inventoryDashboard .dashboardCategory .standardInsightCard:not(.windowsCompositionCard) :is(.hardwareDonutLayout,.usersDonutLayout){grid-template-columns:146px minmax(0,1fr)!important;justify-items:stretch!important;gap:18px!important}
+ .inventoryDashboard .dashboardCategory .standardInsightCard:not(.windowsCompositionCard) :is(.hardwareDonutLayout,.usersDonutLayout) .donut{width:146px!important;height:146px!important}
+}
+@media(min-width:1600px){
+ @container (min-width:500px){
+  .inventoryDashboard .dashboardCategory .standardInsightCard:not(.windowsCompositionCard) :is(.hardwareDonutLayout,.usersDonutLayout){grid-template-columns:160px minmax(0,1fr)!important}
+  .inventoryDashboard .dashboardCategory .standardInsightCard:not(.windowsCompositionCard) :is(.hardwareDonutLayout,.usersDonutLayout) .donut{width:160px!important;height:160px!important}
+ }
+}
