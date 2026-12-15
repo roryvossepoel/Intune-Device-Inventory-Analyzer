@@ -22,6 +22,8 @@ try {
   const iphone=page.locator('.appleFamilyVersionCard').filter({has:page.getByRole('heading',{name:'iPhone versions',exact:true})});
   const ipad=page.locator('.appleFamilyVersionCard').filter({has:page.getByRole('heading',{name:'iPad versions',exact:true})});
   await iphone.waitFor();
+  assert.equal(await page.locator('.idaHeaderOpen').count(),0,'Demo dashboard should have only the banner import action');
+  assert.ok(await page.getByRole('button',{name:'Open your own export',exact:true}).isVisible());
   const kpis=page.locator('.healthKpis>.healthKpi');
   const kpiStyle=()=>kpis.evaluateAll(cards=>cards.map(card=>{
     const icon=card.querySelector('.healthIcon');
@@ -278,6 +280,8 @@ try {
   await page.locator('.managementDocument .managementSection').first().waitFor();
   const reportOptions=page.locator('.managementOptions input[type="checkbox"]');
   assert.equal(await reportOptions.count(),7);
+  assert.equal(await page.locator('.idaHeaderOpen').count(),0,'Demo reports should not duplicate the import button');
+  assert.ok(await page.getByRole('button',{name:'Open your own export',exact:true}).isVisible());
   assert.equal(await page.locator('.managementOptions input:checked').count(),7);
   assert.equal(await page.locator('.managementTopicIcon svg').count(),7);
   for(const width of [1920,1440,1280,768,390]){
@@ -285,15 +289,19 @@ try {
     const layout=await page.locator('.managementControls').evaluate(card=>{
       const rect=card.getBoundingClientRect(),scope=card.parentElement.previousElementSibling,report=card.parentElement.querySelector('.managementDocument').getBoundingClientRect();
       const options=[...card.querySelectorAll('.managementTopic')];
-      return {leftDifference:Math.abs(rect.left-report.left),rightDifference:Math.abs(rect.right-report.right),margin:rect.top-scope.getBoundingClientRect().bottom,radius:parseFloat(getComputedStyle(card).borderRadius),overflow:options.filter(el=>el.scrollWidth>el.clientWidth+2).length,weights:options.map(el=>Number(getComputedStyle(el.querySelector('small')).fontWeight)),bodyWidth:document.documentElement.scrollWidth,windowWidth:window.innerWidth};
+      return {leftDifference:Math.abs(rect.left-report.left),rightDifference:Math.abs(rect.right-report.right),scopeLeftDifference:Math.abs(scope.getBoundingClientRect().left-report.left),scopeRightDifference:Math.abs(scope.getBoundingClientRect().right-report.right),margin:rect.top-scope.getBoundingClientRect().bottom,radius:parseFloat(getComputedStyle(card).borderRadius),overflow:options.filter(el=>el.scrollWidth>el.clientWidth+2).length,weights:options.map(el=>Number(getComputedStyle(el.querySelector('small')).fontWeight)),bodyWidth:document.documentElement.scrollWidth,windowWidth:window.innerWidth};
     });
     assert.ok(layout.margin>=15,'Report Builder scope spacing at '+width);
     assert.equal(layout.radius,16);
     assert.ok(layout.leftDifference<=1&&layout.rightDifference<=1,'Report edges align with builder at '+width);
+    assert.ok(layout.scopeLeftDifference<=1&&layout.scopeRightDifference<=1,'Report edges align with inventory scope at '+width);
     assert.equal(layout.overflow,0,'Report option overflow at '+width);
     assert.ok(layout.weights.every(weight=>weight<=500));
     assert.ok(layout.bodyWidth<=layout.windowWidth+2,'Report page overflow at '+width);
   }
+  await page.getByRole('button',{name:'Open navigation menu',exact:true}).click();
+  assert.equal(await page.locator('.idaMobileOpenExport').count(),0,'Mobile demo navigation should not duplicate the banner action');
+  await page.getByRole('button',{name:'Close navigation menu',exact:true}).click();
   await page.setViewportSize({width:1440,height:1000});
   await reportOptions.nth(3).uncheck();
   assert.equal(await page.locator('.managementDocument .managementSection').count(),6);
@@ -324,7 +332,10 @@ try {
 
   // Import synthetic revisions that cross the four-/five-digit boundary. Test
   // both the enriched OS column and the original Intune export field.
-  await page.locator('input[type="file"]').setInputFiles({
+  const chooserPromise=page.waitForEvent('filechooser');
+  await page.getByRole('button',{name:'Open your own export',exact:true}).click();
+  const chooser=await chooserPromise;
+  await chooser.setFiles({
     name:'revision-order.csv',mimeType:'text/csv',
     buffer:Buffer.from(`Device name,OS,OS version,Manufacturer,Model
 A-newer,Windows,10.0.26100.10000,Dell,Latitude 7450
@@ -333,6 +344,13 @@ B-later,Windows,10.0.26100.10001,Dell,Latitude 7450
 `)
   });
   await page.waitForFunction(()=>document.querySelector('.mainNav button[aria-current="page"]')?.textContent==='Dashboard');
+  assert.equal(await page.locator('.demoBanner').count(),0);
+  assert.ok(await page.locator('.idaHeaderOpen').isVisible(),'Imported inventory must retain the header action to replace its export');
+  await page.setViewportSize({width:390,height:844});
+  await page.getByRole('button',{name:'Open navigation menu',exact:true}).click();
+  assert.ok(await page.locator('.idaMobileOpenExport').isVisible());
+  await page.getByRole('button',{name:'Close navigation menu',exact:true}).click();
+  await page.setViewportSize({width:1440,height:1000});
   await page.locator('.mainNav').getByRole('button',{name:'Device Explorer',exact:true}).click();
   const names=()=>page.locator('.smartTable tbody .deviceNameText strong').allTextContents();
   const asc=['Z-older','A-newer','B-later'];

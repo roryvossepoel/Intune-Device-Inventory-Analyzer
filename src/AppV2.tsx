@@ -142,6 +142,8 @@ export default function AppV2(){
   const overviewDescription=`Health, composition, lifecycle and management insights across ${formatNumber(base.length)} devices in the selected scope.`;
   const pageTitle=view==='overview'?overviewTitle:view==='devices'?'Device Explorer':view==='reports'?'Reports':'FAQ';
   const pageDescription=view==='overview'?overviewDescription:view==='devices'?'Search and inspect every device in the imported inventory.':'Create a management assessment with key figures, conclusions and recommended priorities.';
+  // The demo banner already provides the import action on every inventory page.
+  const showHeaderOpen=Boolean(data&&(!demoMode||view==='faq'));
 
   return <div className="app">
     <header className={`topbar ${!data||view==='faq'?'publicTopbar':''}`}><div className="topbarInner">
@@ -152,8 +154,8 @@ export default function AppV2(){
         <ShareMenu/>
         <a className="idaGithubButton" href="https://github.com/roryvossepoel/Intune-Device-Inventory-Analyzer" target="_blank" rel="noreferrer" aria-label="Open GitHub repository" title="GitHub"><GithubIcon/></a>
       </div>
-      <MobileNavigation activeView={view==='faq'?'faq':data?view:'home'} onNavigate={navigate} onOpenExport={data?()=>input.current?.click():undefined}/>
-      {data&&<button className="primarySmall idaHeaderOpen" onClick={()=>input.current?.click()}>Open export</button>}
+      <MobileNavigation activeView={view==='faq'?'faq':data?view:'home'} onNavigate={navigate} onOpenExport={showHeaderOpen?()=>input.current?.click():undefined}/>
+      {showHeaderOpen&&<button className="primarySmall idaHeaderOpen" onClick={()=>input.current?.click()}>Open export</button>}
       <input ref={input} hidden type="file" accept=".zip,.csv" onChange={event=>open(event.target.files?.[0])}/>
     </div></header>
 
