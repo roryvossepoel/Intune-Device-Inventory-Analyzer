@@ -20,7 +20,11 @@
   --dash-card-shadow:0 3px 12px rgba(19,57,103,.055);
   --dash-content-row-gap:8px;
   --dash-content-row-inset:10px 12px;
-  --dash-legend-row-inset:10px 8px;
+  --dash-single-row-height:42px;
+  --dash-percent-column:52px;
+  --dash-donut-size:146px;
+  --dash-donut-legend-gap:18px;
+  --dash-legend-row-inset:var(--dash-content-row-inset);
 }
 
 /* Section hierarchy: title case, readable size, no tiny heavy uppercase labels. */
@@ -142,7 +146,7 @@
   border-top:1px solid #edf2f7;
   font-size:14px!important;
   line-height:1.5!important;
-  font-weight:500!important;
+  font-weight:400!important;
   color:#526b85;
 }
 .platformSubLabel{
@@ -368,7 +372,7 @@
 
 /* Health & Security: a single readable card system, independent of legacy chart rules. */
 .healthOverview{display:flex;flex-direction:column;gap:20px}
-.healthOverviewGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
+.healthOverviewGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
 .healthOverviewSecondary{grid-template-columns:repeat(2,minmax(0,1fr))}
 .healthOverviewSecondary.singleCard{grid-template-columns:1fr}
 .healthOverviewCard{--card-inset:24px;min-width:0;min-height:0;background:#fff;border:1px solid #dce6f1;border-radius:16px;padding:var(--card-inset);box-shadow:0 4px 12px rgba(19,57,103,.035);display:flex;flex-direction:column;gap:18px}
@@ -378,43 +382,36 @@
 .healthOverviewHead p{font-size:14px;line-height:20px;color:#526b85;margin:0}
 .healthCardIcon{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:12px;background:#edf3fa;color:#42658e;border:1px solid #dbe6f2}
 .healthCardIcon svg{display:block;width:24px;height:24px}
-.healthDonutLayout{display:grid;grid-template-columns:146px minmax(0,1fr);align-items:center;align-content:center;gap:22px;flex:1 0 auto;min-width:0;padding:6px 0 10px}
-.healthStatusDonut{width:146px;height:146px;border-radius:50%;display:grid;place-items:center;margin:0 auto}
-.healthStatusDonut>div{width:76%;height:76%;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-.healthStatusDonut strong{font-size:25px;line-height:1.15;font-weight:700;color:#0b1f44;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
-.healthStatusDonut>div>span{font-size:14px;color:#526b85}
-.healthStatusRows,.healthActivityRows{display:flex;flex-direction:column;gap:7px;min-width:0}
-.healthStatusRow,.healthActivityRow{display:grid;align-items:center;text-align:left;gap:8px 10px;width:100%;min-width:0;box-sizing:border-box;padding:var(--dash-content-row-inset);border:0;border-radius:10px;background:transparent;color:#173a63;font:inherit;cursor:pointer}
-.healthStatusRow{grid-template-columns:9px minmax(0,1fr) auto minmax(43px,auto)}
+.healthDonutLayout{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:start;gap:var(--dash-donut-legend-gap);min-width:0;width:100%;padding:0;margin:0}
+.healthStatusDonut{width:var(--dash-donut-size);height:var(--dash-donut-size);max-width:100%;border-radius:50%;display:grid;place-items:center;margin:0 auto}
+.healthStatusDonut>div{width:76%;height:76%;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1px #eef2f7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.healthStatusDonut strong{font-size:22px;line-height:26px;font-weight:700;color:#0b1f44;letter-spacing:-.35px;font-variant-numeric:tabular-nums}
+.healthStatusDonut>div>span{font-size:14px;line-height:20px;color:#526b85}
+.healthStatusRows,.healthActivityRows{display:flex;flex-direction:column;gap:var(--dash-content-row-gap);min-width:0;width:100%}
+.healthStatusRow,.healthActivityRow{display:grid;align-items:center;text-align:left;gap:8px;width:100%;min-width:0;min-height:var(--dash-single-row-height);box-sizing:border-box;padding:var(--dash-content-row-inset);border:1px solid #e1e9f2;border-radius:10px;background:linear-gradient(180deg,#fff,#f8fbff);color:#173a63;font:inherit;cursor:pointer}
+.healthStatusRow{grid-template-columns:9px minmax(0,1fr) max-content var(--dash-percent-column)}
 .healthStatusDot{width:9px;height:9px;border-radius:50%}
-.healthStatusLabel{font-size:14px;font-weight:500;line-height:1.4;overflow-wrap:normal;white-space:normal}
-.healthStatusRow strong,.healthActivityRow strong{font-size:14px;font-weight:650;line-height:1.4;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:#0b1f44}
-.healthStatusPercent{font-size:14px;line-height:1.4;color:#526b85;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.healthStatusRow:not(:disabled):hover,.healthActivityRow:not(:disabled):hover{background:var(--dash-hover)}
+.healthStatusLabel,.healthActivityRow>span:first-child{font-size:14px;font-weight:500;line-height:20px;overflow-wrap:anywhere;white-space:normal}
+.healthStatusRow strong,.healthActivityRow strong{font-size:14px;font-weight:700;line-height:20px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:#0b1f44}
+.healthStatusPercent{font-size:14px;line-height:20px;color:#526b85;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.healthStatusRow:not(:disabled):hover,.healthActivityRow:not(:disabled):hover{background:var(--dash-hover);border-color:var(--dash-hover-border)}
 .healthStatusRow:focus-visible,.healthActivityRow:focus-visible{outline:2px solid #3978cc;outline-offset:2px}
 .healthStatusRow:disabled,.healthActivityRow:disabled{cursor:default;opacity:1}
 .healthStatusTrack,.healthActivityTrack{height:9px;display:flex;overflow:hidden;border-radius:4px;background:#dfe7ef}
 .healthStatusTrack{grid-column:2/-1}
 .healthStatusTrack>span,.healthActivityTrack>span{display:block;height:100%}
-.healthActivityRow{grid-template-columns:minmax(0,1fr) auto minmax(43px,auto);font-size:14px}
+.healthActivityRow{grid-template-columns:minmax(0,1fr) max-content var(--dash-percent-column);font-size:14px;column-gap:12px}
 .healthActivityTrack{grid-column:1/-1}
 .healthActivityLegend{display:flex;gap:8px 14px;flex-wrap:wrap;font-size:14px;color:#526b85;line-height:1.4}
 .healthActivityLegend span{display:inline-flex;align-items:center;gap:6px}
 .healthActivityLegend i{width:9px;height:9px;border-radius:50%}
 .healthCardNote{font-size:14px;line-height:1.5;color:#526b85;border-top:1px solid #e8edf2;padding-top:16px;margin:0}
-.healthOverviewSecondary .healthStatusRow{padding:10px 14px}
 .healthOverviewSecondary .healthCardNote{margin-top:auto}
 .healthOverviewSecondary .healthOverviewCard{gap:18px}
-.healthOverviewSecondary .healthStatusRows{gap:8px}
-.healthDonutLayout .healthStatusRows{gap:7px}
-.healthDonutLayout .healthStatusRow{padding:var(--dash-legend-row-inset)}
-.healthActivityRows{gap:7px}
-.healthActivityRow{padding:10px 12px}
 .healthOverviewSecondary .healthCardNote{padding-top:16px}
-@media(min-width:1101px) and (max-width:1450px){.healthDonutLayout{grid-template-columns:112px minmax(0,1fr);gap:10px}.healthStatusDonut{width:112px;height:112px}.healthStatusDonut strong{font-size:23px}.healthOverviewCard{--card-inset:22px}.healthStatusRow{column-gap:8px}.healthDonutLayout .healthStatusRow{padding-inline:6px}}
+@media(min-width:1101px) and (max-width:1450px){.healthOverviewCard{--card-inset:22px}}
 @media(max-width:1100px){.healthOverviewGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.healthOverviewGrid:not(.healthOverviewSecondary)>.healthOverviewCard:last-child{grid-column:1/-1}.healthOverviewSecondary.singleCard{grid-template-columns:1fr}}
-@media(max-width:760px){.healthOverviewGrid{grid-template-columns:1fr}.healthOverviewCard{--card-inset:18px}.healthOverviewSecondary .healthStatusRow,.healthActivityRow{padding-inline:10px}.healthDonutLayout{grid-template-columns:112px minmax(0,1fr);gap:12px}.healthStatusDonut{width:112px;height:112px}.healthStatusDonut strong{font-size:23px}}
-@media(max-width:420px){.healthDonutLayout{grid-template-columns:1fr;gap:14px}.healthStatusDonut{margin:0 auto 6px}}
+@media(max-width:760px){.healthOverviewGrid{grid-template-columns:1fr}.healthOverviewCard{--card-inset:18px}}
 
 /* Shared spacing rhythm for the dashboard's overview and actionable findings. */
 .inventoryDashboard .healthKpis{gap:20px!important}
@@ -567,7 +564,7 @@
 }
 
 /* Consistent content insets: rows are part of the card, not edge-to-edge
-   controls. Chart layouts keep their existing columns and proportional bars. */
+   controls. Single-line legends and signals share one row height; bars add their own track. */
 .inventoryDashboard .dashboardCategory .standardInsightCard .distributionList,
 .inventoryDashboard .dashboardCategory .standardInsightCard .platformSignalList{
   gap:var(--dash-content-row-gap)!important;
@@ -579,7 +576,12 @@
   min-width:0;
   border-radius:10px;
 }
+.inventoryDashboard .dashboardCategory .standardInsightCard .platformSignalList>:is(div,button){
+  min-height:var(--dash-single-row-height)!important;
+  border:1px solid #e1e9f2!important;
+}
 .inventoryDashboard .dashboardCategory .standardInsightCard:not(.windowsCompositionCard) :is(.hardwareDonutLayout,.usersDonutLayout) .distributionList>:is(div,button){
+  min-height:var(--dash-single-row-height)!important;
   padding:var(--dash-legend-row-inset)!important;
 }
 .inventoryDashboard .dashboardCategory .standardInsightCard .distributionList .truncate{
@@ -604,12 +606,11 @@
   outline-offset:2px;
 }
 @media(max-width:760px){
-  .inventoryDashboard{--dash-content-row-inset:10px;--dash-legend-row-inset:8px}
+  .inventoryDashboard{--dash-content-row-inset:10px}
 }
 
-/* Larger chart at wide viewports only; preserve compact layouts and readable legends. */
+/* One responsive donut diameter across all dashboard cards. */
 @media(min-width:1600px){
-  .healthDonutLayout{grid-template-columns:160px minmax(0,1fr)}
-  .healthStatusDonut{width:160px;height:160px}
+  .inventoryDashboard{--dash-donut-size:160px}
 }
 .healthDonutNote{margin-top:auto}
