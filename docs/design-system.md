@@ -121,3 +121,5 @@ Health & Security chart refinements: 9 px status tracks, 160 px donuts on wide v
 - A single responsive card-gap token controls both axes and the space between sibling card grids: 20 px at regular desktop widths, 24 px on wide desktop (1600 px and above), 16 px on mobile. Compact mobile KPI cards retain their 12 px gap. Do not mix 16 px group gaps with 20 px card gaps at desktop widths.
 
 - Distribution and signal row surfaces must retain the shared `--dash-content-row-inset` (10 px vertical / 12 px horizontal on desktop, 10 px all around on mobile). The entire row and bar must sit inside that inset. True donut legends use the compact `--dash-legend-row-inset`; Windows composition bars use the standard inset. Legacy flat bar selectors must exclude `.unifiedDistribution` to prevent zero padding or shorter tracks from overriding the shared contract.
+
+- Shared OS-version sort selects use a native accessible select with a 14 px outline chevron inset 11 px from the right and 34 px reserved for the indicator; preserve visible focus and clear spacing around the button.
