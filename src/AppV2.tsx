@@ -60,24 +60,24 @@ export default function AppV2(){
   }
 
   function openDemo(target:View='overview'){
-    setData(createDemoInventory());setAssessmentTime(Date.now());setActivity('all');setFindingId(null);setHealthSelection(null);setSelected(null);setDemoMode(true);setView(target);setPlatformsSelected([]);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters());setQuery('');window.scrollTo({top:0,behavior:'smooth'});
+    setData(createDemoInventory());setAssessmentTime(Date.now());setActivity('all');setFindingId(null);setHealthSelection(null);setSelected(null);setDemoMode(true);setView(target);setPlatformsSelected([]);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters());setQuery('');window.scrollTo({top:0,behavior:'instant'});
   }
 
   function navigate(target:View){
-    if(target==='faq'){setFindingId(null);setHealthSelection(null);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters());setView('faq');window.scrollTo({top:0,behavior:'smooth'});return}
+    if(target==='faq'){setFindingId(null);setHealthSelection(null);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters());setView('faq');window.scrollTo({top:0,behavior:'instant'});return}
     if(!data){openDemo(target);return}
     if(target!=='devices'){setFindingId(null);setHealthSelection(null);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters())}
-    setView(target);setQuery('');window.scrollTo({top:0,behavior:'smooth'});
+    setView(target);setQuery('');window.scrollTo({top:0,behavior:'instant'});
   }
 
   function goHome(){
     if(data){navigate('overview');return}
-    setView('overview');setQuery('');window.scrollTo({top:0,behavior:'smooth'});
+    setView('overview');setQuery('');window.scrollTo({top:0,behavior:'instant'});
   }
 
   function clearExplorerSelection(){setFilter(null);setFindingId(null);setHealthSelection(null);setHardwareFilters(emptyHardwareExplorerFilters());setQuery('')}
-  function openFinding(id:FindingId){clearExplorerSelection();setFindingId(id);setView('devices');window.scrollTo({top:0,behavior:'smooth'})}
-  function inspectHealth(selection:HealthSelection){clearExplorerSelection();setHealthSelection(selection);setView('devices');window.scrollTo({top:0,behavior:'smooth'})}
+  function openFinding(id:FindingId){clearExplorerSelection();setFindingId(id);setView('devices');window.scrollTo({top:0,behavior:'instant'})}
+  function inspectHealth(selection:HealthSelection){clearExplorerSelection();setHealthSelection(selection);setView('devices');window.scrollTo({top:0,behavior:'instant'})}
   function drill(field:NonNullable<Filter>['field'],label:string,value:string){
     setFindingId(null);setHealthSelection(null);
     if(field==='deviceType'||field==='appleDeviceFamily'||field==='cellularCapability'||field==='windowsRelease'){
@@ -92,7 +92,7 @@ export default function AppV2(){
       setHardwareFilters(emptyHardwareExplorerFilters());
       setFilter({field,label,value});
     }
-    setView('devices');setQuery('');window.scrollTo({top:0,behavior:'smooth'});
+    setView('devices');setQuery('');window.scrollTo({top:0,behavior:'instant'});
   }
 
   const base=useMemo(()=>selectInventoryScope(data?.devices??[],platformsSelected,activity,assessmentTime),[data,platformsSelected,activity,assessmentTime]);
@@ -141,7 +141,7 @@ export default function AppV2(){
   const overviewTitle=activePlatform?`${dashboardPlatformLabel(activePlatform)} dashboard`:'Inventory dashboard';
   const overviewDescription=`Health, composition, lifecycle and management insights across ${formatNumber(base.length)} devices in the selected scope.`;
   const pageTitle=view==='overview'?overviewTitle:view==='devices'?'Device Explorer':view==='reports'?'Reports':'FAQ';
-  const pageDescription=view==='overview'?overviewDescription:view==='devices'?'Search and inspect every device in the imported inventory.':'Turn the current inventory into reusable management stories with the visual evidence beside the conclusion.';
+  const pageDescription=view==='overview'?overviewDescription:view==='devices'?'Search and inspect every device in the imported inventory.':'Create a management assessment with key figures, conclusions and recommended priorities.';
 
   return <div className="app">
     <header className={`topbar ${!data||view==='faq'?'publicTopbar':''}`}><div className="topbarInner">
