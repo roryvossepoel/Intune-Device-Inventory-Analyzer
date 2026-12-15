@@ -35,7 +35,6 @@
 .inventoryDashboard .dashboardCategory .standardInsightCard .platformSignalList>:is(.warn,.inventorySignalWarn){color:#855607!important;border-color:var(--dash-row-border)!important;background:#fffbf2!important}
 .inventoryDashboard .dashboardCategory .standardInsightCard .platformSignalList>:is(.clear,.inventorySignalClear){color:#0b7750!important;border-color:var(--dash-row-border)!important;background:#f3fbf7!important}
 .inventoryDashboard .dashboardCategoryHead .osVersionSortGlobal>span{font-size:14px!important;font-weight:600!important;line-height:20px!important;letter-spacing:normal!important;text-transform:none!important}
-.inventoryDashboard .windowsLifecycleTable .lifecycleEdition{display:block;margin-top:3px;color:#425b79;font-size:14px;line-height:1.4;font-weight:400}
 @media(min-width:1500px){
   .inventoryDashboard .dashboardCategory .windowsSummaryGrid:has(>.standardInsightCard:nth-child(7):last-child){grid-template-columns:repeat(6,minmax(0,1fr))!important}
   .inventoryDashboard .dashboardCategory .windowsSummaryGrid:has(>.standardInsightCard:nth-child(7):last-child)>.standardInsightCard{grid-column:span 2!important}
