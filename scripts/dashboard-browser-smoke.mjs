@@ -203,9 +203,10 @@ try {
   const pixelCount=await resultCount();
   assert.ok(pixelCount>0&&pixelCount<googleCount);
   await page.getByRole('button',{name:'Remove Manufacturer: Google',exact:true}).click();
-  assert.equal(await resultCount(),pixelCount);
+  assert.ok(await resultCount()>=pixelCount); // A model can also have a missing manufacturer in a real export.
   await page.getByRole('button',{name:'Manufacturer: All manufacturers',exact:true}).click();
-  assert.deepEqual(await facetMenu.locator('label span').allTextContents(),['Google']);
+  const pixelManufacturers=await facetMenu.locator('label span').allTextContents();
+  assert.ok(pixelManufacturers.includes('Google')&&pixelManufacturers.every(value=>['Google','Unknown'].includes(value)));
   await page.getByRole('button',{name:'OS version: All versions',exact:true}).click();
   const pixelVersions=await facetMenu.locator('label span').allTextContents();
   assert.ok(pixelVersions.length>0&&pixelVersions.every(version=>!version.startsWith('10.0.')));
