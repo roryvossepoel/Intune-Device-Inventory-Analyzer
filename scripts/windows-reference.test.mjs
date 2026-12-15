@@ -388,6 +388,14 @@ test('fleet identity markers use registered hardware type and local maker marks'
     assert.equal(manufacturerRowIcon('Hewlett-Packard'),'brand-hp');
     assert.equal(manufacturerRowIcon('Unknown'),'unknown');
     assert.equal(manufacturerRowIcon('Unmapped vendor'),'manufacturer');
+    const {InsightGlyph}=await vite.ssrLoadModule('/src/InsightCardHeader.tsx');
+    for(const brand of ['apple','dell','hp','lenovo','samsung','google','motorola','xiaomi']){
+      const mark=renderToStaticMarkup(createElement(InsightGlyph,{icon:'brand-'+brand}));
+      assert.ok(mark.includes('fill="currentColor"')&&mark.includes('stroke="none"'),brand);
+      assert.ok(mark.includes('preserveAspectRatio="xMidYMid meet"'),brand);
+    }
+    assert.ok(renderToStaticMarkup(createElement(InsightGlyph,{icon:'brand-lenovo'})).includes('viewBox="0 7.5 24 9"'));
+    assert.ok(renderToStaticMarkup(createElement(InsightGlyph,{icon:'brand-samsung'})).includes('viewBox="0 9.5 24 5"'));
     const makers=[...new Set(devices.map(d=>d.manufacturer).filter(Boolean))];
     for(const maker of makers)assert.ok(manufacturerRowIcon(maker).startsWith('brand-'),maker);
   } finally {await vite.close()}

@@ -36,6 +36,8 @@
 .inventoryDashboard .dashboardCategory .standardInsightCard :is(.healthDonutLayout,.hardwareDonutLayout,.usersDonutLayout)>.unifiedExpandToggle,.inventoryDashboard .dashboardCategory .healthOverviewCard>.unifiedExpandToggle{margin:0!important}
 .inventoryDashboard .dashboardCategory .standardInsightCard :is(.unifiedDistribution,.platformSignalList) .distributionLabelWithIcon{display:flex;align-items:center;gap:8px;min-width:0}
 .inventoryDashboard .dashboardCategory .standardInsightCard :is(.unifiedDistribution,.platformSignalList) .distributionLabelWithIcon svg{width:18px;height:18px;flex:0 0 18px;color:#526b85}
+/* Retain 18px artwork height; reserve the same wider slot for wordmarks and compact marks. */
+.inventoryDashboard .dashboardCategory .standardInsightCard.fleetManufacturerCard .unifiedDistribution .distributionLabelWithIcon svg{width:48px;height:18px;flex:0 0 48px}
 .inventoryDashboard .dashboardCategory .standardInsightCard :is(.unifiedDistribution,.platformSignalList) .distributionLabelWithIcon>span{min-width:0;overflow-wrap:anywhere}
 .inventoryDashboard .dashboardCategory .standardInsightCard .platformSignalList .distributionLabelWithIcon{color:var(--dash-text)!important}
 

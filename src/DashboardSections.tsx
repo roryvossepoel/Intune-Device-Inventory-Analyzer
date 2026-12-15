@@ -262,7 +262,7 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
     <DashboardSection icon="fleet" title="Fleet & Hardware" subtitle="Device types, manufacturers and models.">
       <div className="extendedInsightGrid fleetInsightGrid">
         <Card title="Device types" icon="devices" subtitle="Inferred from inventory & models"><Distribution rows={types} total={total} itemsLabel="device types" iconFor={deviceTypeRowIcon} onClick={label=>drill('deviceType','Device type',label)}/><p className="dashboardListNote">{knownTypeDevices?`Laptop and desktop share: ${pct(computerDevices,knownTypeDevices)} of devices with a known type`:'No known device types'} · {fmt(total-knownTypeDevices)} unknown</p></Card>
-        <Card title="Manufacturers" icon="manufacturer" subtitle="Top reported manufacturers"><Distribution rows={manufacturers} total={total} itemsLabel="manufacturers" iconFor={manufacturerRowIcon} onClick={label=>drill('manufacturer','Manufacturer',label)}/><p className="dashboardListNote">{knownManufacturerDevices?`Top ${Math.min(5,manufacturers.length)} manufacturer share: ${pct(topFiveManufacturers,knownManufacturerDevices)} of devices with a known manufacturer`:'No known manufacturers'} · {fmt(total-knownManufacturerDevices)} unknown</p></Card>
+        <Card className="fleetManufacturerCard" title="Manufacturers" icon="manufacturer" subtitle="Top reported manufacturers"><Distribution rows={manufacturers} total={total} itemsLabel="manufacturers" iconFor={manufacturerRowIcon} onClick={label=>drill('manufacturer','Manufacturer',label)}/><p className="dashboardListNote">{knownManufacturerDevices?`Top ${Math.min(5,manufacturers.length)} manufacturer share: ${pct(topFiveManufacturers,knownManufacturerDevices)} of devices with a known manufacturer`:'No known manufacturers'} · {fmt(total-knownManufacturerDevices)} unknown</p></Card>
         <Card title="Models" icon="model" subtitle="Most common reported models"><Distribution rows={models} total={total} itemsLabel="models" iconFor={label=>deviceTypeRowIcon(modelTypes.get(label)??'Unknown')} iconDescriptionFor={label=>modelTypes.get(label)??'Unknown'} onClick={label=>drill('model','Model',label)}/><p className="dashboardListNote">{knownModelDevices?`Top ${Math.min(5,models.length)} model share: ${pct(topFiveModels,knownModelDevices)} of devices with a known model`:'No known models'} · {fmt(total-knownModelDevices)} unknown</p></Card>
       </div>
     </DashboardSection>
@@ -369,7 +369,7 @@ export function AppleFamilyVersionCards({devices,onInspect,sort=defaultVersionSo
 const storageTone=(label:string)=>label==='Unknown'?chartColors.neutral:label==='< 10% free'?chartColors.bad:label==='10–20% free'?chartColors.warn:chartColors.good;
 const platformRowIcon=(label:string):InsightIcon=>({Windows:'windows',Android:'android','iOS / iPadOS':'applemobile',macOS:'macos',Linux:'linux'} as Record<string,InsightIcon>)[label]??'unknown';
 const deviceTypeRowIcon=(label:string):InsightIcon=>({Laptop:'laptop',Desktop:'desktop',Smartphone:'phone',Tablet:'tablet',Virtual:'virtual',Server:'server','Mixed / uncertain':'devices'} as Record<string,InsightIcon>)[label]??'unknown';
-// Local, monochrome brand identifiers. Do not fetch logos or expose manufacturer data.
+// Local, monochrome manufacturer logos. Do not fetch logos or expose manufacturer data.
 export function manufacturerRowIcon(label:string):InsightIcon{
   const name=label.trim().toLowerCase();
   if(/^apple(?: inc\.?| computer(?:,? inc\.?)?)?$/.test(name))return 'brand-apple';

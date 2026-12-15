@@ -73,14 +73,31 @@ try {
   assert.deepEqual(manufacturerRows.map(r=>r.icon),['brand-apple','brand-dell','brand-lenovo','brand-microsoft','brand-hp']);
   assert.deepEqual(modelRows.map(r=>r.icon),['laptop','laptop','laptop','phone','phone']);
   assert.ok(modelRows.every(r=>r.title.startsWith(r.name+' · ')));
-  assert.ok([...manufacturerRows,...modelRows].every(r=>r.width===18&&r.height===18));
+  assert.ok(manufacturerRows.every(r=>r.width===48&&r.height===18));
+  assert.ok(modelRows.every(r=>r.width===18&&r.height===18));
   for(const [card,total] of [[manufacturerCard,9],[modelsCard,38]]){
     await card.locator('.unifiedExpandToggle').click();
     assert.equal((await identityRows(card)).length,total);
-    assert.ok((await identityRows(card)).every(r=>r.icon&&r.width===18&&r.height===18));
+    assert.ok((await identityRows(card)).every(r=>r.icon&&r.width===(card===manufacturerCard?48:18)&&r.height===18));
     await card.locator('.unifiedExpandToggle').click();
     assert.equal((await identityRows(card)).length,5);
   }
+  const makerLabels=manufacturerCard.locator('.distributionLabelWithIcon');
+  const makerGeometry=()=>makerLabels.evaluateAll(labels=>labels.map(label=>{
+    const svg=label.querySelector('svg'),name=label.querySelector('span'),r=svg.getBoundingClientRect(),t=name.getBoundingClientRect();
+    return {box:svg.getAttribute('viewBox'),color:getComputedStyle(svg).color,aspect:svg.getAttribute('preserveAspectRatio'),width:r.width,height:r.height,offset:t.left-r.left,centered:Math.abs(r.top+r.height/2-t.top-t.height/2)<1.5};
+  }));
+  for(const viewportWidth of [1920,1280,390,1440]){
+    await page.setViewportSize({width:viewportWidth,height:1000});
+    const marks=await makerGeometry();
+    assert.equal(marks[2].box,'0 7.5 24 9');
+    assert.ok(marks.every(m=>m.color==='rgb(82, 107, 133)'&&m.width===48&&m.height===18&&m.aspect==='xMidYMid meet'&&m.offset===56&&m.centered));
+    assert.ok(await manufacturerCard.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+  }
+  await manufacturerCard.locator('.unifiedExpandToggle').click();
+  const samsung=manufacturerCard.locator('[data-row-icon="brand-samsung"] svg');
+  assert.equal(await samsung.getAttribute('viewBox'),'0 9.5 24 5');
+  await manufacturerCard.locator('.unifiedExpandToggle').click();
   const fleetHeights=card=>card.locator('.distributionAction').evaluateAll(rows=>rows.map(r=>Math.round(r.getBoundingClientRect().height)));
   assert.deepEqual(await fleetHeights(manufacturerCard),await fleetHeights(deviceTypeCard));
   assert.deepEqual(await fleetHeights(modelsCard),await fleetHeights(deviceTypeCard));
