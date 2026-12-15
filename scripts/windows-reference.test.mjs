@@ -223,3 +223,30 @@ test('refreshed demo has consistent scope and realistic release and patch variet
     await vite.close();
   }
 });
+
+
+test('dashboard fleet cards have useful notes and no duplicate list-count paragraph', async () => {
+  const vite = await createServer({ server: { middlewareMode: true, ws: false }, appType: 'custom' });
+  try {
+    const { default: DashboardSections } = await vite.ssrLoadModule('/src/DashboardSections.tsx');
+    const { createDemoInventory } = await vite.ssrLoadModule('/src/demoData.ts');
+    const { summarizeInventory } = await vite.ssrLoadModule('/src/inventoryIntelligence.ts');
+    const devices = createDemoInventory().devices.slice(0, 500);
+    const assessmentTime = Date.now();
+    const summary = summarizeInventory(devices, assessmentTime);
+    const html = renderToStaticMarkup(createElement(DashboardSections, {
+      devices, allDevices: devices, total: devices.length, compliance: [],
+      compliant: summary.compliant, noncompliant: summary.noncompliant, grace: summary.grace,
+      stale: summary.activity.inactive, platform: null, drill:()=>{}, onInspect:()=>{}, assessmentTime, summary,
+    }));
+    assert.ok(html.includes('Laptop and desktop share:'));
+    assert.ok(html.includes('manufacturer share:'));
+    assert.ok(html.includes('model share:'));
+    assert.ok(html.includes('Show all') && html.includes('aria-expanded="false"'));
+    assert.ok(!html.includes('class="dashboardListNote">Showing '));
+    assert.ok(html.includes('class="hardwareDonutLayout"><div class="donut"'));
+    assert.ok(html.includes('class="healthDonutLayout"><div class="healthStatusDonut"'));
+  } finally {
+    await vite.close();
+  }
+});
