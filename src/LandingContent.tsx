@@ -25,8 +25,8 @@ export default function LandingContent({onOpenExport=()=>document.querySelector<
        <h1>Your Intune inventory. <em>From data<br/>to decisions.</em></h1>
        <p>Analyze native Microsoft Intune CSV or ZIP exports to explore device health, security, hardware and lifecycle. <strong>Your inventory stays in your browser.</strong> No device or user data is uploaded.</p>
        <div className="homeActions" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(busy)return;const input=document.querySelector<HTMLInputElement>('input[type="file"]'),file=e.dataTransfer.files[0];if(input&&file){const transfer=new DataTransfer();transfer.items.add(file);input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}))}}}>
-         <button type="button" className="homeAction primary" onClick={onOpenExport} disabled={busy}><HomeIcon name="upload"/>Open Intune export</button>
-         <button type="button" className="homeAction" onClick={onOpenDemo} disabled={busy}><HomeIcon name="dashboard"/>Explore demo inventory</button>
+         <button type="button" className="homeAction primary" onClick={onOpenExport} disabled={busy}>Open Intune export</button>
+         <button type="button" className="homeAction" onClick={onOpenDemo} disabled={busy}>Explore demo inventory</button>
        </div>
        {busy&&<div className="homeState" role="status">Reading and normalizing inventory…</div>}
        {error&&<div className="homeState error" role="alert">{error}</div>}
@@ -75,7 +75,6 @@ export default function LandingContent({onOpenExport=()=>document.querySelector<
 function Metric({label,value}:{label:string;value:string}){return <div className="homeMetric"><span>{label}</span><strong>{value}</strong></div>}
 function Feature({icon,title,text,bullets,action,onClick}:{icon:string;title:string;text:string;bullets:string[];action:string;onClick:()=>void}){return <article className="homeFeature"><div className="homeFeatureHead"><span className="homeFeatureIcon"><HomeIcon name={icon}/></span><h3>{title}</h3></div><p>{text}</p><ul>{bullets.map(b=><li key={b}>{b}</li>)}</ul><button type="button" onClick={onClick}>{action} →</button></article>}
 function HomeIcon({name}:{name:string}){
- if(name==='upload')return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15v5h14v-5"/></svg>;
  if(name==='shield')return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 2.9 7.3 7 9 4.1-1.7 7-4.5 7-9V6l-7-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>;
  if(name==='devices')return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="13" height="10" rx="2"/><rect x="16" y="8" width="5" height="11" rx="1.5"/><path d="M7 19h5m-2.5-5v5"/></svg>;
  if(name==='report')return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6zM15 3v4h4M9 12h6m-6 4h6"/></svg>;

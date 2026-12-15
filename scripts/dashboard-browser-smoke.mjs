@@ -30,6 +30,8 @@ try {
   const displayedTotal=countText(managedText);
   assert.equal(managedText,displayedTotal.toLocaleString('en-US'));
   assert.equal(await hero.locator('.homeMeta').count(),0,'Remove redundant hero metadata row');
+  assert.deepEqual(await hero.locator('.homeActions button').allTextContents(),['Open Intune export','Explore demo inventory']);
+  assert.equal(await hero.locator('.homeActions button svg').count(),0,'Homepage primary actions use centered text without icons');
   assert.equal(await hero.locator('.homeEyebrow').textContent(),'From Intune inventory to insight');
   assert.equal(await hero.locator('.homeEyebrow i').getAttribute('aria-hidden'),'true');
   assert.match(await hero.locator('.homeHeroCopy>p').innerText(),/Your inventory stays in your browser\. No device or user data is uploaded\./);

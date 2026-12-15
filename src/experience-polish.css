@@ -102,7 +102,7 @@
 .productHomeV3 .homeHeroCopy>p strong{font-weight:650;color:#18324f}
 .productHomeV3 .homeActions{display:flex;flex-wrap:wrap;gap:12px}
 .productHomeV3 button{font-family:inherit;font-size:15px;line-height:1.35;font-weight:650;cursor:pointer}
-.productHomeV3 .homeAction{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 19px;border-radius:10px;border:1px solid #bed3ed;background:#fff;color:#245bab;font-size:16px;font-weight:650}
+.productHomeV3 .homeAction{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 19px;border-radius:10px;border:1px solid #bed3ed;background:#fff;color:#245bab;font-size:16px;font-weight:650}
 .productHomeV3 .homeAction.primary{background:#245bab;color:#fff;border-color:#245bab}
 .productHomeV3 .homeAction:hover{background:#edf5ff}
 .productHomeV3 .homeAction.primary:hover{background:#174782}
