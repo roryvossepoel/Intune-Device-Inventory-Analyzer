@@ -175,3 +175,51 @@ test('management report uses aggregate conclusions and escapes scope labels', as
     assert.ok(!html.includes('Top manufacturers'));
   } finally { await vite.close(); }
 });
+
+
+test('refreshed demo has consistent scope and realistic release and patch variety', async () => {
+  const vite = await createServer({ server: { middlewareMode: true, ws: false }, appType: 'custom' });
+  try {
+    const { createDemoInventory, demoPreviewStats } = await vite.ssrLoadModule('/src/demoData.ts');
+    const { getWindowsIntelligence } = await vite.ssrLoadModule('/src/deviceIntelligence.ts');
+    const { inventoryAge, parseInventoryDate } = await vite.ssrLoadModule('/src/inventoryIntelligence.ts');
+    const { devices } = createDemoInventory();
+    assert.equal(devices.length, 15462);
+    assert.equal(demoPreviewStats.total, devices.length);
+    assert.equal(demoPreviewStats.encrypted + demoPreviewStats.notEncrypted + demoPreviewStats.encryptionUnknown, devices.length);
+    const windows = devices.filter(d => d.platform === 'windows');
+    assert.equal(demoPreviewStats.windowsTotal, windows.length);
+    assert.equal(demoPreviewStats.windowsVersions.reduce((n, r) => n + r.count, 0), windows.length);
+    const health = new Set(windows.map(d => getWindowsIntelligence(d.raw['OS version'])?.updateHealth));
+    assert.ok(health.has('behind'));
+    assert.ok(health.has('edition-review'));
+    if (Date.now() >= Date.parse('2026-12-15')) {
+      assert.ok(health.has('current'));
+      assert.ok(devices.some(d => d.platform === 'ios' && d.raw['OS version'] === '27.3'));
+      assert.ok(devices.some(d => d.platform === 'macos' && d.raw['OS version'] === '27.3'));
+      assert.ok(devices.some(d => d.platform === 'android' && d.raw['OS version'] === '17'));
+      assert.ok(devices.some(d => d.raw['Security patch level'] === '2026-12-05'));
+    }
+    const specialized = windows.filter(d => d.raw['OS version'].startsWith('10.0.28000.'));
+    assert.ok(specialized.length > 0);
+    for (const d of specialized) {
+      assert.equal(d.raw.ProcessorArchitecture, 'ARM64');
+      assert.ok(!d.raw.Model || /^Surface Laptop (8th Edition \(Snapdragon\)|Ultra)$/.test(d.raw.Model));
+    }
+    for (const d of devices) {
+      const observed = parseInventoryDate(d.lastCheckIn);
+      const enrollment = parseInventoryDate(d.raw['Enrollment date']);
+      if (observed !== null && enrollment !== null) assert.ok(enrollment <= observed);
+      if (observed !== null && d.raw['Security patch level'] && Date.now() >= Date.parse('2026-12-15')) {
+        assert.ok(Date.parse(d.raw['Security patch level']) <= observed);
+      }
+    }
+    const stale = devices.filter(d => {
+      const age = inventoryAge(d.lastCheckIn, Date.now());
+      return age !== null && age > 30;
+    }).length;
+    assert.equal(stale, demoPreviewStats.stale30);
+  } finally {
+    await vite.close();
+  }
+});
