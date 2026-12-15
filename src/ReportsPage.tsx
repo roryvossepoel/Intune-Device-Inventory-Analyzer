@@ -13,7 +13,6 @@ type ReportSection={id:TopicId;title:string;description:string;narrative:string;
 const fmt=(n:number)=>n.toLocaleString();
 const percent=(n:number,d:number)=>d?(n/d*100).toFixed(1)+'%':'—';
 const measure=(label:string,value:string,detail:string):Measure=>({label,value,detail});
-const DEFAULT_TOPICS:TopicId[]=['executive','security','servicing','hygiene'];
 const topicIcons:Record<TopicId,InsightIcon>={executive:'signals',security:'compliance',servicing:'lifecycle',hardware:'devices',hygiene:'quality',management:'certificate',users:'users'};
 const recommendations:Record<FindingId,string>={
  'active-noncompliant':'Review active noncompliant devices and their policy failures.',
@@ -81,7 +80,7 @@ export function buildManagementSections(devices:Device[],s:InventorySummary,asse
 }
 const escapeHtml=(value:string)=>value.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]??ch));
 const REPORT_CSS=`
-.managementDocument{box-sizing:border-box;min-width:0;max-width:980px;width:100%;margin:0 auto;padding:clamp(24px,4vw,48px);background:#fff;border:1px solid #cddbea;border-radius:16px;box-shadow:0 4px 16px #18324f0a;color:#142b4b;font:15px/1.6 system-ui,sans-serif}
+.managementDocument{box-sizing:border-box;min-width:0;max-width:none;width:100%;margin:0 auto;padding:clamp(24px,4vw,48px);background:#fff;border:1px solid #cddbea;border-radius:16px;box-shadow:0 4px 16px #18324f0a;color:#142b4b;font:15px/1.6 system-ui,sans-serif}
 .managementDocument *{box-sizing:border-box}
 .managementDocument header,.managementDocument section,.managementDocument footer{display:block}
 .managementDocument h1,.managementDocument h2,.managementDocument h3,.managementDocument p{margin:0;color:inherit}
@@ -132,14 +131,14 @@ function downloadReport(markup:string){
 export default function ReportsPage({devices,demoMode,assessmentTime=Date.now(),summary,scopeLabel='All devices'}:Props){
  const s=useMemo(()=>summary??summarizeInventory(devices,assessmentTime),[summary,devices,assessmentTime]);
  const sections=useMemo(()=>buildManagementSections(devices,s,assessmentTime),[devices,s,assessmentTime]);
- const [selected,setSelected]=useState<TopicId[]>(DEFAULT_TOPICS);
+ const [selected,setSelected]=useState<TopicId[]>(()=>sections.map(section=>section.id));
  const chosen=useMemo(()=>sections.filter(section=>selected.includes(section.id)),[sections,selected]);
  const markup=useMemo(()=>reportMarkup(chosen,scopeLabel,new Date(assessmentTime).toLocaleString(),demoMode,s.total),[chosen,scopeLabel,assessmentTime,demoMode,s.total]);
  const allSelected=chosen.length===sections.length;
  return <section className="reportStudio reportBuilder managementBuilder">
    <style>{REPORT_CSS}</style>
    <section className="managementControls reportBuilderControls">
-     <header className="managementControlsHeading"><div><h2>Report Builder</h2><p>Choose the topics for your management assessment. No individual device details are included.</p></div><div className="managementSelectionTools"><button type="button" onClick={()=>setSelected(allSelected?[]:sections.map(section=>section.id))}>{allSelected?'Clear all':'Select all'}</button><button type="button" onClick={()=>setSelected(DEFAULT_TOPICS)}>Reset defaults</button></div></header>
+     <header className="managementControlsHeading"><div><h2>Report Builder</h2><p>Choose the topics for your management assessment. No individual device details are included.</p></div><div className="managementSelectionTools"><button type="button" onClick={()=>setSelected(allSelected?[]:sections.map(section=>section.id))}>{allSelected?'Clear all':'Select all'}</button></div></header>
      <div className="managementOptions">{sections.map(section=><label key={section.id} className="managementTopic"><span className="managementTopicIcon" aria-hidden="true"><InsightGlyph icon={topicIcons[section.id]}/></span><span className="managementTopicCopy"><strong>{section.title}</strong><small>{section.description}</small></span><input type="checkbox" checked={selected.includes(section.id)} onChange={event=>setSelected(current=>event.target.checked?[...current,section.id]:current.filter(id=>id!==section.id))}/></label>)}</div>
      <div className="managementActions"><small aria-live="polite"><strong>{chosen.length} of {sections.length}</strong> sections selected</small><button type="button" disabled={!chosen.length} onClick={()=>downloadReport(markup)}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>Download HTML</button><button type="button" disabled={!chosen.length} onClick={()=>window.print()}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9V3h12v6M6 17H3v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6h-3M6 14h12v7H6z"/></svg>Print / Save as PDF</button></div>
    </section>

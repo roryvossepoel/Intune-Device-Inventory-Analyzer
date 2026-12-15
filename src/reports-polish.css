@@ -3,6 +3,7 @@
 @media(min-width:1600px){.workspace .inventoryScopeBar:has(+.managementBuilder){margin-bottom:24px}}
 @media(max-width:760px){.workspace .inventoryScopeBar:has(+.managementBuilder){margin-bottom:16px}}
 .reportBuilder.managementBuilder{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;min-width:0}
+.managementBuilder > .managementDocument{max-width:none;width:100%;margin:0;justify-self:stretch}
 .managementBuilder .managementControls{min-width:0;padding:24px;border:1px solid #cddbea;border-radius:16px;background:linear-gradient(180deg,#fff,#f8fbff);box-shadow:0 3px 12px rgba(19,57,103,.055);gap:20px}
 .managementBuilder .managementControlsHeading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
 .managementBuilder .managementControlsHeading h2{margin:0 0 6px;font-size:20px!important;font-weight:650;line-height:1.35;color:#0b1f44}

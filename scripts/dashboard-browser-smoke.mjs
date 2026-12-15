@@ -278,31 +278,33 @@ try {
   await page.locator('.managementDocument .managementSection').first().waitFor();
   const reportOptions=page.locator('.managementOptions input[type="checkbox"]');
   assert.equal(await reportOptions.count(),7);
-  assert.equal(await page.locator('.managementOptions input:checked').count(),4);
+  assert.equal(await page.locator('.managementOptions input:checked').count(),7);
   assert.equal(await page.locator('.managementTopicIcon svg').count(),7);
   for(const width of [1920,1440,1280,768,390]){
     await page.setViewportSize({width,height:1000});
     const layout=await page.locator('.managementControls').evaluate(card=>{
-      const rect=card.getBoundingClientRect(),scope=card.parentElement.previousElementSibling;
+      const rect=card.getBoundingClientRect(),scope=card.parentElement.previousElementSibling,report=card.parentElement.querySelector('.managementDocument').getBoundingClientRect();
       const options=[...card.querySelectorAll('.managementTopic')];
-      return {margin:rect.top-scope.getBoundingClientRect().bottom,radius:parseFloat(getComputedStyle(card).borderRadius),overflow:options.filter(el=>el.scrollWidth>el.clientWidth+2).length,weights:options.map(el=>Number(getComputedStyle(el.querySelector('small')).fontWeight)),bodyWidth:document.documentElement.scrollWidth,windowWidth:window.innerWidth};
+      return {leftDifference:Math.abs(rect.left-report.left),rightDifference:Math.abs(rect.right-report.right),margin:rect.top-scope.getBoundingClientRect().bottom,radius:parseFloat(getComputedStyle(card).borderRadius),overflow:options.filter(el=>el.scrollWidth>el.clientWidth+2).length,weights:options.map(el=>Number(getComputedStyle(el.querySelector('small')).fontWeight)),bodyWidth:document.documentElement.scrollWidth,windowWidth:window.innerWidth};
     });
     assert.ok(layout.margin>=15,'Report Builder scope spacing at '+width);
     assert.equal(layout.radius,16);
+    assert.ok(layout.leftDifference<=1&&layout.rightDifference<=1,'Report edges align with builder at '+width);
     assert.equal(layout.overflow,0,'Report option overflow at '+width);
     assert.ok(layout.weights.every(weight=>weight<=500));
     assert.ok(layout.bodyWidth<=layout.windowWidth+2,'Report page overflow at '+width);
   }
   await page.setViewportSize({width:1440,height:1000});
+  await reportOptions.nth(3).uncheck();
+  assert.equal(await page.locator('.managementDocument .managementSection').count(),6);
   await page.getByRole('button',{name:'Select all',exact:true}).click();
   assert.equal(await page.locator('.managementOptions input:checked').count(),7);
   await page.getByRole('button',{name:'Clear all',exact:true}).click();
   assert.equal(await page.locator('.managementDocument .managementSection').count(),0);
   assert.equal(await page.getByRole('button',{name:'Download HTML',exact:true}).isEnabled(),false);
   assert.equal(await page.getByRole('button',{name:'Print / Save as PDF',exact:true}).isEnabled(),false);
-  await page.getByRole('button',{name:'Reset defaults',exact:true}).click();
-  assert.equal(await page.locator('.managementOptions input:checked').count(),4);
-  for(const option of await reportOptions.all())await option.check();
+  await page.getByRole('button',{name:'Select all',exact:true}).click();
+  assert.equal(await page.locator('.managementOptions input:checked').count(),7);
   assert.equal(await page.locator('.managementDocument .managementSection').count(),await reportOptions.count());
   assert.equal(await page.locator('.managementDocument svg').count(),0);
   const downloadPromise=page.waitForEvent('download');
@@ -316,6 +318,7 @@ try {
   assert.equal(await page.locator('.managementControls').isVisible(),false);
   assert.equal(await page.locator('.topbar').isVisible(),false);
   assert.ok(await page.locator('.managementDocument').isVisible());
+  assert.match(downloaded,/@page\{size:A4;margin:15mm\}/);
   await page.emulateMedia({media:'screen'});
 
 
