@@ -1,6 +1,6 @@
-import { demoPreviewStats } from './demoData';
+import { demoExplorerPreview, demoPreviewStats } from './demoData';
 
-type Props={onOpenExport?:()=>void;onOpenDemo?:()=>void;onOpenDevices?:()=>void;onOpenReports?:()=>void;busy?:boolean;error?:string|null};
+type Props={onOpenExport?:()=>void;onOpenDemo?:()=>void;onOpenDevices?:()=>void;onOpenReports?:()=>void;onOpenInactiveDemo?:()=>void;busy?:boolean;error?:string|null};
 const fmt=(n:number)=>n.toLocaleString('en-US');
 const pct=(n:number)=>n.toFixed(1)+'%';
 const steps=[
@@ -9,7 +9,7 @@ const steps=[
   ['Explore','Review inventory insights and investigate the devices behind the numbers.'],
   ['Report','Create a management assessment and save it as HTML or PDF.']
 ];
-export default function LandingContent({onOpenExport=()=>document.querySelector<HTMLInputElement>('input[type="file"]')?.click(),onOpenDemo=()=>document.querySelector<HTMLButtonElement>('.mainNav button')?.click(),onOpenDevices=()=>document.querySelectorAll<HTMLButtonElement>('.mainNav button')[1]?.click(),onOpenReports=()=>document.querySelectorAll<HTMLButtonElement>('.mainNav button')[2]?.click(),busy=false,error=null}:Props={}){
+export default function LandingContent({onOpenExport=()=>document.querySelector<HTMLInputElement>('input[type="file"]')?.click(),onOpenDemo=()=>document.querySelector<HTMLButtonElement>('.mainNav button')?.click(),onOpenDevices=()=>document.querySelectorAll<HTMLButtonElement>('.mainNav button')[1]?.click(),onOpenReports=()=>document.querySelectorAll<HTMLButtonElement>('.mainNav button')[2]?.click(),onOpenInactiveDemo,busy=false,error=null}:Props={}){
  const p=demoPreviewStats;
  const encryption=[
    {label:'Encrypted',count:p.encrypted,color:'#12855c'},
@@ -66,6 +66,27 @@ export default function LandingContent({onOpenExport=()=>document.querySelector<
    <section className="homeSection homeWorkflowSection" aria-labelledby="home-workflow-heading">
      <header><h2 id="home-workflow-heading">From export to insight.</h2><p>No data pipeline or tenant connection required.</p></header>
      <ol className="homeWorkflowGrid">{steps.map(([title,text],i)=><li className="homeStep" key={title}><span>Step {i+1}</span><h3>{title}</h3><p>{text}</p></li>)}</ol>
+   </section>
+   <section className="homeDeviceSection" aria-labelledby="home-device-heading">
+     <div className="homeDeviceCopy">
+       <h2 id="home-device-heading">Behind every number is a device.</h2>
+       <p>Start with a finding and drill down to the actual registrations that need a closer look.</p>
+       <ul className="homeDeviceQuestions">
+         <li>Which devices haven't checked in recently?</li>
+         <li>Which active devices are noncompliant or unencrypted?</li>
+         <li>Which Windows devices are approaching end of support?</li>
+         <li>Where are potential duplicate device registrations?</li>
+       </ul>
+     </div>
+     <section className="homeDevicePreview" aria-labelledby="home-device-preview-heading">
+       <header><h3 id="home-device-preview-heading">Device Explorer</h3><span>Demo inventory</span></header>
+       <div className="homeDeviceFinding"><div><strong>Inactive devices</strong><span>Last check-in over 30 days ago</span></div><div><strong>{fmt(p.stale30)}</strong><span>matching devices</span></div></div>
+       <table className="homeDeviceTable">
+         <thead><tr><th scope="col">Device</th><th scope="col">Last check-in</th></tr></thead>
+         <tbody>{demoExplorerPreview.map(item=><tr key={item.id}><td><strong>{item.name}</strong><span>{item.platform} · {item.model}</span></td><td>{item.age} days ago</td></tr>)}</tbody>
+       </table>
+       <div className="homeDevicePreviewFooter"><span>Showing {demoExplorerPreview.length} example devices</span>{onOpenInactiveDemo&&<button type="button" className="homeDeviceOpen" onClick={onOpenInactiveDemo} disabled={busy}>Explore inactive devices <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>}</div>
+     </section>
    </section>
    <section className="homePrivacy">
      <span className="homeFeatureIcon"><HomeIcon name="shield"/></span><div><h3>Your inventory stays in your browser.</h3><p>Files are processed locally. The analyzer does not upload inventory data to a backend. Review the demo without importing your own data.</p></div>

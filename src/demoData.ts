@@ -361,6 +361,19 @@ function device(i:number,t:Template):Device{
   };
 }
 
+// Sample real rows from the synthetic fleet without allocating the full inventory on landing.
+const demoException=(i:number,start:number,step:number)=>i>=start&&(i-start)%step===0;
+export const demoExplorerPreview=(['windows','android','ios'] as const).flatMap(platform=>{
+  for(let i=0;i<total;i++){
+    const t=allocated[i%allocated.length];
+    const age=demoCheckInAge(i,t);
+    if(t.platform!==platform||age<=30||demoException(i,337,1201)||demoException(i,89,787)||demoException(i,177,673))continue;
+    const d=device(i,t);
+    return [{id:d.id,name:d.deviceName,model:d.model,platform:t.platform==='windows'?'Windows':t.platform==='android'?'Android':'iOS/iPadOS',age}];
+  }
+  return [];
+});
+
 export function createDemoInventory():ImportResult{
   const devices:Device[]=[];
   for(let i=0;i<total;i++)devices.push(device(i,allocated[i%allocated.length]));

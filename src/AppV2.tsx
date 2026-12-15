@@ -60,8 +60,8 @@ export default function AppV2(){
     finally{setBusy(false)}
   }
 
-  function openDemo(target:View='overview'){
-    setData(createDemoInventory());setAssessmentTime(Date.now());setActivity('all');setFindingId(null);setHealthSelection(null);setSelected(null);setDemoMode(true);setView(target);setPlatformsSelected([]);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters());setQuery('');window.scrollTo({top:0,behavior:'instant'});
+  function openDemo(target:View='overview', initialActivity:ActivityScope='all'){
+    setData(createDemoInventory());setAssessmentTime(Date.now());setActivity(initialActivity);setFindingId(null);setHealthSelection(null);setSelected(null);setDemoMode(true);setView(target);setPlatformsSelected([]);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters());setQuery('');window.scrollTo({top:0,behavior:'instant'});
   }
 
   function navigate(target:View){
@@ -161,7 +161,7 @@ export default function AppV2(){
     </div></header>
 
     {view==='faq'?<FaqPage/>:!data?<main className="landing landingPro">
-      <LandingContent onOpenExport={()=>input.current?.click()} onOpenDemo={()=>openDemo('overview')} onOpenDevices={()=>openDemo('devices')} onOpenReports={()=>openDemo('reports')} busy={busy} error={error}/>
+      <LandingContent onOpenExport={()=>input.current?.click()} onOpenDemo={()=>openDemo('overview')} onOpenDevices={()=>openDemo('devices')} onOpenReports={()=>openDemo('reports')} onOpenInactiveDemo={()=>openDemo('devices','inactive')} busy={busy} error={error}/>
     </main>:<main className="workspace dashboardWorkspace">
       {demoMode&&<div className="demoBanner"><span>Demo inventory</span><strong>You're exploring fictional data.</strong><button onClick={()=>input.current?.click()}>Open your own export</button></div>}
       <section className="pageHead dashboardHead"><div><h1>{pageTitle}</h1><p>{pageDescription}</p></div>{view==='devices'&&<Search value={query} setValue={setQuery}/>}</section>
@@ -178,12 +178,12 @@ export default function AppV2(){
 
     <footer className="siteFooter productFooter"><div className="productFooterInner">
       <div className="productFooterGrid">
-        <section className="productFooterLead"><div className="productFooterBrand"><span className="footerMark">ID</span><div><strong>Intune Device Inventory Analyzer</strong><span>Inventory insight without another backend.</span></div></div><p>Open-source, local-first analysis for native Microsoft Intune device inventory exports. Move from raw device rows to dashboard insight, device-level investigation and reusable reporting.</p></section>
+        <section className="productFooterLead"><div className="productFooterBrand"><span className="footerMark" aria-hidden="true"/><div><strong>Intune Device Inventory Analyzer</strong></div></div><p>Open-source analysis of native Microsoft Intune exports, from inventory insights to device-level investigation and reporting.</p></section>
         <section><h3>Explore</h3><button onClick={()=>navigate('overview')}>Dashboard</button><button onClick={()=>navigate('devices')}>Device Explorer</button><button onClick={()=>navigate('reports')}>Reports</button><button onClick={()=>navigate('faq')}>FAQ</button></section>
-        <section><h3>Analyzer</h3><span>Native Intune CSV & ZIP</span><span>Dashboard drill-through</span><span>Original export fields</span><span>Lifecycle intelligence</span><span>Management-ready stories</span></section>
-        <section><h3>Project</h3><a href="https://github.com/roryvossepoel/Intune-Device-Inventory-Analyzer" target="_blank" rel="noreferrer">GitHub repository ↗</a><a href="https://intuneinventory.com" rel="noreferrer">intuneinventory.com</a><div className="productFooterPrivacy"><strong>Private by design</strong><span>Inventory processing happens locally in your browser. Device and user data is not uploaded or stored by the Analyzer.</span></div></section>
+        <section><h3>Project</h3><a href="https://github.com/roryvossepoel/Intune-Device-Inventory-Analyzer" target="_blank" rel="noreferrer">GitHub repository ↗</a><a href="https://intuneinventory.com" rel="noreferrer">intuneinventory.com</a></section>
+        <section className="productFooterPrivacy"><h3>Private by design</h3><p>Inventory files are processed in your browser. The Analyzer does not upload device or user data.</p></section>
       </div>
-      <div className="productFooterBottom"><span>© 2026 Intune Device Inventory Analyzer · Open source · Provided as-is · Not affiliated with Microsoft</span><span><b>v0.1.0</b> · <a href="https://github.com/roryvossepoel/Intune-Device-Inventory-Analyzer" target="_blank" rel="noreferrer">Source on GitHub</a></span></div>
+      <div className="productFooterBottom"><span>© 2026 Intune Device Inventory Analyzer · Open source · Provided as-is · Not affiliated with Microsoft</span><span><b>v0.1.0</b></span></div>
     </div></footer>
     {selected&&<DeviceDetailPanel device={selected} onClose={()=>setSelected(null)}/>} 
   </div>;

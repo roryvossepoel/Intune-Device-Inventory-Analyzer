@@ -49,6 +49,17 @@ try {
   assert.equal(await workflow.getByRole('heading',{level:2}).innerText(),'From export to insight.');
   assert.deepEqual(await workflow.locator('ol>li h3').allTextContents(),['Export','Open locally','Explore','Report']);
   assert.equal(await workflow.locator('button').count(),0,'Workflow describes steps without duplicate actions');
+  const deviceStory=page.locator('.homeDeviceSection');
+  assert.equal(await deviceStory.getByRole('heading',{level:2}).innerText(),'Behind every number is a device.');
+  assert.equal(await deviceStory.locator('.homeDeviceQuestions li').count(),4);
+  const sampleNames=await deviceStory.locator('.homeDeviceTable tbody td:first-child strong').allTextContents();
+  assert.equal(sampleNames.length,3);
+  assert.equal(new Set(sampleNames).size,3);
+  const inactiveCount=Number((await deviceStory.locator('.homeDeviceFinding>div:last-child strong').innerText()).replace(/[^0-9]/g,''));
+  assert.ok(inactiveCount>0);
+  const footer=page.locator('.productFooter');
+  assert.deepEqual(await footer.locator('h3').allTextContents(),['Explore','Project','Private by design']);
+  assert.deepEqual(await footer.locator('.productFooterGrid button').allTextContents(),['Dashboard','Device Explorer','Reports','FAQ']);
   for(const width of [1920,1440,1280,1024,1021,1020,961,390,320]){
     await page.setViewportSize({width,height:960});
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
@@ -119,9 +130,25 @@ try {
     assert.match(workflowLayout.cardBackground,/rgb\(255, 255, 255\)/,'White workflow cards');
     assert.equal(workflowLayout.columns,width>1100?4:width>600?2:1);
     assert.ok(workflowLayout.padding>=(width<=600?42:54),'Generous inset in contrast band');
+    const deviceLayout=await deviceStory.evaluate(section=>({columns:getComputedStyle(section).gridTemplateColumns.split(' ').length,overflow:[section,...section.querySelectorAll('.homeDevicePreview,.homeDeviceTable,.homeDeviceQuestions')].some(el=>el.scrollWidth>el.clientWidth+2),minText:Math.min(...[...section.querySelectorAll('p,li,td,th,span,button')].map(el=>parseFloat(getComputedStyle(el).fontSize)))}));
+    assert.equal(deviceLayout.columns,width>1000?2:1);
+    assert.ok(!deviceLayout.overflow&&deviceLayout.minText>=14,'Readable demo device illustration: '+JSON.stringify(deviceLayout));
+    const footerLayout=await footer.evaluate(root=>({columns:getComputedStyle(root.querySelector('.productFooterGrid')).gridTemplateColumns.split(' ').length,overflow:[root,...root.querySelectorAll('.productFooterGrid>section')].some(el=>el.scrollWidth>el.clientWidth+2),minText:Math.min(...[...root.querySelectorAll('strong,p,h3,a,button,.productFooterBottom span,.productFooterBottom b')].map(el=>parseFloat(getComputedStyle(el).fontSize)))}));
+    assert.equal(footerLayout.columns,width>1000?4:width>600?2:1);
+    assert.ok(!footerLayout.overflow&&footerLayout.minText>=14,'Readable responsive footer: '+JSON.stringify(footerLayout));
 
   }
   await page.setViewportSize({width:1440,height:1000});
+  await deviceStory.getByRole('button',{name:'Explore inactive devices',exact:true}).click();
+  assert.equal(await page.locator('.mainNav button[aria-current="page"]').innerText(),'Device Explorer');
+  assert.equal(await page.getByRole('combobox',{name:'Activity',exact:true}).inputValue(),'inactive');
+  assert.equal(Number((await page.locator('.inventoryScopeCount strong').innerText()).split(' of ')[0].replace(/[^0-9]/g,'')),inactiveCount,'Landing illustration matches the real inactive demo scope');
+  for(const name of sampleNames){
+    await page.getByPlaceholder('Search…',{exact:true}).fill(name);
+    await page.locator('.deviceNameCell').getByText(name,{exact:true}).first().waitFor();
+  }
+  await page.reload();
+  await hero.waitFor();
   // Each product card has one calm, fixed surface. Pointer hover must not repaint or move it.
   const featureCards=features.locator('.homeFeature');
   const readFeatureAppearance=card=>card.evaluate(el=>{
