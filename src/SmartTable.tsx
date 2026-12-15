@@ -2,8 +2,10 @@ import { compareVersionValues, isVersionColumn } from './versionOrdering';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Device } from './types';
-import { emptyHardwareExplorerFilters, hardwareFilterDefinitions } from './HardwareExplorerFilters';
+import { emptyHardwareExplorerFilters, hardwareFacetValue, hardwareFilterDefinitions } from './HardwareExplorerFilters';
 import type { HardwareExplorerFilterState } from './HardwareExplorerFilters';
+import { buildInventoryFacets } from './inventoryFacets';
+import type { InventoryFacet } from './inventoryFacets';
 import { inventoryAge, reportedEncryption, parseInventoryDate } from './inventoryIntelligence';
 
 type SortDirection='asc'|'desc';
@@ -16,13 +18,10 @@ type PlatformFilterDefinition={label:string;allLabel:string;value:(device:Device
 type AgeRange={min:number;max:number;unknown:boolean;openEnded:boolean;label:string};
 
 const pageSizes=[25,50,100,250];
-const inventoryQualityValues=['Duplicate serial entries','Duplicate device names','Missing serial number','Missing manufacturer','Missing model','Unknown platform','Missing / invalid last check-in'];
-const userDensityValues=['1 device','2 devices','3 devices','4 devices','5+ devices'];
 const category=(value?:string|null)=>value?.trim()||'Unknown';
 export function complianceLabel(value?:string|null){const key=category(value).toLowerCase().replace(/[\s_-]/g,'');return ({compliant:'Compliant',noncompliant:'Noncompliant',ingraceperiod:'In grace period',graceperiod:'In grace period',unknown:'Unknown',notapplicable:'Not applicable',notevaluated:'Not evaluated',error:'Error',conflict:'Conflict'} as Record<string,string>)[key]??category(value)}
 const normalize=(value:string|number|null|undefined)=>value==null?'':value;
 const csvCell=(value:unknown)=>`"${String(value??'').replace(/"/g,'""')}"`;
-const unique=(values:(string|null|undefined)[],compare:(a:string,b:string)=>number=(a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'}))=>[...new Set(values.map(v=>v?.trim()).filter(Boolean) as string[])].sort(compare);
 const rawValue=(row:DeviceLike,pattern:RegExp)=>Object.entries(row.raw||{}).find(([name])=>pattern.test(name))?.[1]?.trim()||'';
 const encryption=(row:DeviceLike)=>{const state=reportedEncryption(row);return state===true?'Encrypted':state===false?'Not encrypted':'Unknown'};
 const enrollmentDate=(row:DeviceLike)=>rawValue(row,/^Enrollment date$|^EnrollmentDateTime$|^Enrolled date$/i);
@@ -63,10 +62,10 @@ function DragIcon(){return <svg aria-hidden="true" viewBox="0 0 16 16" width="12
 function DropdownChevron({open}:{open:boolean}){return <svg className="multiFilterChevron" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={open?'m4.5 9.5 3.5-3 3.5 3':'m4.5 6.5 3.5 3 3.5-3'}/></svg>}
 
 function MultiSelect({label,values,selected,onChange,allLabel='All',className=''}:{label:string;values:string[];selected:string[];onChange:(values:string[])=>void;allLabel?:string;className?:string}){
-  const [open,setOpen]=useState(false);const [search,setSearch]=useState('');const root=useRef<HTMLDivElement>(null);const summary=selected.length===0?allLabel:selected.length===1?selected[0]:`${selected.length} selected`;
+  const [open,setOpen]=useState(false);const [search,setSearch]=useState('');const root=useRef<HTMLDivElement>(null);const unavailable=selected.filter(value=>!values.includes(value));const summary=selected.length===0?allLabel:selected.length===1?selected[0]:`${selected.length} selected`;
   function toggle(value:string){onChange(selected.includes(value)?selected.filter(v=>v!==value):[...selected,value])}
   useEffect(()=>{if(!open)return;const outside=(event:PointerEvent)=>{if(root.current&&!root.current.contains(event.target as Node))setOpen(false)};const escape=(event:KeyboardEvent)=>{if(event.key==='Escape')setOpen(false)};document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape);return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape)}},[open]);
-  return <div className={`multiFilter ${className}`} ref={root}><span>{label}</span><div className="multiFilterControl"><button type="button" className={`multiFilterTrigger ${open?'open':''} ${selected.length?'hasValue':''}`} aria-label={`${label}: ${summary}`} aria-expanded={open} onClick={()=>{setSearch('');setOpen(v=>!v)}}><span>{summary}</span><DropdownChevron open={open}/></button>{selected.length>0&&<button type="button" className="multiFilterClear" aria-label={`Clear ${label} filter`} title={`Clear ${label} filter`} onClick={()=>{onChange([]);setOpen(false)}}><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m5 5 6 6M11 5l-6 6"/></svg></button>}{open&&<div className="multiFilterMenu"><button type="button" onClick={()=>{onChange([]);setOpen(false)}} className={selected.length===0?'selected':''}>{allLabel}</button>{values.length>10&&<input className="explorerOptionSearch" aria-label={`Search ${label} values`} placeholder="Search values" value={search} onChange={e=>setSearch(e.target.value)}/>}{values.filter(value=>value.toLowerCase().includes(search.toLowerCase())).map(value=><label key={value}><input type="checkbox" checked={selected.includes(value)} onChange={()=>toggle(value)}/><span>{value}</span></label>)}</div>}</div></div>
+  return <div className={`multiFilter ${className}`} ref={root}><span>{label}</span><div className="multiFilterControl"><button type="button" className={`multiFilterTrigger ${open?'open':''} ${selected.length?'hasValue':''}`} aria-label={`${label}: ${summary}`} aria-expanded={open} onClick={()=>{setSearch('');setOpen(v=>!v)}}><span>{summary}</span><DropdownChevron open={open}/></button>{selected.length>0&&<button type="button" className="multiFilterClear" aria-label={`Clear ${label} filter`} title={`Clear ${label} filter`} onClick={()=>{onChange([]);setOpen(false)}}><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m5 5 6 6M11 5l-6 6"/></svg></button>}{open&&<div className="multiFilterMenu"><button type="button" onClick={()=>{onChange([]);setOpen(false)}} className={selected.length===0?'selected':''}>{allLabel}</button>{values.length>10&&<input className="explorerOptionSearch" aria-label={`Search ${label} values`} placeholder="Search values" value={search} onChange={e=>setSearch(e.target.value)}/>}{[...values,...unavailable].filter(value=>value.toLowerCase().includes(search.toLowerCase())).map(value=><label key={value}><input type="checkbox" checked={selected.includes(value)} onChange={()=>toggle(value)}/><span>{value}{unavailable.includes(value)&&<small> (no matches)</small>}</span></label>)}{!values.length&&!unavailable.length&&<small className="explorerNoFacetValues">No matching values</small>}</div>}</div></div>
 }
 
 function AgeRangeFilter({label,range,onChange,kind}:{label:string;range:AgeRange;onChange:(range:AgeRange)=>void;kind:'checkin'|'enrollment'}){
@@ -92,11 +91,11 @@ export default function SmartTable<T>({rows,contextRows=rows,assessmentTime,colu
   const contextDevices=contextRows as unknown as DeviceLike[];
   // Round up elapsed days so dashboard intervals >7 and <=30 match 8–30 in the slider.
   const ageDays=(value?:string|null)=>{const age=inventoryAge(value,assessmentTime);return age===null?null:Math.ceil(age)};
-  const manufacturers=useMemo(()=>unique(devices.map(d=>category(d.manufacturer))),[contextRows]);const models=useMemo(()=>unique(devices.map(d=>category(d.model))),[contextRows]);const osVersions=useMemo(()=>unique(devices.map(d=>category(d.osVersion)),compareVersionValues),[contextRows]);const compliances=useMemo(()=>unique(devices.map(d=>complianceLabel(d.compliance))),[contextRows]);const ownerships=useMemo(()=>unique(devices.map(d=>category(d.ownership))),[contextRows]);
-  const encryptionValues=['Encrypted','Not encrypted','Unknown'];const userStateValues=['Has primary user','No primary user'];const activePlatform=scopePlatforms.length===1?platformName(scopePlatforms[0]):null;const platformSpecific=useMemo(()=>platformFilterFor(activePlatform),[activePlatform]);const platformSpecificValues=useMemo(()=>platformSpecific?unique(devices.map(d=>platformSpecific.value(d))):[],[contextRows,platformSpecific]);
-  const hardwareDefinitions=useMemo(()=>isDevices?hardwareFilterDefinitions(contextRows as unknown as Device[],scopePlatforms,hardwareFilters):[],[contextRows,scopePlatforms,hardwareFilters,isDevices]);
+  const activePlatform=scopePlatforms.length===1?platformName(scopePlatforms[0]):null;const platformSpecific=useMemo(()=>platformFilterFor(activePlatform),[activePlatform]);
+  useEffect(()=>setPlatformSpecificSelected([]),[activePlatform]);
+  const hardwareDefinitions=useMemo(()=>isDevices?hardwareFilterDefinitions([],scopePlatforms,hardwareFilters):[],[contextRows,scopePlatforms,hardwareFilters,isDevices]);
   function hardwareChange(key:keyof HardwareExplorerFilterState,values:string[]){onHardwareFiltersChange?.({...hardwareFilters,[key]:values})}
-  function hardwareControl(def:typeof hardwareDefinitions[number]){return <MultiSelect key={def.key} label={def.label} values={def.values} selected={hardwareFilters[def.key]??[]} onChange={values=>hardwareChange(def.key,values)} allLabel={def.allLabel}/>}
+  function hardwareControl(def:typeof hardwareDefinitions[number]){return <MultiSelect key={def.key} label={def.label} values={available[def.key]??[]} selected={hardwareFilters[def.key]??[]} onChange={values=>hardwareChange(def.key,values)} allLabel={def.allLabel}/>}
   const userDensityCounts=useMemo(()=>{const counts=new Map<string,number>();for(const d of contextDevices){if(platformsSelected.length&&!platformsSelected.includes(platformName(platformFamily(d.platform))))continue;const user=primaryUserKey(d);if(user)counts.set(user,(counts.get(user)||0)+1)}return counts},[contextRows,platformsSelected]);
   const duplicateSerialSet=useMemo(()=>{const counts=new Map<string,number>();for(const d of contextDevices){const v=d.serialNumber?.trim();if(v)counts.set(v,(counts.get(v)||0)+1)}return new Set([...counts].filter(([,n])=>n>1).map(([v])=>v))},[contextRows]);
   const duplicateNameSet=useMemo(()=>{const counts=new Map<string,number>();for(const d of contextDevices){const v=d.deviceName?.trim();if(v)counts.set(v,(counts.get(v)||0)+1)}return new Set([...counts].filter(([,n])=>n>1).map(([v])=>v))},[contextRows]);
@@ -108,7 +107,32 @@ export default function SmartTable<T>({rows,contextRows=rows,assessmentTime,colu
   const hasCheckInFilter=rangeActive(checkInRange,'checkin');const hasEnrollmentFilter=rangeActive(enrollmentRange,'enrollment');const activeFilterCount=(selection?1:0)+hardwareDefinitions.filter(def=>Boolean(hardwareFilters[def.key]?.length)).length+[platformsSelected,manufacturersSelected,modelsSelected,osVersionsSelected,compliancesSelected,encryptionsSelected,ownershipsSelected,userStatesSelected,userDensitySelected,platformSpecificSelected,inventoryQualitySelected].filter(v=>v.length).length+(hasCheckInFilter?1:0)+(hasEnrollmentFilter?1:0);
   const trimmedSearch=searchQuery.trim();const hasSearch=Boolean(trimmedSearch);
 
-  const filteredRows=useMemo(()=>!isDevices?rows:rows.filter(row=>{const d=deviceOf(row);if(platformsSelected.length&&!platformsSelected.includes(platformName(platformFamily(d.platform))))return false;if(manufacturersSelected.length&&!manufacturersSelected.includes(category(d.manufacturer)))return false;if(modelsSelected.length&&!modelsSelected.includes(category(d.model)))return false;if(osVersionsSelected.length&&!osVersionsSelected.includes(category(d.osVersion)))return false;if(compliancesSelected.length&&!compliancesSelected.includes(complianceLabel(d.compliance)))return false;if(encryptionsSelected.length&&!encryptionsSelected.includes(encryption(d)))return false;if(ownershipsSelected.length&&!ownershipsSelected.includes(category(d.ownership)))return false;const user=primaryUserKey(d);const userState=user?'Has primary user':'No primary user';if(userStatesSelected.length&&!userStatesSelected.includes(userState))return false;if(userDensitySelected.length){if(!user)return false;const bucket=userDensityBucket(userDensityCounts.get(user)||0);if(!userDensitySelected.includes(bucket))return false}if(platformSpecific&&platformSpecificSelected.length&&!platformSpecificSelected.includes(platformSpecific.value(d)))return false;if(inventoryQualitySelected.length&&!inventoryQualitySelected.some(signal=>qualitySignals(d).includes(signal)))return false;if(hasCheckInFilter&&!rangeMatches(ageDays(d.lastCheckIn),checkInRange))return false;if(hasEnrollmentFilter&&!rangeMatches(ageDays(enrollmentDate(d)),enrollmentRange))return false;return true}),[rows,isDevices,platformsSelected,manufacturersSelected,modelsSelected,osVersionsSelected,compliancesSelected,encryptionsSelected,ownershipsSelected,userStatesSelected,userDensitySelected,userDensityCounts,platformSpecificSelected,platformSpecific,inventoryQualitySelected,duplicateSerialSet,duplicateNameSet,checkInRange,enrollmentRange,hasCheckInFilter,hasEnrollmentFilter,assessmentTime]);
+  // rows already respects global platform/activity scope, search and exact dashboard selections.
+  // Never derive options from the fully filtered result: that would prevent OR selections.
+  const {filtered:filteredRows,available}=useMemo(()=>{
+    if(!isDevices)return {filtered:rows,available:{} as Record<string,string[]>};
+    const facet=(key:string,selected:string[],value:(d:DeviceLike)=>string,compare?:InventoryFacet<T>['compare']):InventoryFacet<T>=>({key,selected,values:row=>[value(deviceOf(row))],compare});
+    const facets:InventoryFacet<T>[]=[
+      facet('manufacturer',manufacturersSelected,d=>category(d.manufacturer)),
+      facet('model',modelsSelected,d=>category(d.model)),
+      facet('osVersion',osVersionsSelected,d=>category(d.osVersion),compareVersionValues),
+      facet('compliance',compliancesSelected,d=>complianceLabel(d.compliance)),
+      facet('encryption',encryptionsSelected,encryption),
+      facet('ownership',ownershipsSelected,d=>category(d.ownership)),
+      facet('primaryUser',userStatesSelected,d=>primaryUserKey(d)?'Has primary user':'No primary user'),
+      {key:'userDensity',selected:userDensitySelected,values:row=>{const user=primaryUserKey(deviceOf(row));return user?[userDensityBucket(userDensityCounts.get(user)||0)]:[]}},
+      {key:'inventoryQuality',selected:inventoryQualitySelected,values:row=>qualitySignals(deviceOf(row))},
+      ...hardwareDefinitions.filter(def=>def.visible).map(def=>({key:def.key,selected:hardwareFilters[def.key]??[],values:(row:T)=>{const value=hardwareFacetValue(row as unknown as Device,def.key);return value===null?[]:[value]}})),
+    ];
+    if(platformSpecific)facets.push(facet('platformSpecific',platformSpecificSelected,platformSpecific.value));
+    return buildInventoryFacets(rows,facets,row=>{
+      const d=deviceOf(row);
+      if(platformsSelected.length&&!platformsSelected.includes(platformName(platformFamily(d.platform))))return false;
+      if(hasCheckInFilter&&!rangeMatches(ageDays(d.lastCheckIn),checkInRange))return false;
+      if(hasEnrollmentFilter&&!rangeMatches(ageDays(enrollmentDate(d)),enrollmentRange))return false;
+      return true;
+    });
+  },[rows,isDevices,platformsSelected,manufacturersSelected,modelsSelected,osVersionsSelected,compliancesSelected,encryptionsSelected,ownershipsSelected,userStatesSelected,userDensitySelected,userDensityCounts,platformSpecificSelected,platformSpecific,inventoryQualitySelected,duplicateSerialSet,duplicateNameSet,checkInRange,enrollmentRange,hasCheckInFilter,hasEnrollmentFilter,assessmentTime,hardwareDefinitions,hardwareFilters]);
 
   useEffect(()=>{setColumnOrder(order=>{const valid=order.filter(key=>effectiveColumns.some(column=>column.key===key));const missing=effectiveColumns.map(column=>column.key).filter(key=>!valid.includes(key));return [...valid,...missing]})},[effectiveColumns]);
   const orderedColumns=useMemo(()=>columnOrder.map(key=>effectiveColumns.find(column=>column.key===key)).filter((column):column is ExplorerColumn<T>=>Boolean(column)),[columnOrder,effectiveColumns]);const shownColumns=orderedColumns.filter(c=>visibleKeys.includes(c.key));useEffect(()=>setPage(1),[filteredRows,pageSize]);useEffect(()=>setVisibleKeys(keys=>{const valid=keys.filter(k=>effectiveColumns.some(c=>c.key===k));return valid.length?valid:columns.map(c=>c.key)}),[effectiveColumns,columns]);
@@ -134,20 +158,20 @@ export default function SmartTable<T>({rows,contextRows=rows,assessmentTime,colu
     {isDevices&&<div className="deviceFilterShell explorerFilterShell">
       <div className="deviceFilterPanel explorerBasicFilters">
         {hardwareDefinitions.filter(def=>def.key==='deviceTypes').map(hardwareControl)}
-        <MultiSelect label="Manufacturer" values={manufacturers} selected={manufacturersSelected} onChange={setManufacturersSelected} allLabel="All manufacturers"/>
-        <MultiSelect label="Model" values={models} selected={modelsSelected} onChange={setModelsSelected} allLabel="All models"/>
-        <MultiSelect label="OS version" values={osVersions} selected={osVersionsSelected} onChange={setOsVersionsSelected} allLabel="All versions"/>
-        <MultiSelect label="Compliance" values={compliances} selected={compliancesSelected} onChange={setCompliancesSelected} allLabel="All states"/>
-        <MultiSelect label="Ownership" values={ownerships} selected={ownershipsSelected} onChange={setOwnershipsSelected} allLabel="All ownership"/>
+        <MultiSelect label="Manufacturer" values={available.manufacturer??[]} selected={manufacturersSelected} onChange={setManufacturersSelected} allLabel="All manufacturers"/>
+        <MultiSelect label="Model" values={available.model??[]} selected={modelsSelected} onChange={setModelsSelected} allLabel="All models"/>
+        <MultiSelect label="OS version" values={available.osVersion??[]} selected={osVersionsSelected} onChange={setOsVersionsSelected} allLabel="All versions"/>
+        <MultiSelect label="Compliance" values={available.compliance??[]} selected={compliancesSelected} onChange={setCompliancesSelected} allLabel="All states"/>
+        <MultiSelect label="Ownership" values={available.ownership??[]} selected={ownershipsSelected} onChange={setOwnershipsSelected} allLabel="All ownership"/>
       </div>
       <button type="button" className="explorerAdvancedToggle" onClick={()=>setFiltersExpanded(v=>!v)} aria-expanded={filtersExpanded}><svg className="explorerFilterIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16l-6.5 7.5V19l-3 1v-7.5L4 5Z"/></svg><span>Advanced filters</span><DropdownChevron open={filtersExpanded}/></button>
       {filtersExpanded&&<div className="deviceFilterPanel explorerAdvancedFilters">
-        <MultiSelect label="Encryption" values={encryptionValues} selected={encryptionsSelected} onChange={setEncryptionsSelected} allLabel="All states"/>
-        <MultiSelect label="Primary user" values={userStateValues} selected={userStatesSelected} onChange={setUserStatesSelected} allLabel="Any"/>
-        <MultiSelect label="Devices per user" values={userDensityValues} selected={userDensitySelected} onChange={setUserDensitySelected} allLabel="Any density"/>
-        <MultiSelect label="Inventory quality" values={inventoryQualityValues} selected={inventoryQualitySelected} onChange={setInventoryQualitySelected} allLabel="All devices"/>
+        <MultiSelect label="Encryption" values={available.encryption??[]} selected={encryptionsSelected} onChange={setEncryptionsSelected} allLabel="All states"/>
+        <MultiSelect label="Primary user" values={available.primaryUser??[]} selected={userStatesSelected} onChange={setUserStatesSelected} allLabel="Any"/>
+        <MultiSelect label="Devices per user" values={available.userDensity??[]} selected={userDensitySelected} onChange={setUserDensitySelected} allLabel="Any density"/>
+        <MultiSelect label="Inventory quality" values={available.inventoryQuality??[]} selected={inventoryQualitySelected} onChange={setInventoryQualitySelected} allLabel="All devices"/>
         {hardwareDefinitions.filter(def=>def.key!=='deviceTypes'&&def.visible).map(hardwareControl)}
-        {platformSpecific&&<MultiSelect label={platformSpecific.label} values={platformSpecificValues} selected={platformSpecificSelected} onChange={setPlatformSpecificSelected} allLabel={platformSpecific.allLabel}/>}
+        {platformSpecific&&<MultiSelect label={platformSpecific.label} values={available.platformSpecific??[]} selected={platformSpecificSelected} onChange={setPlatformSpecificSelected} allLabel={platformSpecific.allLabel}/>}
         <AgeRangeFilter label="Check-in age" range={checkInRange} onChange={setCheckInRange} kind="checkin"/>
         <AgeRangeFilter label="Enrollment age" range={enrollmentRange} onChange={setEnrollmentRange} kind="enrollment"/>
       </div>}

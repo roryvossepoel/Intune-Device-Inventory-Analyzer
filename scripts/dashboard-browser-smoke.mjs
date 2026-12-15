@@ -185,6 +185,32 @@ try {
   assert.equal(await page.locator('.explorerBasicFilters').getByText('Platform',{exact:true}).count(),0);
   await page.getByRole('button',{name:'Remove iPad · iPadOS 27.2',exact:true}).click();
   assert.equal(await resultCount(),15462);
+  // Context-aware facets support narrowing in either direction and OR within a field.
+  const facetMenu=page.locator('.multiFilterMenu');
+  await page.getByRole('button',{name:'Manufacturer: All manufacturers',exact:true}).click();
+  await facetMenu.getByRole('checkbox',{name:'Google',exact:true}).check();
+  assert.ok(await facetMenu.getByRole('checkbox',{name:'Dell',exact:true}).isVisible());
+  const googleCount=await resultCount();
+  assert.ok(googleCount>0&&googleCount<15462);
+  await facetMenu.getByRole('checkbox',{name:'Dell',exact:true}).check();
+  assert.ok(await resultCount()>googleCount);
+  await facetMenu.getByRole('checkbox',{name:'Dell',exact:true}).uncheck();
+  assert.equal(await resultCount(),googleCount);
+  await page.getByRole('button',{name:'Model: All models',exact:true}).click();
+  assert.ok(await facetMenu.getByRole('checkbox',{name:'Pixel 9',exact:true}).isVisible());
+  assert.equal(await facetMenu.getByRole('checkbox',{name:'Dell Pro 16 PC16250',exact:true}).count(),0);
+  await facetMenu.getByRole('checkbox',{name:'Pixel 9',exact:true}).check();
+  const pixelCount=await resultCount();
+  assert.ok(pixelCount>0&&pixelCount<googleCount);
+  await page.getByRole('button',{name:'Remove Manufacturer: Google',exact:true}).click();
+  assert.equal(await resultCount(),pixelCount);
+  await page.getByRole('button',{name:'Manufacturer: All manufacturers',exact:true}).click();
+  assert.deepEqual(await facetMenu.locator('label span').allTextContents(),['Google']);
+  await page.getByRole('button',{name:'OS version: All versions',exact:true}).click();
+  const pixelVersions=await facetMenu.locator('label span').allTextContents();
+  assert.ok(pixelVersions.length>0&&pixelVersions.every(version=>!version.startsWith('10.0.')));
+  await page.getByRole('button',{name:'Clear all',exact:true}).click();
+  assert.equal(await resultCount(),15462);
   const advancedToggle=page.getByRole('button',{name:'Advanced filters',exact:true});
   for(const [width,minGap] of [[1920,24],[1440,20],[1280,20],[390,16]]){
     await page.setViewportSize({width,height:1000});

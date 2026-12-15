@@ -30,25 +30,28 @@ const windowsOwnership=(device:Device)=>device.ownership?.trim()||'Unknown';
 const windowsJoinType=(device:Device)=>rawValue(device,[/^JoinType$/i,/^Join type$/i])||'Unknown';
 const windowsManagedBy=(device:Device)=>device.managedBy?.trim()||'Unknown';
 
-export function hardwareExplorerFilterMatches(device:Device,filters:HardwareExplorerFilterState){
-  const releases=filters.windowsReleases??[];
-  const editions=filters.windowsEditions??[];
-  const architectures=filters.windowsArchitectures??[];
-  const ownerships=filters.windowsOwnerships??[];
-  const joinTypes=filters.windowsJoinTypes??[];
-  const managed=filters.windowsManagedBy??[];
-  if(filters.deviceTypes.length&&!filters.deviceTypes.includes(hardwareType(device)))return false;
-  if(filters.appleFamilies.length&&(!isAppleMobile(device)||!filters.appleFamilies.includes(appleDeviceFamily(device))))return false;
-  if(filters.cellularCapabilities.length&&(!isMobile(device)||!filters.cellularCapabilities.includes(cellularCapability(device))))return false;
-  if(releases.length&&(!isWindows(device)||!releases.includes(windowsRelease(device))))return false;
-  if(editions.length&&(!isWindows(device)||!editions.includes(windowsEdition(device))))return false;
-  if(architectures.length&&(!isWindows(device)||!architectures.includes(windowsArchitecture(device))))return false;
-  if(ownerships.length&&(!isWindows(device)||!ownerships.includes(windowsOwnership(device))))return false;
-  if(joinTypes.length&&(!isWindows(device)||!joinTypes.includes(windowsJoinType(device))))return false;
-  if(managed.length&&(!isWindows(device)||!managed.includes(windowsManagedBy(device))))return false;
-  return true;
+// Null means the field is not applicable to this device, not an unknown reported value.
+export function hardwareFacetValue(device:Device,key:keyof HardwareExplorerFilterState):string|null{
+  switch(key){
+    case 'deviceTypes':return hardwareType(device);
+    case 'appleFamilies':return isAppleMobile(device)?appleDeviceFamily(device):null;
+    case 'cellularCapabilities':return isMobile(device)?cellularCapability(device):null;
+    case 'windowsReleases':return isWindows(device)?windowsRelease(device):null;
+    case 'windowsEditions':return isWindows(device)?windowsEdition(device):null;
+    case 'windowsArchitectures':return isWindows(device)?windowsArchitecture(device):null;
+    case 'windowsOwnerships':return isWindows(device)?windowsOwnership(device):null;
+    case 'windowsJoinTypes':return isWindows(device)?windowsJoinType(device):null;
+    case 'windowsManagedBy':return isWindows(device)?windowsManagedBy(device):null;
+  }
 }
-
+export function hardwareExplorerFilterMatches(device:Device,filters:HardwareExplorerFilterState){
+  return (Object.keys(filters) as (keyof HardwareExplorerFilterState)[]).every(key=>{
+    const values=filters[key]??[];
+    if(!values.length)return true;
+    const value=hardwareFacetValue(device,key);
+    return value!==null&&values.includes(value);
+  });
+}
 
 export type HardwareFilterDefinition={key:keyof HardwareExplorerFilterState;label:string;allLabel:string;values:string[];visible:boolean};
 export function hardwareFilterDefinitions(devices:Device[],scope:string[],filters:HardwareExplorerFilterState):HardwareFilterDefinition[]{

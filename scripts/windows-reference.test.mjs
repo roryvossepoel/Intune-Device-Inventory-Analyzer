@@ -430,3 +430,38 @@ test('version ordering compares variable-width Windows build and revision compon
     for(const key of ['device','raw:Enrollment date','raw:OS build date'])assert.ok(!isVersionColumn(key),key);
   } finally {await vite.close()}
 });
+
+test('Explorer facets expose compatible options, preserve multi-select and honor scope', async () => {
+  const vite=await createServer({server:{middlewareMode:true,ws:false},appType:'custom'});
+  try {
+    const {buildInventoryFacets}=await vite.ssrLoadModule('/src/inventoryFacets.ts');
+    const rows=[
+      {manufacturer:'Google',model:'Pixel 9',os:'Android 16',signals:['Missing serial number','Missing model']},
+      {manufacturer:'Google',model:'Pixel 11',os:'Android 17',signals:[]},
+      {manufacturer:'Dell',model:'Dell Pro',os:'Windows 11',signals:['Missing serial number']},
+      {manufacturer:'Apple',model:'iPhone',os:'iOS 27',signals:[]}
+    ];
+    const run=(manufacturer=[],model=[],eligible=()=>true)=>buildInventoryFacets(rows,[
+      {key:'manufacturer',selected:manufacturer,values:d=>[d.manufacturer]},
+      {key:'model',selected:model,values:d=>[d.model]},
+      {key:'os',selected:[],values:d=>[d.os]},
+      {key:'quality',selected:[],values:d=>d.signals}
+    ],eligible);
+    const google=run(['Google']);
+    assert.equal(google.filtered.length,2);
+    assert.deepEqual(google.available.model,['Pixel 9','Pixel 11']);
+    assert.deepEqual(google.available.os,['Android 16','Android 17']);
+    assert.deepEqual(google.available.manufacturer,['Apple','Dell','Google']);
+    assert.equal(run(['Google','Dell']).filtered.length,3);
+    assert.deepEqual(run([],['Pixel 9']).available.manufacturer,['Google']);
+    const incompatible=run(['Google'],['Dell Pro']);
+    assert.equal(incompatible.filtered.length,0);
+    assert.deepEqual(incompatible.available.model,['Pixel 9','Pixel 11']);
+    assert.deepEqual(incompatible.available.manufacturer,['Dell']);
+    assert.deepEqual(incompatible.available.os,[]);
+    const scoped=run([],[],d=>d.os==='Android 17');
+    assert.deepEqual(scoped.filtered,[rows[1]]);
+    assert.deepEqual(scoped.available.model,['Pixel 11']);
+    assert.deepEqual(run([],[],()=>false).available.model,[]);
+  } finally {await vite.close()}
+});

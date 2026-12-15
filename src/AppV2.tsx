@@ -7,7 +7,7 @@ import DashboardSections from './DashboardSections';
 import { InsightGlyph, deviceTypeGlyph, platformGlyph } from './InsightCardHeader';
 import type { HealthSelection } from './HealthSecurity';
 import DashboardPlatformFilter from './DashboardPlatformFilter';
-import { emptyHardwareExplorerFilters, hardwareExplorerFilterMatches } from './HardwareExplorerFilters';
+import { emptyHardwareExplorerFilters } from './HardwareExplorerFilters';
 import LandingContent from './LandingContent';
 import FaqPage from './FaqPage';
 import ReportsPage from './ReportsPage';
@@ -104,7 +104,7 @@ export default function AppV2(){
   const finding=summary.findings.find(item=>item.id===findingId)??healthSelection;
   const findingIds=useMemo(()=>finding?new Set(finding.deviceIds):null,[finding]);
   const q=query.trim().toLowerCase();
-  const deviceRows=useMemo(()=>base.filter(device=>(!findingIds||findingIds.has(device.id))&&hardwareExplorerFilterMatches(device,hardwareFilters)&&(!q||[device.deviceName,device.serialNumber,device.userDisplayName,device.userUpn,device.manufacturer,device.model,device.osVersion,device.sourceOS].some(value=>value?.toLowerCase().includes(q)))),[base,findingIds,q,hardwareFilters]);
+  const deviceRows=useMemo(()=>base.filter(device=>(!findingIds||findingIds.has(device.id))&&(!q||[device.deviceName,device.serialNumber,device.userDisplayName,device.userUpn,device.manufacturer,device.model,device.osVersion,device.sourceOS].some(value=>value?.toLowerCase().includes(q)))),[base,findingIds,q]);
 
   const deviceInitialFilters=useMemo<DeviceTableInitialFilters>(()=>{
     const initial:DeviceTableInitialFilters={};
