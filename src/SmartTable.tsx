@@ -140,7 +140,7 @@ export default function SmartTable<T>({rows,contextRows=rows,assessmentTime,colu
         <MultiSelect label="Compliance" values={compliances} selected={compliancesSelected} onChange={setCompliancesSelected} allLabel="All states"/>
         <MultiSelect label="Ownership" values={ownerships} selected={ownershipsSelected} onChange={setOwnershipsSelected} allLabel="All ownership"/>
       </div>
-      <button type="button" className="explorerAdvancedToggle" onClick={()=>setFiltersExpanded(v=>!v)} aria-expanded={filtersExpanded}>Advanced filters <DropdownChevron open={filtersExpanded}/></button>
+      <button type="button" className="explorerAdvancedToggle" onClick={()=>setFiltersExpanded(v=>!v)} aria-expanded={filtersExpanded}><svg className="explorerFilterIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16l-6.5 7.5V19l-3 1v-7.5L4 5Z"/></svg><span>Advanced filters</span><DropdownChevron open={filtersExpanded}/></button>
       {filtersExpanded&&<div className="deviceFilterPanel explorerAdvancedFilters">
         <MultiSelect label="Encryption" values={encryptionValues} selected={encryptionsSelected} onChange={setEncryptionsSelected} allLabel="All states"/>
         <MultiSelect label="Primary user" values={userStateValues} selected={userStatesSelected} onChange={setUserStatesSelected} allLabel="Any"/>

@@ -185,7 +185,25 @@ try {
   assert.equal(await page.locator('.explorerBasicFilters').getByText('Platform',{exact:true}).count(),0);
   await page.getByRole('button',{name:'Remove iPad · iPadOS 27.2',exact:true}).click();
   assert.equal(await resultCount(),15462);
-  await page.getByRole('button',{name:'Advanced filters',exact:true}).click();
+  const advancedToggle=page.getByRole('button',{name:'Advanced filters',exact:true});
+  for(const [width,minGap] of [[1920,24],[1440,20],[1280,20],[390,16]]){
+    await page.setViewportSize({width,height:1000});
+    const geometry=await page.locator('.deviceExplorerCard').evaluate(card=>{
+      const scope=card.previousElementSibling,head=card.querySelector('.dataHead'),button=card.querySelector('.explorerAdvancedToggle'),icon=button.querySelector('.explorerFilterIcon');
+      return {radius:getComputedStyle(card).borderTopLeftRadius,headingRadius:getComputedStyle(head).borderTopLeftRadius,headingBackground:getComputedStyle(head).backgroundColor,overflow:getComputedStyle(card).overflow,space:card.getBoundingClientRect().top-scope.getBoundingClientRect().bottom,buttonBorder:getComputedStyle(button).borderTopWidth,buttonHeight:button.getBoundingClientRect().height,iconWidth:icon.getBoundingClientRect().width};
+    });
+    assert.equal(geometry.radius,'16px');
+    assert.equal(geometry.headingRadius,'15px');
+    assert.equal(geometry.headingBackground,'rgba(0, 0, 0, 0)');
+    assert.equal(geometry.overflow,'visible');
+    assert.ok(geometry.space>=minGap-1,'Explorer scope gap at '+width);
+    assert.equal(geometry.buttonBorder,'1px');
+    assert.ok(geometry.buttonHeight>=36);
+    assert.equal(geometry.iconWidth,18);
+  }
+  await page.setViewportSize({width:1440,height:1000});
+  await advancedToggle.click();
+  assert.equal(await advancedToggle.getAttribute('aria-expanded'),'true');
   assert.ok(await page.locator('.explorerAdvancedFilters').isVisible());
   assert.equal(await page.locator('.explorerAdvancedFilters').getByText('Windows edition',{exact:true}).count(),0);
   await page.getByRole('button',{name:'Advanced filters',exact:true}).click();
