@@ -56,15 +56,15 @@ export default function HealthSecurity({devices,summary,assessmentTime,onInspect
   const integrityRows=[segment('Reported compromised','bad',mobile.filter(d=>mobileIntegrityState(d)==='compromised')),segment('Reported not compromised','good',mobile.filter(d=>mobileIntegrityState(d)==='notCompromised')),segment('Unknown','neutral',mobile.filter(d=>mobileIntegrityState(d)==='unknown'))];
   return <div className="healthOverview">
     <div className="healthOverviewGrid">
-      <Card title="Compliance status" subtitle="Reported device compliance state" icon="compliance">
+      <Card title="Compliance status" subtitle="Reported compliance state" icon="compliance">
         <div className="healthDonutLayout"><StatusDonut rows={shownCompliance} total={total} headline={summary.compliant} label="compliant"/><StatusRows rows={shownCompliance} total={total} detail="Reported compliance status" onInspect={onInspect}/></div>
         <p className="healthCardNote healthDonutNote">{total?summary.grace?fmt(summary.grace)+' in grace period · not counted as compliant':'Compliance reflects the reported Intune device state.':'No devices in the selected scope.'}</p>
       </Card>
-      <Card title="Encryption status" subtitle="Reported device encryption state" icon="encryption">
+      <Card title="Encryption status" subtitle="Reported encryption state" icon="encryption">
         <div className="healthDonutLayout"><StatusDonut rows={encryptionRows} total={total} headline={summary.encryption.encrypted} label="encrypted"/><StatusRows rows={encryptionRows} total={total} detail="Reported encryption status" onInspect={onInspect}/></div>
         <p className="healthCardNote healthDonutNote">{total?fmt(total-summary.encryption.unknown)+' of '+fmt(total)+' devices report an encryption state.':'No devices in the selected scope.'}</p>
       </Card>
-      <Card title="Compliance by activity" subtitle="Compliance rate within each check-in group" icon="activity">
+      <Card title="Compliance by activity" subtitle="Compliance by check-in group" icon="activity">
         <div className="healthActivityRows">{(['active','inactive','unknown'] as const).map(state=>{
           const values=summary.complianceByActivity[state],n=summary.activity[state];
           const label=state==='active'?'Recently active':state==='inactive'?'Inactive':'Unknown check-in';
@@ -76,11 +76,11 @@ export default function HealthSecurity({devices,summary,assessmentTime,onInspect
       </Card>
     </div>
     <div className={'healthOverviewGrid healthOverviewSecondary'+(mobile.length?'':' singleCard')}>
-      <Card title="Management certificates" subtitle="Reported expiry relative to assessment time" icon="certificate">
+      <Card title="Management certificates" subtitle="Expiry at assessment date" icon="certificate">
         <StatusRows rows={certificateRows} total={total} detail="Reported management certificate status" onInspect={onInspect} bars/>
         <p className="healthCardNote">{fmt(total-summary.certificates.unknown)} of {fmt(total)} devices report a valid expiry date.</p>
       </Card>
-      {mobile.length>0&&<Card title="Mobile device integrity" subtitle={'Reported jailbreak / root status · '+fmt(mobile.length)+' mobile devices'} icon="integrity">
+      {mobile.length>0&&<Card title="Mobile device integrity" subtitle={'Jailbreak / root · '+fmt(mobile.length)+' mobile devices'} icon="integrity">
         <StatusRows rows={integrityRows} total={mobile.length} detail="Reported mobile device integrity status" onInspect={onInspect} bars/>
         <p className="healthCardNote">Unknown means the status was not established by the export.</p>
       </Card>}
