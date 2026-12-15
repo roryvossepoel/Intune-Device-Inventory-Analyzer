@@ -61,6 +61,7 @@ try {
   await iphone.waitFor();
   const activeNav=page.locator('.mainNav button[aria-current="page"]');
   assert.equal(await activeNav.innerText(),'Dashboard');
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.mainNav button[aria-current="page"]')).backgroundColor==='rgb(229, 239, 251)');
   const status=await activeNav.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,underline:getComputedStyle(el,'::after').content,textDecoration:getComputedStyle(el).textDecorationLine}));
   assert.equal(status.bg,'rgb(229, 239, 251)');
   assert.equal(status.underline,'none');
