@@ -146,7 +146,7 @@ export default function AppV2(){
   return <div className="app">
     <header className={`topbar ${!data||view==='faq'?'publicTopbar':''}`}><div className="topbarInner">
       <button className="brand" onClick={goHome}><span className="brandMark">ID</span><span><strong>Intune Device Inventory</strong><small>Analyzer</small></span></button>
-      <nav className={`mainNav ${!data?'publicNav':''}`}>{nav.map(([id,label])=><button key={id} className={view===id&&data?'active':''} onClick={()=>navigate(id)}>{label}</button>)}</nav>
+      <nav className={`mainNav ${!data?'publicNav':''}`}>{nav.map(([id,label])=><button key={id} className={view===id&&data?'active':''} aria-current={view===id&&data?'page':undefined} onClick={()=>navigate(id)}>{label}</button>)}</nav>
       <div className="idaHeaderUtilities">
         <button type="button" className={view==='faq'?'active':''} onClick={()=>navigate('faq')}>FAQ</button>
         <ShareMenu/>
