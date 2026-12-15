@@ -42,7 +42,7 @@ export function buildManagementSections(devices:Device[],s:InventorySummary,asse
  const priorities=s.findings.filter(f=>f.deviceIds.length>0).sort((a,b)=>rank[a.tone]-rank[b.tone]||b.deviceIds.length-a.deviceIds.length).slice(0,3).map(f=>({label:f.label,count:f.deviceIds.length,action:recommendations[f.id]}));
  return [
  {id:'executive',title:'Executive summary',description:'Headline indicators and recommended priorities',
- narrative:total?fmt(total)+' managed device registrations are included in this assessment. '+percent(a.active,total)+' checked in within 30 days. Overall compliance is '+percent(s.compliant,total)+'; compliance among recently active devices is '+percent(s.complianceByActivity.active.compliant,a.active)+'. The difference helps distinguish current operational exposure from older inventory records.':'No devices match the selected inventory scope.',
+ narrative:total?fmt(total)+' managed device registrations are included in this assessment. '+percent(a.active,total)+' checked in within 30 days. Overall compliance is '+percent(s.compliant,total)+'; compliance among recently active devices is '+percent(s.complianceByActivity.active.compliant,a.active)+'. Comparing these rates helps distinguish current operational exposure from older inventory records.':'No devices match the selected inventory scope.',
  measures:[measure('Managed registrations',fmt(total),'Selected scope'),measure('Overall compliance',percent(s.compliant,total),fmt(s.compliant)+' compliant'),measure('Reported encryption',percent(e.encrypted,total),fmt(e.unknown)+' unknown'),measure('Recently active',percent(a.active,total),fmt(a.active)+' checked in within 30 days')],
  action:priorities.length?'Focus on the priority findings below. Counts may overlap; validate the underlying devices before making changes.':total?'No prioritized inventory findings were detected. Unknown or unreported attributes do not establish compliance.':'Select a scope with devices before drawing conclusions.',priorities},
  {id:'security',title:'Security & compliance',description:'Protection posture and active exceptions',
@@ -87,8 +87,8 @@ const REPORT_CSS=`
 .managementDocument .managementSection{margin:0 0 28px;padding:0 0 26px;border-bottom:1px solid #dfe7ef}
 .managementDocument .managementMeasures{width:100%;border-collapse:collapse;table-layout:auto;margin:18px 0}
 .managementDocument .managementMeasures th,.managementDocument .managementMeasures td{border-bottom:1px solid #e1e9f2;text-align:left;padding:10px 12px;vertical-align:top;font-size:14px;line-height:1.5;color:#354f70}
-.managementDocument .managementMeasures thead th{background:#f1f5fa;color:#18324f;font-weight:650}
-.managementDocument .managementMeasures tbody th{color:#18324f;font-weight:600}
+.managementDocument .managementMeasures thead th{background:#f1f5fa;color:#18324f;font-weight:650;text-transform:none;letter-spacing:normal;position:static}
+.managementDocument .managementMeasures tbody th{color:#18324f;font-weight:600;background:#fff;text-transform:none;letter-spacing:normal;position:static}
 .managementDocument .managementMeasures td:nth-child(2){font-weight:700;font-variant-numeric:tabular-nums;color:#0b1f44;white-space:nowrap}
 .managementDocument .managementAction{border-left:3px solid #3269c9;background:#f5f8fc;padding:14px 16px;margin:18px 0 0}
 .managementDocument .managementAction p{margin:0}
