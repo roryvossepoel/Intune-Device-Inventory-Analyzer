@@ -1,7 +1,7 @@
 import { demoPreviewStats } from './demoData';
 
 type Props={onOpenExport?:()=>void;onOpenDemo?:()=>void;onOpenDevices?:()=>void;onOpenReports?:()=>void;busy?:boolean;error?:string|null};
-const fmt=(n:number)=>n.toLocaleString();
+const fmt=(n:number)=>n.toLocaleString('en-US');
 const pct=(n:number)=>n.toFixed(1)+'%';
 const steps=[
   ['Export','Create a native device inventory export in Microsoft Intune.'],
@@ -21,13 +21,13 @@ export default function LandingContent({onOpenExport=()=>document.querySelector<
  return <div className="productHomeV3">
    <section className="homeHero">
      <div className="homeHeroCopy">
-       <h1>Your Intune inventory. <em>From data to decisions.</em></h1>
+       <h1>Your Intune inventory. <em>From data<br/>to decisions.</em></h1>
        <p>Analyze your native Microsoft Intune CSV or ZIP export. Explore device health, security, hardware and lifecycle insights directly in your browser.</p>
        <div className="homeActions" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(busy)return;const input=document.querySelector<HTMLInputElement>('input[type="file"]'),file=e.dataTransfer.files[0];if(input&&file){const transfer=new DataTransfer();transfer.items.add(file);input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}))}}}>
          <button type="button" className="homeAction primary" onClick={onOpenExport} disabled={busy}><HomeIcon name="upload"/>Open Intune export</button>
          <button type="button" className="homeAction" onClick={onOpenDemo} disabled={busy}><HomeIcon name="dashboard"/>Explore demo inventory</button>
        </div>
-       <div className="homeMeta"><span><HomeIcon name="shield"/>No upload or backend</span><span><HomeIcon name="report"/>CSV or ZIP</span><span><HomeIcon name="code"/>Open source</span></div>
+       <div className="homeMeta"><span><HomeIcon name="shield"/>Local processing</span><span><HomeIcon name="report"/>Native Intune exports</span><span><HomeIcon name="code"/>Open source</span></div>
        {busy&&<div className="homeState" role="status">Reading and normalizing inventory…</div>}
        {error&&<div className="homeState error" role="alert">{error}</div>}
      </div>
@@ -36,25 +36,21 @@ export default function LandingContent({onOpenExport=()=>document.querySelector<
        <div className="homeMetrics">
          <Metric label="Managed devices" value={fmt(p.total)}/>
          <Metric label="Compliant" value={pct(p.compliancePct)}/>
-         <Metric label="Lifecycle risk" value={fmt(p.lifecycleRisk)}/>
-         <Metric label="No check-in >30 days" value={fmt(p.stale30)}/>
        </div>
        <div className="homeChartGrid">
-         <section className="homeChart" aria-labelledby="home-encryption-heading">
+         <section className="homeChart homeVersions" aria-labelledby="home-version-heading">
+           <h3 id="home-version-heading">Windows versions</h3>
+           <p className="homeChartCaption">Latest reported · {fmt(p.windowsTotal)} Windows devices</p>
+           <div className="homeBarList">{p.windowsVersions.slice(0,3).map(item=><div className="homeBar" key={item.label}><div><span>{item.label}</span><strong>{fmt(item.count)}</strong></div><i aria-hidden="true"><b style={{width:Math.min(100,item.percentage)+'%'}}/></i></div>)}</div>
+         </section>
+         <section className="homeChart homeEncryption" aria-labelledby="home-encryption-heading">
            <h3 id="home-encryption-heading">Encryption status</h3>
-           <p className="homeChartCaption">Reported device encryption</p>
            <div className="homeDonut" style={{background:`conic-gradient(#12855c 0 ${p.encryptionPct}%,#c74450 ${p.encryptionPct}% ${notEncryptedEnd}%,#8796a8 ${notEncryptedEnd}% 100%)`}} aria-hidden="true">
              <div><strong>{pct(p.encryptionPct)}</strong><span>encrypted</span></div>
            </div>
            <div className="homeLegend">
-             {encryption.map(item=><div className="homeLegendRow" key={item.label}><i style={{backgroundColor:item.color}} aria-hidden="true"/><span>{item.label}</span><strong>{fmt(item.count)}</strong><span>{pct(share(item.count))}</span></div>)}
+             {encryption.map(item=><div className="homeLegendRow" key={item.label}><i style={{backgroundColor:item.color}} aria-hidden="true"/><span>{item.label}</span><strong>{fmt(item.count)}</strong></div>)}
            </div>
-         </section>
-         <section className="homeChart" aria-labelledby="home-version-heading">
-           <h3 id="home-version-heading">Windows versions</h3>
-           <p className="homeChartCaption">{fmt(p.windowsTotal)} Windows devices</p>
-           <div className="homeBarList">{p.windowsVersions.slice(0,3).map(item=><div className="homeBar" key={item.label}><div><span>{item.label}</span><strong>{fmt(item.count)}</strong></div><i aria-hidden="true"><b style={{width:Math.min(100,item.percentage)+'%'}}/></i></div>)}</div>
-           <p className="homeChartCaption">Three newest reported versions in the demo.</p>
          </section>
        </div>
      </div>

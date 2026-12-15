@@ -71,7 +71,7 @@
  .topbar .brandMark{width:46px!important;height:46px!important;flex-basis:46px!important;background-size:46px 46px!important}
  .topbar .brand strong,.topbar .brand small{font-size:16px!important}
  .topbar .mainNav,.topbar.publicTopbar .mainNav,.topbar:not(.publicTopbar) .mainNav{height:auto!important;align-items:center!important;gap:8px!important;justify-self:center!important;flex:none!important;margin:0!important}
- .topbar .mainNav button,.topbar.publicTopbar .mainNav button,.topbar:not(.publicTopbar) .mainNav button,.topbar .mainNav button:first-child,.topbar .mainNav button.active{display:inline-flex!important;align-items:center!important;justify-content:center!important;height:44px!important;min-height:44px!important;font-size:16px!important;line-height:24px!important;padding:0 12px!important;border-radius:8px!important;white-space:nowrap;font-weight:700!important;text-decoration:none!important}
+ .topbar .mainNav button,.topbar.publicTopbar .mainNav button,.topbar:not(.publicTopbar) .mainNav button,.topbar .mainNav button:first-child,.topbar .mainNav button.active{display:inline-flex!important;align-items:center!important;justify-content:center!important;height:44px!important;min-height:44px!important;font-size:16px!important;line-height:24px!important;padding:0 12px!important;border-radius:8px!important;white-space:nowrap;font-weight:700!important;color:#20364e!important;text-decoration:none!important}
  .topbar .mainNav button.active:after,.topbar .mainNav button:before{content:none!important;display:none!important}
  .topbar .mainNav button:hover,.topbar .mainNav button.active{background:#e5effb!important;color:#215b9c!important;box-shadow:none!important;text-decoration:none!important}
  .topbar .mainNav button:focus-visible,.topbar .idaHeaderUtilities>button:focus-visible{outline:2px solid #3978cc!important;outline-offset:3px}
@@ -89,12 +89,12 @@
 /* Home uses the same readable typography, comfortable spacing and subtle card surfaces. */
 .productHomeV3{max-width:1400px;width:calc(100% - 64px);margin:0 auto;padding:54px 0 64px;display:grid;gap:64px;color:#0b1f44;font-size:16px;line-height:1.6}
 .productHomeV3 h1,.productHomeV3 h2,.productHomeV3 h3,.productHomeV3 p{margin:0}
-.productHomeV3 h1{font-size:clamp(40px,4.2vw,64px);font-weight:800;line-height:1.04;letter-spacing:-.052em;color:#091d42;text-wrap:balance}
+.productHomeV3 h1{font-size:clamp(40px,4vw,60px);font-weight:800;line-height:1.05;letter-spacing:-.052em;color:#091d42;text-wrap:normal}
 .productHomeV3 h1 em{display:block;font-style:normal;color:#245fd1;background:linear-gradient(110deg,#245fd1,#087e95);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .productHomeV3 h2{font-size:clamp(26px,2.4vw,36px);line-height:1.2;font-weight:650;letter-spacing:-.02em;color:#0b1f44}
 .productHomeV3 h3{font-size:20px;line-height:1.35;font-weight:650;color:#0b1f44}
 .productHomeV3 p{font-size:16px;line-height:1.65;color:#425b79}
-.productHomeV3 .homeHero{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);align-items:center;gap:clamp(32px,3.8vw,54px)}
+.productHomeV3 .homeHero{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);align-items:center;gap:clamp(32px,3.8vw,54px)}
 .productHomeV3 .homeHeroCopy{display:grid;gap:22px;align-content:center}
 .productHomeV3 .homeHeroCopy>p{font-size:19px;max-width:650px}
 .productHomeV3 .homeActions{display:flex;flex-wrap:wrap;gap:12px}
@@ -108,31 +108,32 @@
 .productHomeV3 .homeMeta span{display:inline-flex;align-items:center;gap:7px}
 .productHomeV3 svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .productHomeV3 :is(.homePreview,.homeFeature,.homeStep,.homePrivacy){border:1px solid #cddbea;border-radius:16px;background:linear-gradient(160deg,#fff,#f8fbff);box-shadow:0 6px 24px #18324f08;padding:24px;min-width:0}
-.productHomeV3 .homePreview{display:grid;gap:16px;container-type:inline-size;container-name:home-dashboard;box-shadow:0 20px 46px rgba(24,58,99,.12);background:linear-gradient(160deg,#fff,#f5f9fe)}
+.productHomeV3 .homePreview{display:grid;gap:22px;container-type:inline-size;container-name:home-dashboard;box-shadow:0 12px 36px rgba(24,58,99,.09);background:linear-gradient(160deg,#fff,#f8fbff);margin:0 20px 24px 0}
 .productHomeV3 .homePreview header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .productHomeV3 .homePreview header strong{font-size:19px;color:#0b1f44}
 .productHomeV3 .homePreview header span{font-size:14px;color:#425b79}
-.productHomeV3 .homeMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.productHomeV3 .homeMetric{background:#fff;border:1px solid #dfe7f1;border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0}
+.productHomeV3 .homeMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:18px 0 20px;border-block:1px solid #e0e8f1}
+.productHomeV3 .homeMetric{display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-width:0}
+.productHomeV3 .homeMetric+.homeMetric{border-left:1px solid #e0e8f1;padding-left:22px}
 .productHomeV3 .homeMetric span{font-size:14px;line-height:1.35;color:#425b79;overflow-wrap:normal}
-.productHomeV3 .homeMetric strong{font-size:clamp(23px,2vw,28px);font-weight:730;line-height:1.15;font-variant-numeric:tabular-nums;color:#0b1f44}
-.productHomeV3 .homeChartGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
-.productHomeV3 .homeChart{display:grid;align-content:start;gap:8px;padding:16px;border:1px solid #dfe7f1;background:#fff;border-radius:12px;min-width:0}
+.productHomeV3 .homeMetric strong{font-size:clamp(28px,2.4vw,35px);font-weight:730;line-height:1.15;font-variant-numeric:tabular-nums;color:#0b1f44}
+.productHomeV3 .homeChartGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.productHomeV3 .homeChart{display:grid;align-content:start;gap:8px;min-width:0}
 .productHomeV3 .homeChart h3{font-size:18px;font-weight:700;line-height:1.3}
 .productHomeV3 .homeChartCaption{font-size:14px;line-height:1.45;color:#526b85}
+.productHomeV3 .homeEncryption{padding:18px;border:1px solid #d5e1ed;background:#fff;border-radius:14px;box-shadow:0 12px 30px rgba(24,58,99,.10)}
 .productHomeV3 .homeDonut{width:116px;height:116px;border-radius:50%;margin:7px auto;display:grid;place-items:center}
-.productHomeV3 .homeDonut>div{width:88px;height:88px;border-radius:50%;display:grid;align-content:center;justify-items:center;gap:1px;background:#fff;color:#0b1f44}
+.productHomeV3 .homeDonut>div{width:90px;height:90px;border-radius:50%;display:grid;align-content:center;justify-items:center;gap:1px;background:#fff;color:#0b1f44}
 .productHomeV3 .homeDonut strong{font-size:22px;line-height:1.1;font-weight:730;font-variant-numeric:tabular-nums}
 .productHomeV3 .homeDonut span{font-size:14px;line-height:1.3;color:#526b85}
 .productHomeV3 .homeLegend{display:grid;gap:6px}
-.productHomeV3 .homeLegendRow{display:grid;grid-template-columns:8px minmax(0,1fr) max-content max-content;gap:6px;align-items:center;font-size:14px;line-height:1.4;color:#425b79;font-variant-numeric:tabular-nums}
+.productHomeV3 .homeLegendRow{display:grid;grid-template-columns:8px minmax(0,1fr) max-content;gap:6px;align-items:center;font-size:14px;line-height:1.4;color:#425b79;font-variant-numeric:tabular-nums}
 .productHomeV3 .homeLegendRow i{width:8px;height:8px;border-radius:50%}
 .productHomeV3 .homeLegendRow strong,.productHomeV3 .homeBar strong{font-weight:700;color:#0b1f44;font-variant-numeric:tabular-nums}
-.productHomeV3 .homeLegendRow>span:last-child{text-align:right}
-.productHomeV3 .homeBarList{display:grid;gap:14px;margin:9px 0}
-@container home-dashboard (min-width:520px){
- .productHomeV3 .homeMetrics{grid-template-columns:repeat(4,minmax(0,1fr))}
- .productHomeV3 .homeChartGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.productHomeV3 .homeBarList{display:grid;gap:15px;margin:9px 0 0}
+@container home-dashboard (min-width:430px){
+ .productHomeV3 .homeChartGrid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start;gap:20px}
+ .productHomeV3 .homeEncryption{margin:0 -40px -42px 0}
 }
 .productHomeV3 .homeBar{display:grid;gap:7px}
 .productHomeV3 .homeBar>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;line-height:1.4}
@@ -158,9 +159,9 @@
 .productHomeV3 .homeState{border:1px solid #cddbea;border-radius:10px;padding:14px;background:#fff;color:#425b79}
 .productHomeV3 .homeState.error{color:#9e2939;border-color:#e7bcc2}
 .productHomeV3 button:focus-visible{outline:2px solid #3978cc;outline-offset:3px}
-@media(max-width:1100px){.productHomeV3 .homeHero{gap:30px;grid-template-columns:minmax(0,1fr)}.productHomeV3 .homePreview{width:100%;max-width:760px;justify-self:center}.productHomeV3 .homeHeroCopy{max-width:760px}.productHomeV3 h1{font-size:clamp(38px,6vw,60px)}}
+@media(max-width:1100px){.productHomeV3 .homeHero{gap:30px;grid-template-columns:minmax(0,1fr)}.productHomeV3 .homePreview{width:calc(100% - 20px);max-width:760px;justify-self:center}.productHomeV3 .homeHeroCopy{max-width:760px}.productHomeV3 h1{font-size:clamp(38px,6vw,60px)}}
 @media(max-width:1000px){.productHomeV3{gap:48px;padding-top:36px}.productHomeV3 .homeFeatureGrid,.productHomeV3 .homeWorkflowGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.productHomeV3{width:calc(100% - 32px);gap:36px;padding:26px 0 40px}.productHomeV3 .homeFeatureGrid,.productHomeV3 .homeWorkflowGrid{grid-template-columns:minmax(0,1fr);gap:16px}.productHomeV3 :is(.homePreview,.homeFeature,.homeStep,.homePrivacy){padding:18px}.productHomeV3 .homeMetrics{gap:10px}.productHomeV3 .homeMetric{padding:12px}.productHomeV3 .homeMetric strong{font-size:23px}.productHomeV3 h1{font-size:clamp(32px,9vw,44px)}.productHomeV3 .homeChart{padding:14px}.productHomeV3 .homeLegendRow{gap:5px}.productHomeV3 .homeHeroCopy>p{font-size:17px}.productHomeV3 .homeAction{width:100%}}
+@media(max-width:600px){.productHomeV3{width:calc(100% - 32px);gap:36px;padding:26px 0 40px}.productHomeV3 .homeFeatureGrid,.productHomeV3 .homeWorkflowGrid{grid-template-columns:minmax(0,1fr);gap:16px}.productHomeV3 :is(.homePreview,.homeFeature,.homeStep,.homePrivacy){padding:18px}.productHomeV3 .homePreview{width:100%;margin:0}.productHomeV3 .homeMetrics{gap:12px}.productHomeV3 .homeMetric+.homeMetric{padding-left:12px}.productHomeV3 .homeMetric strong{font-size:28px}.productHomeV3 h1{font-size:clamp(32px,9vw,44px)}.productHomeV3 .homeEncryption{padding:14px;margin:0}.productHomeV3 .homeLegendRow{gap:5px}.productHomeV3 .homeHeroCopy>p{font-size:17px}.productHomeV3 .homeAction{width:100%}}
 /* Report controls are functional, not a second dashboard. */
 .reportBuilder.managementBuilder{display:grid;gap:24px}
 .managementBuilder .managementControls{padding:24px;border:1px solid #cddbea;border-radius:16px;background:linear-gradient(160deg,#fff,#f8fbff);display:grid;gap:20px}

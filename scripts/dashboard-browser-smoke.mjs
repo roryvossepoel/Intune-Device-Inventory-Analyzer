@@ -20,13 +20,16 @@ try {
   await page.goto(url);
   const hero=page.locator('.productHomeV3 .homeHero');
   await hero.waitFor();
-  assert.match(await hero.locator('h1').innerText(),/Your Intune inventory\.\s*From data to decisions\./);
-  assert.equal(await hero.locator('.homeMetric').count(),4);
+  assert.match(await hero.locator('h1').innerText(),/Your Intune inventory\.\s*From data\s+to decisions\./);
+  assert.equal(await hero.locator('.homeMetric').count(),2);
   assert.equal(await hero.locator('.homeDonut').count(),1);
   assert.equal(await hero.locator('.homeLegendRow').count(),3);
   assert.ok(await hero.locator('.homeBar').count()<=3);
   const countText=value=>Number(value.replace(/[^0-9]/g,''));
-  const displayedTotal=countText(await hero.locator('.homeMetric strong').first().innerText());
+  const managedText=await hero.locator('.homeMetric strong').first().innerText();
+  const displayedTotal=countText(managedText);
+  assert.equal(managedText,displayedTotal.toLocaleString('en-US'));
+  assert.deepEqual(await hero.locator('.homeMeta span').allTextContents(),['Local processing','Native Intune exports','Open source']);
   const encryptedCounts=(await hero.locator('.homeLegendRow strong').allTextContents()).map(countText);
   assert.equal(encryptedCounts.reduce((sum,n)=>sum+n,0),displayedTotal,'Encryption rows partition the illustrated demo inventory');
   assert.equal(await hero.locator('.homeDonut strong').innerText(),(encryptedCounts[0]/displayedTotal*100).toFixed(1)+'%');
@@ -39,15 +42,16 @@ try {
       const items=[...root.querySelectorAll('.homeMetric,.homeChart,.homeLegendRow,.homeBar,.homeAction')];
       const nav=document.querySelector('.mainNav'),utility=document.querySelector('.idaHeaderUtilities'),bar=document.querySelector('.topbarInner');
       const navRect=nav.getBoundingClientRect(),barRect=bar.getBoundingClientRect();
-      return {pageWidth:innerWidth,copyRight:rect('.homeHeroCopy').right,copyBottom:rect('.homeHeroCopy').bottom,previewLeft:rect('.homePreview').left,previewTop:rect('.homePreview').top,previewRight:rect('.homePreview').right,metrics:getComputedStyle(root.querySelector('.homeMetrics')).gridTemplateColumns.split(' ').length,charts:getComputedStyle(root.querySelector('.homeChartGrid')).gridTemplateColumns.split(' ').length,weight:getComputedStyle(head).fontWeight,gradient:getComputedStyle(highlight).backgroundImage,overflow:items.filter(el=>el.scrollWidth>el.clientWidth+2).map(el=>el.className),pageOverflow:document.documentElement.scrollWidth>innerWidth+2,headingOverflow:head.scrollWidth>head.clientWidth+2,navCenter:Math.abs((navRect.left+navRect.right)/2-(barRect.left+barRect.right)/2),navHeight:nav.querySelector('button').getBoundingClientRect().height,faqOnRight:utility.getBoundingClientRect().left>=navRect.right};
+      return {pageWidth:innerWidth,copyRight:rect('.homeHeroCopy').right,copyBottom:rect('.homeHeroCopy').bottom,previewLeft:rect('.homePreview').left,previewTop:rect('.homePreview').top,previewRight:Math.max(rect('.homePreview').right,rect('.homeEncryption').right),headingLines:Math.round(head.getBoundingClientRect().height/parseFloat(getComputedStyle(head).lineHeight)),metrics:getComputedStyle(root.querySelector('.homeMetrics')).gridTemplateColumns.split(' ').length,charts:getComputedStyle(root.querySelector('.homeChartGrid')).gridTemplateColumns.split(' ').length,weight:getComputedStyle(head).fontWeight,gradient:getComputedStyle(highlight).backgroundImage,overflow:items.filter(el=>el.scrollWidth>el.clientWidth+2).map(el=>el.className),pageOverflow:document.documentElement.scrollWidth>innerWidth+2,headingOverflow:head.scrollWidth>head.clientWidth+2,navCenter:Math.abs((navRect.left+navRect.right)/2-(barRect.left+barRect.right)/2),navHeight:nav.querySelector('button').getBoundingClientRect().height,faqOnRight:utility.getBoundingClientRect().left>=navRect.right};
     });
     assert.equal(layout.weight,'800');
     assert.match(layout.gradient,/linear-gradient/);
     assert.ok(!layout.pageOverflow&&!layout.headingOverflow&&!layout.overflow.length&&layout.previewRight<=width+2,'Hero responsive overflow at '+width+': '+JSON.stringify(layout));
     if(width>=1280){
       assert.ok(layout.copyRight<=layout.previewLeft+1,'Hero remains a two-column layout');
-      assert.equal(layout.metrics,4,'Four compact KPIs on desktop');
+      assert.equal(layout.metrics,2,'Two compact borderless headline metrics');
       assert.equal(layout.charts,2,'Donut and versions beside each other');
+      assert.equal(layout.headingLines,3,'Three-line desktop title at '+width+': '+JSON.stringify(layout));
       assert.ok(layout.navCenter<2&&layout.faqOnRight&&layout.navHeight===44,'Centered navigation with FAQ utilities to the right: '+JSON.stringify(layout));
     }else if(width<=1024)assert.ok(layout.copyBottom<=layout.previewTop+1,'Hero stacks at smaller widths');
     if(width<=390){assert.equal(layout.metrics,2);assert.equal(layout.charts,1);}
