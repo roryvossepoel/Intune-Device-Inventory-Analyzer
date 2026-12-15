@@ -21,13 +21,13 @@ export default function LandingContent({onOpenExport=()=>document.querySelector<
  return <div className="productHomeV3">
    <section className="homeHero">
      <div className="homeHeroCopy">
+       <span className="homeEyebrow"><i aria-hidden="true"/>From Intune inventory to insight</span>
        <h1>Your Intune inventory. <em>From data<br/>to decisions.</em></h1>
-       <p>Analyze your native Microsoft Intune CSV or ZIP export. Explore device health, security, hardware and lifecycle insights directly in your browser.</p>
+       <p>Analyze native Microsoft Intune CSV or ZIP exports to explore device health, security, hardware and lifecycle. <strong>Your inventory stays in your browser.</strong> No device or user data is uploaded.</p>
        <div className="homeActions" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(busy)return;const input=document.querySelector<HTMLInputElement>('input[type="file"]'),file=e.dataTransfer.files[0];if(input&&file){const transfer=new DataTransfer();transfer.items.add(file);input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}))}}}>
          <button type="button" className="homeAction primary" onClick={onOpenExport} disabled={busy}><HomeIcon name="upload"/>Open Intune export</button>
          <button type="button" className="homeAction" onClick={onOpenDemo} disabled={busy}><HomeIcon name="dashboard"/>Explore demo inventory</button>
        </div>
-       <div className="homeMeta"><span><HomeIcon name="shield"/>Local processing</span><span><HomeIcon name="report"/>Native Intune exports</span><span><HomeIcon name="code"/>Open source</span></div>
        {busy&&<div className="homeState" role="status">Reading and normalizing inventory…</div>}
        {error&&<div className="homeState error" role="alert">{error}</div>}
      </div>
@@ -77,7 +77,6 @@ function Feature({icon,title,text,bullets,action,onClick}:{icon:string;title:str
 function HomeIcon({name}:{name:string}){
  if(name==='upload')return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15v5h14v-5"/></svg>;
  if(name==='shield')return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 2.9 7.3 7 9 4.1-1.7 7-4.5 7-9V6l-7-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>;
- if(name==='code')return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/></svg>;
  if(name==='devices')return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="13" height="10" rx="2"/><rect x="16" y="8" width="5" height="11" rx="1.5"/><path d="M7 19h5m-2.5-5v5"/></svg>;
  if(name==='report')return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6zM15 3v4h4M9 12h6m-6 4h6"/></svg>;
  return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>;

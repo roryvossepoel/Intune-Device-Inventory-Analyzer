@@ -29,7 +29,10 @@ try {
   const managedText=await hero.locator('.homeMetric strong').first().innerText();
   const displayedTotal=countText(managedText);
   assert.equal(managedText,displayedTotal.toLocaleString('en-US'));
-  assert.deepEqual(await hero.locator('.homeMeta span').allTextContents(),['Local processing','Native Intune exports','Open source']);
+  assert.equal(await hero.locator('.homeMeta').count(),0,'Remove redundant hero metadata row');
+  assert.equal(await hero.locator('.homeEyebrow').textContent(),'From Intune inventory to insight');
+  assert.equal(await hero.locator('.homeEyebrow i').getAttribute('aria-hidden'),'true');
+  assert.match(await hero.locator('.homeHeroCopy>p').innerText(),/Your inventory stays in your browser\. No device or user data is uploaded\./);
   const encryptedCounts=(await hero.locator('.homeLegendRow strong').allTextContents()).map(countText);
   assert.equal(encryptedCounts.reduce((sum,n)=>sum+n,0),displayedTotal,'Encryption rows partition the illustrated demo inventory');
   assert.equal(await hero.locator('.homeDonut strong').innerText(),(encryptedCounts[0]/displayedTotal*100).toFixed(1)+'%');
@@ -39,13 +42,14 @@ try {
     const layout=await hero.evaluate(root=>{
       const rect=selector=>root.querySelector(selector).getBoundingClientRect();
       const head=root.querySelector('h1'),highlight=root.querySelector('h1 em');
-      const items=[...root.querySelectorAll('.homeMetric,.homeChart,.homeLegendRow,.homeBar,.homeAction')];
+      const items=[...root.querySelectorAll('.homeMetric,.homeChart,.homeLegendRow,.homeBar,.homeAction,.homeEyebrow')];
       const nav=document.querySelector('.mainNav'),utility=document.querySelector('.idaHeaderUtilities'),bar=document.querySelector('.topbarInner');
       const navRect=nav.getBoundingClientRect(),barRect=bar.getBoundingClientRect();
-      return {pageWidth:innerWidth,copyRight:rect('.homeHeroCopy').right,copyBottom:rect('.homeHeroCopy').bottom,previewLeft:rect('.homePreview').left,previewTop:rect('.homePreview').top,previewRight:Math.max(rect('.homePreview').right,rect('.homeEncryption').right),headingLines:Math.round(head.getBoundingClientRect().height/parseFloat(getComputedStyle(head).lineHeight)),metrics:getComputedStyle(root.querySelector('.homeMetrics')).gridTemplateColumns.split(' ').length,charts:getComputedStyle(root.querySelector('.homeChartGrid')).gridTemplateColumns.split(' ').length,weight:getComputedStyle(head).fontWeight,gradient:getComputedStyle(highlight).backgroundImage,overflow:items.filter(el=>el.scrollWidth>el.clientWidth+2).map(el=>el.className),pageOverflow:document.documentElement.scrollWidth>innerWidth+2,headingOverflow:head.scrollWidth>head.clientWidth+2,navCenter:Math.abs((navRect.left+navRect.right)/2-(barRect.left+barRect.right)/2),navHeight:nav.querySelector('button').getBoundingClientRect().height,faqOnRight:utility.getBoundingClientRect().left>=navRect.right};
+      return {pageWidth:innerWidth,copyRight:rect('.homeHeroCopy').right,copyBottom:rect('.homeHeroCopy').bottom,previewLeft:rect('.homePreview').left,previewTop:rect('.homePreview').top,previewRight:Math.max(rect('.homePreview').right,rect('.homeEncryption').right),headingLines:Math.round(head.getBoundingClientRect().height/parseFloat(getComputedStyle(head).lineHeight)),metrics:getComputedStyle(root.querySelector('.homeMetrics')).gridTemplateColumns.split(' ').length,charts:getComputedStyle(root.querySelector('.homeChartGrid')).gridTemplateColumns.split(' ').length,weight:getComputedStyle(head).fontWeight,gradient:getComputedStyle(highlight).backgroundImage,gradientWidth:highlight.getBoundingClientRect().width,copyWidth:rect('.homeHeroCopy').width,eyebrowSize:parseFloat(getComputedStyle(root.querySelector('.homeEyebrow')).fontSize),overflow:items.filter(el=>el.scrollWidth>el.clientWidth+2).map(el=>el.className),pageOverflow:document.documentElement.scrollWidth>innerWidth+2,headingOverflow:head.scrollWidth>head.clientWidth+2,navCenter:Math.abs((navRect.left+navRect.right)/2-(barRect.left+barRect.right)/2),navHeight:nav.querySelector('button').getBoundingClientRect().height,faqOnRight:utility.getBoundingClientRect().left>=navRect.right};
     });
     assert.equal(layout.weight,'800');
-    assert.match(layout.gradient,/linear-gradient/);
+    assert.match(layout.gradient,/linear-gradient\(145deg/);
+    assert.ok(layout.eyebrowSize>=14&&layout.gradientWidth<=layout.copyWidth+1,'Readable eyebrow and bounded gradient');
     assert.ok(!layout.pageOverflow&&!layout.headingOverflow&&!layout.overflow.length&&layout.previewRight<=width+2,'Hero responsive overflow at '+width+': '+JSON.stringify(layout));
     if(width>=1280){
       assert.ok(layout.copyRight<=layout.previewLeft+1,'Hero remains a two-column layout');

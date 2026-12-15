@@ -90,13 +90,16 @@
 .productHomeV3{max-width:1400px;width:calc(100% - 64px);margin:0 auto;padding:54px 0 64px;display:grid;gap:64px;color:#0b1f44;font-size:16px;line-height:1.6}
 .productHomeV3 h1,.productHomeV3 h2,.productHomeV3 h3,.productHomeV3 p{margin:0}
 .productHomeV3 h1{font-size:clamp(40px,4vw,60px);font-weight:800;line-height:1.05;letter-spacing:-.052em;color:#091d42;text-wrap:normal}
-.productHomeV3 h1 em{display:block;font-style:normal;color:#245fd1;background:linear-gradient(110deg,#245fd1,#087e95);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.productHomeV3 h1 em{display:block;width:fit-content;max-width:100%;font-style:normal;color:#245fd1;background:linear-gradient(145deg,#245fd1 4%,#1a7ec2 40%,#0c899f 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .productHomeV3 h2{font-size:clamp(26px,2.4vw,36px);line-height:1.2;font-weight:650;letter-spacing:-.02em;color:#0b1f44}
 .productHomeV3 h3{font-size:20px;line-height:1.35;font-weight:650;color:#0b1f44}
 .productHomeV3 p{font-size:16px;line-height:1.65;color:#425b79}
 .productHomeV3 .homeHero{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);align-items:center;gap:clamp(32px,3.8vw,54px)}
 .productHomeV3 .homeHeroCopy{display:grid;gap:22px;align-content:center}
+.productHomeV3 .homeEyebrow{display:inline-flex;align-items:center;gap:12px;width:fit-content;max-width:100%;padding:8px 14px;border:1px solid #dce8f3;border-radius:999px;background:#f9fcff;color:#245bab;font-size:14px;line-height:1.35;font-weight:800;letter-spacing:.085em;text-transform:uppercase}
+.productHomeV3 .homeEyebrow i{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#22b7ca;box-shadow:0 0 0 4px rgba(34,183,202,.13)}
 .productHomeV3 .homeHeroCopy>p{font-size:19px;max-width:650px}
+.productHomeV3 .homeHeroCopy>p strong{font-weight:650;color:#18324f}
 .productHomeV3 .homeActions{display:flex;flex-wrap:wrap;gap:12px}
 .productHomeV3 button{font-family:inherit;font-size:15px;line-height:1.35;font-weight:650;cursor:pointer}
 .productHomeV3 .homeAction{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 19px;border-radius:10px;border:1px solid #bed3ed;background:#fff;color:#245bab;font-size:16px;font-weight:650}
@@ -104,8 +107,6 @@
 .productHomeV3 .homeAction:hover{background:#edf5ff}
 .productHomeV3 .homeAction.primary:hover{background:#174782}
 .productHomeV3 .homeAction:disabled{opacity:.6;cursor:wait}
-.productHomeV3 .homeMeta{display:flex;flex-wrap:wrap;gap:12px 22px;font-size:14px;color:#425b79}
-.productHomeV3 .homeMeta span{display:inline-flex;align-items:center;gap:7px}
 .productHomeV3 svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .productHomeV3 :is(.homePreview,.homeFeature,.homeStep,.homePrivacy){border:1px solid #cddbea;border-radius:16px;background:linear-gradient(160deg,#fff,#f8fbff);box-shadow:0 6px 24px #18324f08;padding:24px;min-width:0}
 .productHomeV3 .homePreview{display:grid;gap:22px;container-type:inline-size;container-name:home-dashboard;box-shadow:0 12px 36px rgba(24,58,99,.09);background:linear-gradient(160deg,#fff,#f8fbff);margin:0 20px 24px 0}
