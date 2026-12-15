@@ -390,6 +390,7 @@
 .healthStatusRows,.healthActivityRows{display:flex;flex-direction:column;gap:var(--dash-content-row-gap);min-width:0;width:100%}
 .healthStatusRow,.healthActivityRow{display:grid;align-items:center;text-align:left;gap:8px;width:100%;min-width:0;min-height:var(--dash-single-row-height);box-sizing:border-box;padding:var(--dash-content-row-inset);border:1px solid #e1e9f2;border-radius:10px;background:linear-gradient(180deg,#fff,#f8fbff);color:#173a63;font:inherit;cursor:pointer}
 .healthStatusRow{grid-template-columns:9px minmax(0,1fr) max-content var(--dash-percent-column)}
+.healthStatusRows.withBars .healthStatusRow{grid-template-columns:minmax(0,1fr) max-content var(--dash-percent-column);column-gap:12px}
 .healthStatusDot{width:9px;height:9px;border-radius:50%}
 .healthStatusLabel,.healthActivityRow>span:first-child{font-size:14px;font-weight:500;line-height:20px;overflow-wrap:anywhere;white-space:normal}
 .healthStatusRow strong,.healthActivityRow strong{font-size:14px;font-weight:700;line-height:20px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:#0b1f44}
@@ -398,7 +399,7 @@
 .healthStatusRow:focus-visible,.healthActivityRow:focus-visible{outline:2px solid #3978cc;outline-offset:2px}
 .healthStatusRow:disabled,.healthActivityRow:disabled{cursor:default;opacity:1}
 .healthStatusTrack,.healthActivityTrack{height:9px;display:flex;overflow:hidden;border-radius:4px;background:#dfe7ef}
-.healthStatusTrack{grid-column:2/-1}
+.healthStatusTrack{grid-column:1/-1}
 .healthStatusTrack>span,.healthActivityTrack>span{display:block;height:100%}
 .healthActivityRow{grid-template-columns:minmax(0,1fr) max-content var(--dash-percent-column);font-size:14px;column-gap:12px}
 .healthActivityTrack{grid-column:1/-1}
