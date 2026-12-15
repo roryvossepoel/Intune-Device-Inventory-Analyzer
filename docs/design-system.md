@@ -119,3 +119,5 @@ Health & Security chart refinements: 9 px status tracks, 160 px donuts on wide v
 - Cross-surface rules are grouped in `src/experience-polish.css`; the underlying dashboard card system remains in `src/dashboard-finalization.css`.
 
 - A single responsive card-gap token controls both axes and the space between sibling card grids: 20 px at regular desktop widths, 24 px on wide desktop (1600 px and above), 16 px on mobile. Compact mobile KPI cards retain their 12 px gap. Do not mix 16 px group gaps with 20 px card gaps at desktop widths.
+
+- Distribution and signal row surfaces must retain the shared `--dash-content-row-inset` (10 px vertical / 12 px horizontal on desktop, 10 px all around on mobile). The entire row and bar must sit inside that inset. True donut legends use the compact `--dash-legend-row-inset`; Windows composition bars use the standard inset. Legacy flat bar selectors must exclude `.unifiedDistribution` to prevent zero padding or shorter tracks from overriding the shared contract.
