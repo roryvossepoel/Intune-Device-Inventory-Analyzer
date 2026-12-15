@@ -122,8 +122,8 @@ const REPORT_CSS=`
 .managementDocument .managementScope span{min-width:0;overflow-wrap:anywhere}
 .managementDocument .managementScope strong{font-weight:600;color:#18324f}
 .managementDocument .managementSection{margin:0 0 30px;padding:0 0 26px;border-bottom:1px solid #dfe7ef}
-.managementDocument .managementMeasures{width:100%;border-collapse:collapse;table-layout:fixed;margin:18px 0}
-.managementDocument .managementMeasures th,.managementDocument .managementMeasures td{border-bottom:1px solid #e6edf3;text-align:left;padding:11px 10px;vertical-align:top;font-size:14px;line-height:1.5;color:#354f70;overflow-wrap:anywhere}
+.managementDocument .managementMeasures{width:100%;border-collapse:collapse;table-layout:fixed;margin:18px 0;white-space:normal}
+.managementDocument .managementMeasures th,.managementDocument .managementMeasures td{border-bottom:1px solid #e6edf3;text-align:left;padding:11px 10px;vertical-align:top;font-size:14px;line-height:1.5;color:#354f70;white-space:normal;overflow-wrap:anywhere;word-break:normal}
 .managementDocument .managementMeasures thead th{background:#f1f5fa;color:#18324f;font-weight:600;text-transform:none;letter-spacing:normal;position:static}
 .managementDocument .managementMeasures tbody th{color:#18324f;font-weight:500;background:#fff;text-transform:none;letter-spacing:normal;position:static}
 .managementDocument .managementMeasures th:nth-child(1){width:39%}

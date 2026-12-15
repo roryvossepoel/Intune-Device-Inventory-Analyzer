@@ -285,6 +285,18 @@ try {
   assert.equal(await page.locator('.managementOptions input:checked').count(),8);
   assert.equal(await page.locator('.managementTopicIcon svg').count(),8);
   assert.ok(await page.locator('.managementDocument').getByRole('heading',{name:'Fleet composition',exact:true}).isVisible());
+  // Page overflow alone can miss clipped text inside a fixed-width table.
+  const assertReportCellFit=async(target,context)=>{
+    const cells=await target.locator('.managementMeasures :is(th,td)').evaluateAll(elements=>elements.map(cell=>{
+      const bounds=cell.getBoundingClientRect(),style=getComputedStyle(cell);
+      const range=document.createRange();range.selectNodeContents(cell);
+      const contentLeft=bounds.left+parseFloat(style.paddingLeft),contentRight=bounds.right-parseFloat(style.paddingRight);
+      const escaped=[...range.getClientRects()].some(rect=>rect.left<contentLeft-2||rect.right>contentRight+2);
+      return {text:cell.textContent,whiteSpace:style.whiteSpace,overflow:cell.scrollWidth>cell.clientWidth+2||escaped};
+    }));
+    assert.ok(cells.length>0,context+' must render report data');
+    assert.deepEqual(cells.filter(cell=>cell.whiteSpace!=='normal'||cell.overflow),[],context+' report cells must wrap without overflow');
+  };
   for(const width of [1920,1440,1280,1024,768,390]){
     await page.setViewportSize({width,height:1000});
     const layout=await page.locator('.managementControls').evaluate(card=>{
@@ -303,6 +315,7 @@ try {
     assert.ok(layout.descriptions.every(item=>item.lines===2&&item.whiteSpace==='pre-line'&&!item.overflow),'Two readable description lines at '+width);
     if(width>=1440)assert.ok(layout.descriptions.every(item=>item.renderedLines<=2.1),'Two rendered lines at wide desktop '+width);
     assert.ok(layout.bodyWidth<=layout.windowWidth+2,'Report page overflow at '+width);
+    await assertReportCellFit(page,'Preview at '+width+'px');
   }
   await page.getByRole('button',{name:'Open navigation menu',exact:true}).click();
   assert.equal(await page.locator('.idaMobileOpenExport').count(),0,'Mobile demo navigation should not duplicate the banner action');
@@ -328,12 +341,26 @@ try {
   assert.equal(download.suggestedFilename(),'intune-inventory-assessment.html');
   assert.ok(downloaded.includes('Endpoint Inventory Assessment')&&downloaded.includes('Synthetic demo inventory')&&downloaded.includes('Corporate ownership')&&downloaded.includes('Fleet composition')&&downloaded.includes('Operating system families'));
   assert.ok(!downloaded.includes('managementTopicIcon')&&!downloaded.includes('DEMO-ANDROID-'));
+  const htmlReport=await browser.newPage({viewport:{width:1440,height:1000}});
+  try {
+    await htmlReport.setContent(downloaded);
+    await assertReportCellFit(htmlReport,'Standalone HTML at desktop width');
+    await htmlReport.setViewportSize({width:390,height:844});
+    await assertReportCellFit(htmlReport,'Standalone HTML at mobile width');
+    // Approximate the available 180mm A4 page width (15mm margins each side).
+    await htmlReport.setViewportSize({width:680,height:1000});
+    await htmlReport.emulateMedia({media:'print'});
+    await assertReportCellFit(htmlReport,'Standalone HTML in A4 print');
+  } finally {await htmlReport.close()}
+  await page.setViewportSize({width:680,height:1000});
   await page.emulateMedia({media:'print'});
   assert.equal(await page.locator('.managementControls').isVisible(),false);
   assert.equal(await page.locator('.topbar').isVisible(),false);
   assert.ok(await page.locator('.managementDocument').isVisible());
   assert.match(downloaded,/@page\{size:A4;margin:15mm\}/);
+  await assertReportCellFit(page,'Preview in A4 print');
   await page.emulateMedia({media:'screen'});
+  await page.setViewportSize({width:1440,height:1000});
 
 
   // Import synthetic revisions that cross the four-/five-digit boundary. Test
