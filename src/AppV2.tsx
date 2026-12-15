@@ -180,7 +180,7 @@ export default function AppV2(){
       <div className="productFooterGrid">
         <section className="productFooterLead"><div className="productFooterBrand"><span className="footerMark" aria-hidden="true"/><div><strong>Intune Device Inventory Analyzer</strong></div></div><p>Open-source analysis of native Microsoft Intune exports, from inventory insights to device-level investigation and reporting.</p></section>
         <section><h3>Explore</h3><button onClick={()=>navigate('overview')}>Dashboard</button><button onClick={()=>navigate('devices')}>Device Explorer</button><button onClick={()=>navigate('reports')}>Reports</button><button onClick={()=>navigate('faq')}>FAQ</button></section>
-        <section><h3>Project</h3><a href="https://github.com/roryvossepoel/Intune-Device-Inventory-Analyzer" target="_blank" rel="noreferrer">GitHub repository ↗</a><a href="https://intuneinventory.com" rel="noreferrer">intuneinventory.com</a></section>
+        <section><h3>Project</h3><a href="https://github.com/roryvossepoel/Intune-Device-Inventory-Analyzer" target="_blank" rel="noreferrer">GitHub repository</a><a href="https://intuneinventory.com" rel="noreferrer">intuneinventory.com</a></section>
         <section className="productFooterPrivacy"><h3>Private by design</h3><p>Inventory files are processed in your browser. The Analyzer does not upload device or user data.</p></section>
       </div>
       <div className="productFooterBottom"><span>© 2026 Intune Device Inventory Analyzer · Open source · Provided as-is · Not affiliated with Microsoft</span><span><b>v0.1.0</b></span></div>

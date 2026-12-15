@@ -247,11 +247,11 @@
 .productHomeV3 .homeDeviceFinding span{font-size:14px;color:#526b85;line-height:1.4}
 .productHomeV3 .homeDeviceTable{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left;background:transparent;font-size:14px}
 .productHomeV3 .homeDeviceTable :is(th,td){padding:12px 0;border:0;border-bottom:1px solid #e0e8f1;background:transparent;vertical-align:middle;font-size:14px;line-height:1.5;text-align:left;white-space:normal;overflow-wrap:anywhere;position:static}
-.productHomeV3 .homeDeviceTable th{font-weight:600;color:#526b85;padding-top:0}
+.productHomeV3 .homeDeviceTable th{font-weight:600;color:#526b85;padding-top:0;text-transform:none;letter-spacing:0}
 .productHomeV3 .homeDeviceTable td strong,.productHomeV3 .homeDeviceTable td span{display:block;font-size:14px;line-height:1.5}
 .productHomeV3 .homeDeviceTable td strong{font-weight:600;color:#152e50}
 .productHomeV3 .homeDeviceTable td span{color:#526b85;margin-top:2px}
-.productHomeV3 .homeDeviceTable :is(th,td):last-child{width:112px;text-align:right;padding-left:9px;font-variant-numeric:tabular-nums}
+.productHomeV3 .homeDeviceTable :is(th,td):last-child{width:126px;text-align:right;padding-left:9px;font-variant-numeric:tabular-nums}
 .productHomeV3 .homeDevicePreviewFooter{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
 .productHomeV3 .homeDevicePreviewFooter>span{font-size:14px;color:#526b85}
 .productHomeV3 .homeDeviceOpen,.productHomeV3 .homeDeviceOpen:hover{display:inline-flex;align-items:center;gap:8px;padding:6px 0;border:0;background:transparent;box-shadow:none;transform:none;color:#245bab;font-weight:600;font-size:15px;text-align:left;cursor:pointer}
