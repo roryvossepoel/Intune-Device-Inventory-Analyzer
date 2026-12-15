@@ -43,22 +43,28 @@ export default function WindowsLifecycle({devices,title='Release lifecycle',onIn
   const releaseCountLabel=releaseCount===0?'No mapped releases':formatCount(releaseCount)+(hasUnmapped?' mapped':'')+' release'+(releaseCount===1?'':'s');
   return <article className="dashboardCard windowsLifecycleCard standardInsightCard">
     <InsightCardHeader title={title} subtitle="Support by release and edition" icon="windows" className="dashboardCardHead windowsLifecycleHead" aside={releaseCountLabel}/>
-    <div className="windowsLifecycleTableWrap" role="region" aria-label="Windows lifecycle table" tabIndex={0}>
-      <table className="windowsLifecycleTable" aria-label="Windows lifecycle by release and edition">
-        <thead><tr><th scope="col">Windows release</th><th scope="col">Edition</th><th scope="col" className="lifecycleNumber">Devices</th><th scope="col">End of support</th><th scope="col">Support remaining</th><th scope="col" className="lifecycleNumber">Share</th></tr></thead>
-        <tbody>{rows.map(row=>{
+    <div className="windowsLifecycleList">
+      <div className="windowsLifecycleColumns" aria-hidden="true">
+        <span>Windows release</span><span>Edition</span><span className="lifecycleNumber">Devices</span><span>End of support</span><span>Support remaining</span><span className="lifecycleNumber">Share</span>
+      </div>
+      <div className="windowsLifecycleRows" role="list" aria-label="Windows lifecycle by release and edition">
+        {rows.map(row=>{
           const clickable=Boolean(onInspect||onReleaseClick&&row.releaseName);
           const activate=()=>{if(onInspect)onInspect({label:row.label+' · '+row.edition,detail:'Windows lifecycle group',deviceIds:row.deviceIds});else if(row.releaseName)onReleaseClick?.(row.releaseName)};
-          return <tr key={row.key} className={`windowsLifecycleRow ${row.tone}${clickable?' clickable':''}`} onClick={clickable?activate:undefined}>
-            <td>{clickable?<button type="button" className="lifecycleRelease windowsLifecycleAction" aria-label={`Show ${row.label}, ${row.edition} devices`} onClick={event=>{event.stopPropagation();activate()}}>{row.label}</button>:<span className="lifecycleRelease">{row.label}</span>}</td>
-            <td className="lifecycleEdition">{row.edition}</td>
-            <td className="lifecycleNumber lifecycleCount">{formatCount(row.deviceIds.length)}</td>
-            <td className="lifecycleDate">{formatDate(row.endDate)}</td>
-            <td><span className="lifecycleRemaining">{row.remaining}</span></td>
-            <td className="lifecycleNumber">{formatPercentage(row.percentage)}</td>
-          </tr>
-        })}</tbody>
-      </table>
+          const count=formatCount(row.deviceIds.length), date=formatDate(row.endDate), share=formatPercentage(row.percentage);
+          const Row=clickable?'button':'div';
+          return <div key={row.key} role="listitem">
+            <Row className={`windowsLifecycleRow ${row.tone}${clickable?' clickable':''}`} {...(clickable?{type:'button' as const,onClick:activate,'aria-label':`Show ${row.label}, ${row.edition} devices · ${count} devices, end of support ${date}, support remaining ${row.remaining}, share ${share}`}:{})}>
+              <span className="lifecycleField"><span className="lifecycleFieldLabel">Windows release</span><span className="lifecycleRelease">{row.label}</span></span>
+              <span className="lifecycleField lifecycleEdition"><span className="lifecycleFieldLabel">Edition</span>{row.edition}</span>
+              <span className="lifecycleField lifecycleNumber"><span className="lifecycleFieldLabel">Devices</span><strong className="lifecycleCount">{count}</strong></span>
+              <span className="lifecycleField lifecycleDate"><span className="lifecycleFieldLabel">End of support</span>{date}</span>
+              <span className="lifecycleField"><span className="lifecycleFieldLabel">Support remaining</span><span className="lifecycleRemaining">{row.remaining}</span></span>
+              <span className="lifecycleField lifecycleNumber"><span className="lifecycleFieldLabel">Share</span>{share}</span>
+            </Row>
+          </div>
+        })}
+      </div>
     </div>
     <p className="dashboardListNote">Reference: {windowsReferenceDate}. Unknown or specialist editions require separate validation.</p>
   </article>;

@@ -34,9 +34,11 @@ The PostCSS rule in `vite.config.ts` enforces a 14 px floor for common CSS font-
 | Element | Desktop baseline |
 | --- | --- |
 | Standard insight card inset | 24 px |
-| Standard icon-to-title gap | Exactly equal to the card inset (24 px) |
-| Compact insight card inset and icon gap | 22 px at intermediate widths; 18 px on small screens |
-| KPI card inset and icon gap | 18 px (16 px on small screens) |
+| Standard icon-to-title gap | 18 px |
+| Compact insight card inset | 22 px at intermediate widths; 18 px on small screens |
+| Compact insight icon-to-title gap | 16 px at intermediate widths; 14 px on small screens |
+| KPI card inset | 18 px (16 px on small screens) |
+| KPI icon-to-title gap | 14 px (12 px on small screens) |
 | Space between dashboard cards | 20 px |
 | Header-to-content rhythm | 22 px for insight cards (including Health & Security) |
 | Attention panel inset | 28 px |
@@ -52,7 +54,7 @@ The PostCSS rule in `vite.config.ts` enforces a 14 px floor for common CSS font-
 | Standard card radius | 16 px |
 | Interactive finding radius | 12 px |
 
-**Icon alignment rule:** the left edge and top edge of the icon container sit one card inset from the inner card boundary. The gap between the icon container and the title block is that exact same inset. Use one CSS variable for both padding and gap so they scale together. Measure the icon container, not the SVG path. Apply this to new cards as well as KPI cards.
+**Icon alignment rule:** the left edge and top edge of the icon container sit one card inset from the inner card boundary. The gap between the icon container and the title block uses the separate shared icon-gap token, slightly smaller than the card inset, so the icon and text read as a connected group. Keep the card inset unchanged. Measure the icon container, not the SVG path. Apply this to new cards as well as KPI cards.
 
 **Vertical header alignment:** a standard two-line card heading uses a 48 px icon container, a 24 px title line height, a 3 px interline gap and a 20 px subtitle line height. Center the text group within that 48 px height so its line boxes align with the icon's upper and lower edges. Keep title and subtitle visually connected; remove default heading margins. If text wraps, allow the header to grow and keep the icon top-aligned. Never shrink fonts to make the block fit.
 
@@ -133,4 +135,4 @@ Health & Security chart refinements: 9 px status tracks; all visible dashboard d
 
 - Separate the main card from its content: row outlines are deliberately much softer than the outer card border, with a stronger blue outline and background only for actionable hover/focus feedback. Preserve the existing one-pixel border geometry, gradient, spacing, and all chart colors so no text or bar moves between states.
 
-- Windows lifecycle uses a compact native table with separate release and edition columns, right-aligned tabular counts/shares, subtle row dividers and neutral row surfaces. Color is localized to the support-remaining indicator; do not underline release names, including on hover. The header counts unique mapped releases, not release/edition rows; qualify the count when unmapped versions exist. Full-row click and native keyboard-accessible release buttons must select the exact edition-specific device group. Keep horizontal overflow within the table wrapper on narrow screens.
+- Windows lifecycle uses the same subtle, rounded status-row frames as the rest of the Dashboard, including the shared padding, gap, border, gradient and hover/focus feedback. Preserve the six clearly aligned fields (release, edition, devices, end of support, support remaining, share) on wide cards; use labeled responsive grids inside each row on narrow cards instead of horizontal scrolling. Color is localized to the support-remaining indicator; do not underline release names, including on hover. The header counts unique mapped releases, not release/edition rows; qualify the count when unmapped versions exist. A native full-row button selects the exact edition-specific device group.

@@ -175,8 +175,12 @@ test('Windows lifecycle separates edition families and preserves exact device sc
     const html=renderToStaticMarkup(createElement(WindowsLifecycle,{devices,assessmentTime:date,onInspect:()=>{}}));
     assert.ok(html.includes('>1 release</span>'));
     assert.ok(!html.includes('3 groups'));
-    assert.ok(html.includes('scope="col">Edition</th>'));
-    assert.equal((html.match(/class="lifecycleRelease windowsLifecycleAction"/g)||[]).length,3);
+    assert.ok(html.includes('class="windowsLifecycleColumns"'));
+    assert.ok(html.includes('class="lifecycleFieldLabel">Edition</span>'));
+    assert.equal((html.match(/<button class="windowsLifecycleRow [^"]+ clickable"/g)||[]).length,3);
+    assert.ok(!html.includes('<table'));
+    assert.ok(html.includes('Show Windows 11 24H2, Home / Pro devices'));
+    assert.ok(html.includes('Show Windows 11 24H2, Enterprise / Education devices'));
     assert.ok(html.includes('class="lifecycleRemaining">Expired</span>'));
     const withUnmapped=renderToStaticMarkup(createElement(WindowsLifecycle,{devices:[...devices,{id:'x',osVersion:'10.0.99999.1',raw:{}}],assessmentTime:date}));
     assert.ok(withUnmapped.includes('>1 mapped release</span>'));

@@ -6,7 +6,7 @@ Read [docs/design-system.md](docs/design-system.md) before changing any UI, CSS,
 
 The design standard is the source of truth for readability, spacing, icon alignment, color and review. In particular:
 - All readable text is at least 14 CSS px. Do not solve overflow by shrinking fonts.
-- Match the card inset and the gap between its icon and title using the same token. Standard two-line headers use a 48 px icon container and a vertically aligned title/subtitle block (24 px + 3 px + 20 px line rhythm); let wrapped text grow.
+- Preserve the card inset and use the shared, slightly smaller icon-to-title gap token (18 px at regular desktop widths, 16 px at intermediate widths, 14 px on small screens; compact KPI gaps are 14/12 px). Standard two-line headers use a 48 px icon container and a vertically aligned title/subtitle block (24 px + 3 px + 20 px line rhythm); let wrapped text grow.
 - Keep top-level KPI cards compact and larger cards balanced; avoid excess empty space.
 - Use restrained semantic color and consistent outline icons.
 - Preserve approved sections and remove unnecessary labels without losing accessibility.

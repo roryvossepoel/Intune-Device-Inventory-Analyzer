@@ -1,27 +1,31 @@
-/* Compact lifecycle table: rows retain their release/edition-specific drill-through. */
+/* Lifecycle uses the dashboard's shared status-row surfaces and insets.
+   A grid keeps the six fields aligned without introducing a separate table UI. */
 .windowsLifecycleCard{overflow:hidden}
 .windowsLifecycleHead{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
 .windowsLifecycleHead .unifiedCardHeaderAside{flex:0 0 auto;color:#526b85;font-size:14px;font-weight:500;white-space:nowrap}
-.windowsLifecycleTableWrap{overflow-x:auto;max-width:100%;padding:0 0 2px;min-width:0;border-radius:8px}
-.windowsLifecycleTableWrap:focus-visible{outline:2px solid #3978cc;outline-offset:2px}
-.windowsLifecycleTable{width:100%;min-width:840px;border-collapse:separate;border-spacing:0;table-layout:auto;white-space:nowrap;font-size:14px}
-.windowsLifecycleTable thead th{padding:9px 12px;border-bottom:1px solid #dce6f0;background:transparent;color:#425b79;font-size:14px;font-weight:650;line-height:20px;letter-spacing:normal;text-transform:none;text-align:left}
-.windowsLifecycleTable td{padding:8px 12px;border:0;border-bottom:1px solid var(--dash-row-border,rgba(82,107,133,.075));color:#17365d;font-size:14px;line-height:20px;vertical-align:middle;background:transparent;transition:background .14s ease}
-.windowsLifecycleTable tbody tr:last-child td{border-bottom-color:transparent}
-.windowsLifecycleTable :is(th,td).lifecycleNumber{text-align:right;font-variant-numeric:tabular-nums}
-.windowsLifecycleTable .lifecycleCount{font-weight:650;color:#0b1f44}
-.windowsLifecycleTable .lifecycleDate{font-variant-numeric:tabular-nums}
-.windowsLifecycleTable .lifecycleEdition{color:#425b79;font-weight:400}
-.windowsLifecycleTable .lifecycleRelease{color:#17365d;font-size:14px;line-height:20px;font-weight:650;text-align:left}
-.windowsLifecycleTable .windowsLifecycleAction{display:inline;padding:0;border:0;background:transparent;box-shadow:none;font-family:inherit;cursor:pointer;text-decoration:none!important}
-.windowsLifecycleTable .windowsLifecycleAction:hover{text-decoration:none!important;box-shadow:none;background:transparent}
-.windowsLifecycleTable .lifecycleRemaining{display:inline-block;padding:3px 8px;border-radius:6px;line-height:20px;font-size:14px;font-weight:600;white-space:nowrap}
+.windowsLifecycleList{width:100%;min-width:0;container:lifecycle / inline-size;--lifecycle-columns:minmax(0,1.3fr) minmax(0,1.45fr) minmax(76px,.55fr) minmax(112px,1fr) minmax(142px,1.1fr) minmax(60px,.45fr)}
+.windowsLifecycleColumns,.windowsLifecycleRow{grid-template-columns:var(--lifecycle-columns)}
+.windowsLifecycleColumns{display:grid;align-items:center;gap:8px;padding:0 12px 8px;border:1px solid transparent;color:#425b79;font-size:14px;line-height:20px;font-weight:650}
+.windowsLifecycleList .windowsLifecycleRow{font-size:14px;line-height:20px;text-decoration:none!important}
+.windowsLifecycleRow .lifecycleField{min-width:0;overflow-wrap:anywhere}
+.windowsLifecycleList .lifecycleNumber{text-align:right;font-variant-numeric:tabular-nums}
+.windowsLifecycleRow .lifecycleCount{font-weight:650;color:#0b1f44}
+.windowsLifecycleRow .lifecycleDate{font-variant-numeric:tabular-nums}
+.windowsLifecycleRow .lifecycleEdition{color:#425b79;font-weight:400}
+.windowsLifecycleRow .lifecycleRelease{color:#17365d;font-size:14px;line-height:20px;font-weight:650;text-decoration:none!important}
+.windowsLifecycleRow .lifecycleFieldLabel{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.windowsLifecycleRow .lifecycleRemaining{display:inline-block;padding:0 7px;border-radius:6px;line-height:20px;font-size:14px;font-weight:600;max-width:100%}
 .windowsLifecycleRow.healthy .lifecycleRemaining{background:#edf8f2;color:#176548}
 .windowsLifecycleRow.warning .lifecycleRemaining{background:#fff7e6;color:#80560b}
 .windowsLifecycleRow.expired .lifecycleRemaining{background:#fff0f2;color:#9e2939}
 .windowsLifecycleRow.unknown .lifecycleRemaining{background:#eef2f6;color:#425b79}
-.windowsLifecycleRow.clickable{cursor:pointer}
-.windowsLifecycleRow.clickable:hover td{background:var(--dash-hover,#e3eefc)}
-.windowsLifecycleAction:focus-visible{outline:2px solid #3978cc;outline-offset:3px;border-radius:2px}
-.windowsLifecycleRow:has(.windowsLifecycleAction:focus-visible) td{background:var(--dash-hover,#e3eefc)}
-@media(max-width:760px){.windowsLifecycleHead{align-items:flex-start}.windowsLifecycleTableWrap{padding-bottom:8px}}
+.windowsLifecycleRow.clickable:hover,.windowsLifecycleRow.clickable:hover .lifecycleRelease{text-decoration:none!important}
+@container lifecycle (max-width:860px){
+  .windowsLifecycleColumns{display:none}
+  .windowsLifecycleList .windowsLifecycleRow{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:10px 12px}
+  .windowsLifecycleRow .lifecycleFieldLabel{position:static;display:block;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;color:#526b85;font-size:14px;font-weight:400;line-height:20px;margin-bottom:3px}
+  .windowsLifecycleList .lifecycleNumber{text-align:left}
+}
+@container lifecycle (max-width:560px){
+  .windowsLifecycleList .windowsLifecycleRow{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
