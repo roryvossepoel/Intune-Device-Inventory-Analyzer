@@ -34,9 +34,10 @@
 .inventoryDashboard .dashboardCategory .standardInsightCard .unifiedExpandToggle:focus-visible{outline:2px solid #3978cc;outline-offset:2px}
 .inventoryDashboard .dashboardCategory .standardInsightCard .unifiedExpandToggle svg{height:16px;width:16px;flex:0 0 16px}
 .inventoryDashboard .dashboardCategory .standardInsightCard :is(.healthDonutLayout,.hardwareDonutLayout,.usersDonutLayout)>.unifiedExpandToggle,.inventoryDashboard .dashboardCategory .healthOverviewCard>.unifiedExpandToggle{margin:0!important}
-.inventoryDashboard .dashboardCategory .standardInsightCard .unifiedDistribution .distributionLabelWithIcon{display:flex;align-items:center;gap:8px}
-.inventoryDashboard .dashboardCategory .standardInsightCard .unifiedDistribution .distributionLabelWithIcon svg{width:18px;height:18px;flex:0 0 18px;color:#526b85}
-.inventoryDashboard .dashboardCategory .standardInsightCard .unifiedDistribution .distributionLabelWithIcon>span{min-width:0;overflow-wrap:anywhere}
+.inventoryDashboard .dashboardCategory .standardInsightCard :is(.unifiedDistribution,.platformSignalList) .distributionLabelWithIcon{display:flex;align-items:center;gap:8px;min-width:0}
+.inventoryDashboard .dashboardCategory .standardInsightCard :is(.unifiedDistribution,.platformSignalList) .distributionLabelWithIcon svg{width:18px;height:18px;flex:0 0 18px;color:#526b85}
+.inventoryDashboard .dashboardCategory .standardInsightCard :is(.unifiedDistribution,.platformSignalList) .distributionLabelWithIcon>span{min-width:0;overflow-wrap:anywhere}
+.inventoryDashboard .dashboardCategory .standardInsightCard .platformSignalList .distributionLabelWithIcon{color:var(--dash-text)!important}
 
 .inventoryDashboard .dashboardCategory .standardInsightCard .dashboardListNote{margin:14px 0 0!important;font-size:14px!important;line-height:1.55!important;color:#425b79!important}
 .inventoryDashboard .dashboardCategory .standardInsightCard .platformSignalList>:is(.bad,.inventorySignalBad){color:#9e2939!important;border-color:var(--dash-row-border)!important;background:#fff5f6!important}

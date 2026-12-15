@@ -344,6 +344,14 @@ test('dashboard chart types, legend colors and shared expansion follow the prese
     const donutCards=cards.filter(card=>/class="(?:healthStatusDonut|donut)"/.test(card)).map(card=>card.match(/<h2>([^<]+)<\/h2>/)?.[1]);
     assert.deepEqual(donutCards,['Compliance status','Encryption status','Primary user coverage','Ownership','OS breakdown']);
     assert.ok(cards.every(card=>card.includes('data-icon-tone=')));
+    const osBreakdown=cards.find(card=>card.includes('<h2>OS breakdown</h2>'));
+    const fragmentation=cards.find(card=>card.includes('<h2>Version fragmentation</h2>'));
+    const identityGlyphs=card=>[...card.matchAll(/class="(?:truncate )?distributionLabelWithIcon"[^>]*>(<svg[\s\S]*?<\/svg>)<span>([^<]+)<\/span>/g)].map(([,svg,label])=>({svg,label}));
+    assert.deepEqual(identityGlyphs(fragmentation),identityGlyphs(osBreakdown));
+    assert.deepEqual(identityGlyphs(fragmentation).map(r=>r.label),['Windows','Android','iOS / iPadOS','macOS','Linux']);
+    assert.ok(!fragmentation.includes('distributionDot')&&!fragmentation.includes('class="donut"'));
+    const bios=cards.find(card=>card.includes('<h2>BIOS inventory</h2>'));
+    assert.ok(bios&&!bios.includes('distributionLabelWithIcon'));
     for(const card of cards.filter(card=>/<h2>(Device family|Cellular capability|Supervision|Storage availability)<\/h2>/.test(card))){
       assert.ok(card.includes('unifiedDistribution'));
       assert.ok(!card.includes('distributionDot'));

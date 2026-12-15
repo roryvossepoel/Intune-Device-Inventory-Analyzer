@@ -278,7 +278,7 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
     <DashboardSection icon="lifecycle" title="Operating Systems" subtitle="Operating system distribution, versions and reference signals.">
       <div className="dashboardMainGrid osOverviewGrid">
         <Card title="OS breakdown" icon="os" subtitle="Devices by operating system"><div className="hardwareDonutLayout"><Donut total={total} items={osBreakdown} center={fmt(total)} label="devices"/><Distribution rows={osBreakdown} total={total} legend iconFor={platformRowIcon}/></div></Card>
-        <Card title="Version fragmentation" icon="versions" subtitle="Distinct versions per platform"><MetricList rows={versionSpread}/></Card>
+        <Card title="Version fragmentation" icon="versions" subtitle="Distinct versions per platform"><MetricList rows={versionSpread} iconFor={platformRowIcon}/></Card>
         <Card title="OS reference signals" icon="signals" subtitle="Patch and build observations"><SignalList rows={osAttention}/><p className="dashboardListNote">Windows reference: {windowsReferenceDate}. Observations are not a vulnerability assessment.</p></Card>
       </div>
     </DashboardSection>
@@ -380,6 +380,12 @@ function Distribution({rows,total,onClick,itemsLabel='items',showZero=false,colo
     return onClick&&n>0?<button type="button" className="distributionAction" key={label} onClick={()=>onClick(label)}>{body}</button>:<div key={label}>{body}</div>
   })}</div><ExpandRowsButton {...expansion} label={itemsLabel}/></>
 }
-function MetricList({rows}:{rows:Row[]}){const expansion=useExpandableRows(rows.filter(([,n])=>n>0));return <><div id={expansion.listId} className="platformSignalList">{expansion.visible.map(([label,n])=><div key={label} className="neutral"><span>{label}</span><strong>{fmt(n)}</strong></div>)}</div><ExpandRowsButton {...expansion}/></>}
+function MetricList({rows,iconFor}:{rows:Row[];iconFor?:(label:string)=>InsightIcon}){
+  const expansion=useExpandableRows(rows.filter(([,n])=>n>0));
+  return <><div id={expansion.listId} className="platformSignalList">{expansion.visible.map(([label,n])=>{
+    const icon=iconFor?.(label);
+    return <div key={label} className="neutral">{icon?<span className="distributionLabelWithIcon"><InsightGlyph icon={icon}/><span>{label}</span></span>:<span>{label}</span>}<strong>{fmt(n)}</strong></div>;
+  })}</div><ExpandRowsButton {...expansion}/></>
+}
 function SignalList({rows}:{rows:[number,string,string,(()=>void)|undefined][]}){const expansion=useExpandableRows(rows.filter(([n])=>n>0));return <><div id={expansion.listId} className="platformSignalList">{expansion.total?expansion.visible.map(([n,label,tone,onClick])=>onClick?<button type="button" key={label} className={`${tone} signalAction`} onClick={onClick}><span>{label}</span><strong>{fmt(n)}</strong></button>:<div key={label} className={tone}><span>{label}</span><strong>{fmt(n)}</strong></div>):<div className="clear"><span>No attention signals detected in this scope</span><strong>✓</strong></div>}</div><ExpandRowsButton {...expansion} label="signals"/></>}
 function Donut({total,items,center,label}:{total:number;items:Row[];center:string;label:string}){let cursor=0;const stops=items.flatMap(([name,n],i)=>{if(!n||!total)return [];const start=cursor;cursor+=n/total*100;return [`${categoryColor(name,i)} ${start}% ${cursor}%`]});return <div className="donut" role="img" aria-label={center+' '+label} style={{background:stops.length?`conic-gradient(${stops.join(',')})`:'#e5eaf0'}}><div><strong>{center}</strong><span>{label}</span></div></div>}

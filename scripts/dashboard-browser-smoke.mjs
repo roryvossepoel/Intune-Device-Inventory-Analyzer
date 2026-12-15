@@ -62,6 +62,20 @@ try {
     return {missingIcons:cards.filter(c=>!c.querySelector('.unifiedCardIcon svg')||getComputedStyle(c.querySelector('.unifiedCardIcon svg')).display==='none').length,tooMany:cards.filter(c=>[...c.querySelectorAll('.distributionList,.healthStatusRows,.windowsLifecycleRows,.platformSignalList')].some(l=>l.children.length>5)).length,donuts:cards.filter(c=>c.querySelector('.donut,.healthStatusDonut')).length};
   });
   assert.deepEqual(audit,{missingIcons:0,tooMany:0,donuts:5});
+  const osCard=name=>page.locator('.standardInsightCard').filter({has:page.getByRole('heading',{name,exact:true})});
+  const breakdown=osCard('OS breakdown'),fragmentation=osCard('Version fragmentation');
+  const osGlyphs=card=>card.locator('.distributionLabelWithIcon').evaluateAll(labels=>labels.map(label=>{
+    const svg=label.querySelector('svg'),r=svg.getBoundingClientRect(),lr=label.getBoundingClientRect();
+    return {text:label.textContent,svg:svg.outerHTML,width:r.width,height:r.height,centered:Math.abs(r.top+r.height/2-lr.top-lr.height/2)<1.5};
+  }));
+  const breakdownGlyphs=await osGlyphs(breakdown);
+  const fragmentationGlyphs=await osGlyphs(fragmentation);
+  assert.deepEqual(fragmentationGlyphs,breakdownGlyphs);
+  assert.equal(fragmentationGlyphs.length,5);
+  assert.ok(fragmentationGlyphs.every(g=>g.width===18&&g.height===18&&g.centered));
+  assert.equal(await fragmentation.locator('.distributionDot,.donut').count(),0);
+  assert.deepEqual(await fragmentation.locator('.platformSignalList strong').allTextContents(),['37','3','7','6','6']);
+  assert.deepEqual(await fragmentation.locator('.platformSignalList>div').evaluateAll(rows=>rows.map(r=>Math.round(r.getBoundingClientRect().height))),await breakdown.locator('.unifiedLegend>div').evaluateAll(rows=>rows.map(r=>Math.round(r.getBoundingClientRect().height))));
   const expand=iphone.locator('.unifiedExpandToggle');
   await expand.click();
   await page.waitForFunction(()=>document.querySelector('.appleFamilyVersionCard .distributionList')?.children.length===7);
