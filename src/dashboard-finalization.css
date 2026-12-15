@@ -12,7 +12,7 @@
   --dash-header-content-gap:22px;
   --dash-border:#cddbea;
   --dash-row-surface:#eff4fa;
-  --dash-row-border:#dce6f0;
+  --dash-row-border:rgba(82,107,133,.075);
   --dash-hover:#e3eefc;
   --dash-hover-border:#b4cbe6;
   --dash-text:#17365d;
@@ -388,7 +388,7 @@
 .healthStatusDonut strong{font-size:22px;line-height:26px;font-weight:700;color:#0b1f44;letter-spacing:-.35px;font-variant-numeric:tabular-nums}
 .healthStatusDonut>div>span{font-size:14px;line-height:20px;color:#526b85}
 .healthStatusRows,.healthActivityRows{display:flex;flex-direction:column;gap:var(--dash-content-row-gap);min-width:0;width:100%}
-.healthStatusRow,.healthActivityRow{display:grid;align-items:center;text-align:left;gap:8px;width:100%;min-width:0;min-height:var(--dash-single-row-height);box-sizing:border-box;padding:var(--dash-content-row-inset);border:1px solid #e1e9f2;border-radius:10px;background:linear-gradient(180deg,#fff,#f8fbff);color:#173a63;font:inherit;cursor:pointer}
+.healthStatusRow,.healthActivityRow{display:grid;align-items:center;text-align:left;gap:8px;width:100%;min-width:0;min-height:var(--dash-single-row-height);box-sizing:border-box;padding:var(--dash-content-row-inset);border:1px solid var(--dash-row-border);border-radius:10px;background:linear-gradient(180deg,#fff,#f8fbff);color:#173a63;font:inherit;cursor:pointer}
 .healthStatusRow{grid-template-columns:9px minmax(0,1fr) max-content var(--dash-percent-column)}
 .healthStatusRows.withBars .healthStatusRow{grid-template-columns:minmax(0,1fr) max-content var(--dash-percent-column);column-gap:12px}
 .healthStatusDot{width:9px;height:9px;border-radius:50%}
@@ -579,7 +579,7 @@
 }
 .inventoryDashboard .dashboardCategory .standardInsightCard .platformSignalList>:is(div,button){
   min-height:var(--dash-single-row-height)!important;
-  border:1px solid #e1e9f2!important;
+  border:1px solid var(--dash-row-border)!important;
 }
 .inventoryDashboard .dashboardCategory .standardInsightCard:not(.windowsCompositionCard) :is(.hardwareDonutLayout,.usersDonutLayout) .distributionList>:is(div,button){
   min-height:var(--dash-single-row-height)!important;
@@ -599,6 +599,8 @@
 .inventoryDashboard .dashboardCategory .standardInsightCard .distributionList>.dashboardDrillRow:hover,
 .inventoryDashboard .dashboardCategory .standardInsightCard .platformSignalList>button:not(:disabled):hover{
   background:var(--dash-hover)!important;
+  border-color:var(--dash-hover-border)!important;
+  box-shadow:none!important;
 }
 .inventoryDashboard .dashboardCategory .standardInsightCard .distributionList>button:focus-visible,
 .inventoryDashboard .dashboardCategory .standardInsightCard .distributionList>.dashboardDrillRow:focus-visible,
