@@ -128,3 +128,5 @@ Health & Security chart refinements: 9 px status tracks; all visible dashboard d
 
 - Prefer short, informative one-line card subtitles at desktop sizes so header and data-row starts align. Allow natural wrapping on small screens rather than truncating or reducing the type size. Keep qualifying context in a normal-weight footnote where needed.
 - Expandable lists show the total in their toggle and announce the displayed count through the accessible name; remove redundant separate “Showing X of Y” text. Fleet cards include a concise, normal-weight contextual share and count of unknown classifications, with denominators made explicit.
+
+- Do not repeat a single-color status bar's color as a decorative dot beside its label. Align the label and the full-width bar at the shared row inset. Retain the dots where they form a functional legend for donut or multi-segment charts.
