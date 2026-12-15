@@ -38,13 +38,28 @@ export function buildWindowsLifecycleRows(devices:Device[],assessmentTime=Date.n
 export default function WindowsLifecycle({devices,title='Release lifecycle',onInspect,onReleaseClick,assessmentTime=Date.now()}:{devices:Device[];title?:string;onInspect?:(selection:HealthSelection)=>void;onReleaseClick?:(releaseName:string)=>void;assessmentTime?:number}){
   const rows=buildWindowsLifecycleRows(devices,assessmentTime);
   if(!rows.length)return null;
+  const releaseCount=new Set(rows.filter(row=>row.releaseName!==null).map(row=>row.label)).size;
+  const hasUnmapped=rows.some(row=>row.releaseName===null);
+  const releaseCountLabel=releaseCount===0?'No mapped releases':formatCount(releaseCount)+(hasUnmapped?' mapped':'')+' release'+(releaseCount===1?'':'s');
   return <article className="dashboardCard windowsLifecycleCard standardInsightCard">
-    <InsightCardHeader title={title} subtitle="Support by release and edition" icon="windows" className="dashboardCardHead windowsLifecycleHead" aside={<>{rows.length} groups</>}/>
-    <div className="windowsLifecycleTableWrap"><table className="windowsLifecycleTable"><thead><tr><th>Windows version / edition</th><th>Devices</th><th>End of support</th><th>Support remaining</th><th>Percentage</th></tr></thead><tbody>{rows.map(row=>{
-      const clickable=Boolean(onInspect||onReleaseClick&&row.releaseName);
-      const activate=()=>{if(onInspect)onInspect({label:row.label+' · '+row.edition,detail:'Windows lifecycle group',deviceIds:row.deviceIds});else if(row.releaseName)onReleaseClick?.(row.releaseName)};
-      return <tr key={row.key} className={`windowsLifecycleRow ${row.tone}${clickable?' clickable':''}`} role={clickable?'button':undefined} tabIndex={clickable?0:undefined} aria-label={clickable?`Show ${row.label}, ${row.edition} devices`:undefined} onClick={clickable?activate:undefined} onKeyDown={clickable?event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();activate()}}:undefined}><td><strong>{row.label}</strong><small className="lifecycleEdition">{row.edition}</small></td><td>{formatCount(row.deviceIds.length)}</td><td>{formatDate(row.endDate)}</td><td>{row.remaining}</td><td>{formatPercentage(row.percentage)}</td></tr>
-    })}</tbody></table></div>
+    <InsightCardHeader title={title} subtitle="Support by release and edition" icon="windows" className="dashboardCardHead windowsLifecycleHead" aside={releaseCountLabel}/>
+    <div className="windowsLifecycleTableWrap" role="region" aria-label="Windows lifecycle table" tabIndex={0}>
+      <table className="windowsLifecycleTable" aria-label="Windows lifecycle by release and edition">
+        <thead><tr><th scope="col">Windows release</th><th scope="col">Edition</th><th scope="col" className="lifecycleNumber">Devices</th><th scope="col">End of support</th><th scope="col">Support remaining</th><th scope="col" className="lifecycleNumber">Share</th></tr></thead>
+        <tbody>{rows.map(row=>{
+          const clickable=Boolean(onInspect||onReleaseClick&&row.releaseName);
+          const activate=()=>{if(onInspect)onInspect({label:row.label+' · '+row.edition,detail:'Windows lifecycle group',deviceIds:row.deviceIds});else if(row.releaseName)onReleaseClick?.(row.releaseName)};
+          return <tr key={row.key} className={`windowsLifecycleRow ${row.tone}${clickable?' clickable':''}`} onClick={clickable?activate:undefined}>
+            <td>{clickable?<button type="button" className="lifecycleRelease windowsLifecycleAction" aria-label={`Show ${row.label}, ${row.edition} devices`} onClick={event=>{event.stopPropagation();activate()}}>{row.label}</button>:<span className="lifecycleRelease">{row.label}</span>}</td>
+            <td className="lifecycleEdition">{row.edition}</td>
+            <td className="lifecycleNumber lifecycleCount">{formatCount(row.deviceIds.length)}</td>
+            <td className="lifecycleDate">{formatDate(row.endDate)}</td>
+            <td><span className="lifecycleRemaining">{row.remaining}</span></td>
+            <td className="lifecycleNumber">{formatPercentage(row.percentage)}</td>
+          </tr>
+        })}</tbody>
+      </table>
+    </div>
     <p className="dashboardListNote">Reference: {windowsReferenceDate}. Unknown or specialist editions require separate validation.</p>
   </article>;
 }
