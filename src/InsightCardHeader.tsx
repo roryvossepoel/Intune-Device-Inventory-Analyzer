@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-export type InsightIcon = 'compliance'|'encryption'|'activity'|'certificate'|'integrity'|'clock'|'calendar'|'quality'|'devices'|'phone'|'tablet'|'laptop'|'desktop'|'virtual'|'server'|'unknown'|'manufacturer'|'model'|'user'|'users'|'ownership'|'os'|'versions'|'signals'|'lifecycle'|'architecture'|'join'|'management'|'storage'|'cellular'|'windows'|'android'|'applemobile'|'macos'|'linux';
+export type InsightIcon = 'compliance'|'encryption'|'activity'|'certificate'|'integrity'|'clock'|'calendar'|'quality'|'devices'|'phone'|'tablet'|'laptop'|'desktop'|'virtual'|'server'|'unknown'|'manufacturer'|'model'|'user'|'users'|'ownership'|'os'|'versions'|'signals'|'lifecycle'|'architecture'|'join'|'management'|'storage'|'cellular'|'windows'|'android'|'applemobile'|'macos'|'linux'|'brand-apple'|'brand-dell'|'brand-lenovo'|'brand-microsoft'|'brand-hp'|'brand-samsung'|'brand-google'|'brand-motorola'|'brand-xiaomi';
 
 const paths: Record<InsightIcon, ReactNode> = {
   compliance:<><path d="M12 3 5 6v5c0 4.5 2.9 7.3 7 9 4.1-1.7 7-4.5 7-9V6l-7-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></>,
@@ -19,6 +19,15 @@ const paths: Record<InsightIcon, ReactNode> = {
   virtual:<><rect x="3" y="3" width="13" height="12" rx="1.5" strokeDasharray="2.5 2"/><rect x="8" y="8" width="13" height="11" rx="1.5"/><path d="M14.5 19v3M11.5 22h6"/></>,
   server:<><rect x="4" y="3" width="16" height="8" rx="1.5"/><rect x="4" y="13" width="16" height="8" rx="1.5"/><path d="M7.5 7h.1M7.5 17h.1M11 7h5M11 17h5"/></>,
   unknown:<><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9.5 9a2.5 2.5 0 1 1 4.1 1.9c-1 .7-1.6 1.2-1.6 2.6M12 16.7h.01"/></>,
+  'brand-apple':<><path d="M12 7c-2-2-6-2-8 1.5C1 14 6 22 9.5 21c1.6-.6 3.4-.6 5 0 2.4.7 5.5-3.8 6.5-7.5-3-1.6-3.5-5.3-1-7C17 4.5 14 5.5 12 7Z"/><path d="M12 5c.1-2.2 1.7-3.6 4-4-.2 2.3-1.6 3.8-4 4Z"/></>,
+  'brand-dell':<><circle cx="12" cy="12" r="10"/><path d="M8 7h3a5 5 0 0 1 0 10H8V7Z"/></>,
+  'brand-lenovo':<><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M9 8v8h6"/></>,
+  'brand-microsoft':<><rect x="3" y="3" width="8" height="8" rx=".7" fill="currentColor" stroke="none"/><rect x="13" y="3" width="8" height="8" rx=".7" fill="currentColor" stroke="none"/><rect x="3" y="13" width="8" height="8" rx=".7" fill="currentColor" stroke="none"/><rect x="13" y="13" width="8" height="8" rx=".7" fill="currentColor" stroke="none"/></>,
+  'brand-hp':<><circle cx="12" cy="12" r="10"/><path d="m6.8 16 2-8m-1 4h3.5l-1 4m3 2 1.6-6h2.3l-1 4h-2.3"/></>,
+  'brand-samsung':<><ellipse cx="12" cy="12" rx="10" ry="7"/><path d="M15 8.5c-1-1.5-5.5-1.5-5.5.8 0 2.1 5 1.7 5 4.1 0 2.5-4.1 3-6 1.3"/></>,
+  'brand-google':<path d="M18 6a8 8 0 1 0 2 6h-8"/>,
+  'brand-motorola':<><circle cx="12" cy="12" r="10"/><path d="m5 17 2.5-10L12 14l4.5-7L19 17"/></>,
+  'brand-xiaomi':<><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M6.5 8.5v7m0-7h4a2 2 0 0 1 2 2v5m-3-4v4m5.5-7v7m2-7h.01"/></>,
   manufacturer:<><path d="M3 21V10l6-4v5l6-4v5l6-4v13H3Z"/><path d="M7 16h2m3 0h2m3 0h1"/></>,
   model:<><rect x="3" y="4" width="13" height="10" rx="2"/><path d="M6 18h6m-3-4v4M17 10h3l2 2v3l-5 5-4-4 4-6Z"/></>,
   user:<><circle cx="10" cy="7" r="3"/><path d="M4 20v-2a6 6 0 0 1 12 0v2m1-11 2 2 3-4"/></>,

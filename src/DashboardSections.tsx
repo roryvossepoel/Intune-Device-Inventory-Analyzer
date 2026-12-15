@@ -170,7 +170,7 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
   const biosModels=new Map<string,Set<string>>();
   for(const d of biosDevices){const model=d.model?.trim();if(!model)continue;const versions=biosModels.get(model)??new Set<string>();versions.add(rawValue(d,[/^SystemManagementBIOSVersion$/i]));biosModels.set(model,versions)}
   const biosVersionSpread:Row[]=models.filter(([model])=>biosModels.has(model)).map(([model])=>[model,biosModels.get(model)!.size]);
-  const types=countValues(devices.map(hardwareType));
+  const {types,modelTypes}=classifyFleetModelTypes(devices);
   const knownTypeDevices=types.filter(([label])=>label!=='Unknown').reduce((sum,[,n])=>sum+n,0);
   const computerDevices=types.filter(([label])=>label==='Laptop'||label==='Desktop').reduce((sum,[,n])=>sum+n,0);
   const ownership=countValues(devices.map(d=>clean(d.ownership)));
@@ -262,8 +262,8 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
     <DashboardSection icon="fleet" title="Fleet & Hardware" subtitle="Device types, manufacturers and models.">
       <div className="extendedInsightGrid fleetInsightGrid">
         <Card title="Device types" icon="devices" subtitle="Inferred from inventory & models"><Distribution rows={types} total={total} itemsLabel="device types" iconFor={deviceTypeRowIcon} onClick={label=>drill('deviceType','Device type',label)}/><p className="dashboardListNote">{knownTypeDevices?`Laptop and desktop share: ${pct(computerDevices,knownTypeDevices)} of devices with a known type`:'No known device types'} · {fmt(total-knownTypeDevices)} unknown</p></Card>
-        <Card title="Manufacturers" icon="manufacturer" subtitle="Top reported manufacturers"><Distribution rows={manufacturers} total={total} itemsLabel="manufacturers" onClick={label=>drill('manufacturer','Manufacturer',label)}/><p className="dashboardListNote">{knownManufacturerDevices?`Top ${Math.min(5,manufacturers.length)} manufacturer share: ${pct(topFiveManufacturers,knownManufacturerDevices)} of devices with a known manufacturer`:'No known manufacturers'} · {fmt(total-knownManufacturerDevices)} unknown</p></Card>
-        <Card title="Models" icon="model" subtitle="Most common reported models"><Distribution rows={models} total={total} itemsLabel="models" onClick={label=>drill('model','Model',label)}/><p className="dashboardListNote">{knownModelDevices?`Top ${Math.min(5,models.length)} model share: ${pct(topFiveModels,knownModelDevices)} of devices with a known model`:'No known models'} · {fmt(total-knownModelDevices)} unknown</p></Card>
+        <Card title="Manufacturers" icon="manufacturer" subtitle="Top reported manufacturers"><Distribution rows={manufacturers} total={total} itemsLabel="manufacturers" iconFor={manufacturerRowIcon} onClick={label=>drill('manufacturer','Manufacturer',label)}/><p className="dashboardListNote">{knownManufacturerDevices?`Top ${Math.min(5,manufacturers.length)} manufacturer share: ${pct(topFiveManufacturers,knownManufacturerDevices)} of devices with a known manufacturer`:'No known manufacturers'} · {fmt(total-knownManufacturerDevices)} unknown</p></Card>
+        <Card title="Models" icon="model" subtitle="Most common reported models"><Distribution rows={models} total={total} itemsLabel="models" iconFor={label=>deviceTypeRowIcon(modelTypes.get(label)??'Unknown')} iconDescriptionFor={label=>modelTypes.get(label)??'Unknown'} onClick={label=>drill('model','Model',label)}/><p className="dashboardListNote">{knownModelDevices?`Top ${Math.min(5,models.length)} model share: ${pct(topFiveModels,knownModelDevices)} of devices with a known model`:'No known models'} · {fmt(total-knownModelDevices)} unknown</p></Card>
       </div>
     </DashboardSection>
 
@@ -368,15 +368,46 @@ export function AppleFamilyVersionCards({devices,onInspect,sort=defaultVersionSo
 }
 const storageTone=(label:string)=>label==='Unknown'?chartColors.neutral:label==='< 10% free'?chartColors.bad:label==='10–20% free'?chartColors.warn:chartColors.good;
 const platformRowIcon=(label:string):InsightIcon=>({Windows:'windows',Android:'android','iOS / iPadOS':'applemobile',macOS:'macos',Linux:'linux'} as Record<string,InsightIcon>)[label]??'unknown';
-const deviceTypeRowIcon=(label:string):InsightIcon=>({Laptop:'laptop',Desktop:'desktop',Smartphone:'phone',Tablet:'tablet',Virtual:'virtual',Server:'server'} as Record<string,InsightIcon>)[label]??'unknown';
+const deviceTypeRowIcon=(label:string):InsightIcon=>({Laptop:'laptop',Desktop:'desktop',Smartphone:'phone',Tablet:'tablet',Virtual:'virtual',Server:'server','Mixed / uncertain':'devices'} as Record<string,InsightIcon>)[label]??'unknown';
+// Local, monochrome brand identifiers. Do not fetch logos or expose manufacturer data.
+export function manufacturerRowIcon(label:string):InsightIcon{
+  const name=label.trim().toLowerCase();
+  if(/^apple(?: inc\.?| computer(?:,? inc\.?)?)?$/.test(name))return 'brand-apple';
+  if(/^dell(?: inc\.?| technologies(?: inc\.?)?)?$/.test(name))return 'brand-dell';
+  if(/^lenovo(?: group(?: limited| ltd\.?)?)?$/.test(name))return 'brand-lenovo';
+  if(/^microsoft(?: corporation| corp\.?)?$/.test(name))return 'brand-microsoft';
+  if(/^(?:hp(?: inc\.?| computer)?|hewlett[- ]packard(?: company)?)$/.test(name))return 'brand-hp';
+  if(/^samsung(?: electronics(?: co\.?[,]? ltd\.?)?)?$/.test(name))return 'brand-samsung';
+  if(/^google(?: llc| inc\.?)?$/.test(name))return 'brand-google';
+  if(/^motorola(?: mobility(?: llc)?)?$/.test(name))return 'brand-motorola';
+  if(/^xiaomi(?: communications(?: co\.?[,]? ltd\.?)?)?$/.test(name))return 'brand-xiaomi';
+  return unknownCategory(name)?'unknown':'manufacturer';
+}
+// Classify each registration once, then aggregate by its exact displayed model.
+// Unknown registrations cannot contradict a known type; conflicting known types remain mixed.
+export function classifyFleetModelTypes(devices:Device[]){
+  const encounteredTypes:string[]=[];
+  const byModel=new Map<string,Set<string>>();
+  for(const device of devices){
+    const type=hardwareType(device),model=clean(device.model);
+    encounteredTypes.push(type);
+    if(model==='Unknown')continue;
+    const set=byModel.get(model)??new Set<string>();
+    if(type!=='Unknown')set.add(type);
+    byModel.set(model,set);
+  }
+  const modelTypes=new Map<string,string>();
+  for(const [model,types] of byModel)modelTypes.set(model,types.size===0?'Unknown':types.size===1?[...types][0]:'Mixed / uncertain');
+  return {types:countValues(encounteredTypes),modelTypes};
+}
 const appleFamilyRowIcon=(label:string):InsightIcon=>label==='iPhone'?'phone':label==='iPad'?'tablet':'unknown';
-function Distribution({rows,total,onClick,itemsLabel='items',showZero=false,colorFor,legend=false,iconFor}:{rows:Row[];total:number;onClick?:(label:string)=>void;itemsLabel?:string;showZero?:boolean;colorFor?:(label:string)=>string;legend?:boolean;iconFor?:(label:string)=>InsightIcon}){
+function Distribution({rows,total,onClick,itemsLabel='items',showZero=false,colorFor,legend=false,iconFor,iconDescriptionFor}:{rows:Row[];total:number;onClick?:(label:string)=>void;itemsLabel?:string;showZero?:boolean;colorFor?:(label:string)=>string;legend?:boolean;iconFor?:(label:string)=>InsightIcon;iconDescriptionFor?:(label:string)=>string}){
   const eligible=rows.map(([label,n],index)=>({label,n,index})).filter(row=>showZero||row.n>0);
   const expansion=useExpandableRows(eligible);
   return <><div id={expansion.listId} className={'distributionList unifiedDistribution'+(legend?' unifiedLegend':'')}>{expansion.visible.map(({label,n,index})=>{
     const color=colorFor?.(label)??(legend?categoryColor(label,index):unknownCategory(label)?chartColors.neutral:chartColors.blue);
     const icon=iconFor?.(label);
-    const body=<>{legend&&<span className="distributionDot" style={{background:color}} aria-hidden="true"/>}<span className={'truncate'+(icon?' distributionLabelWithIcon':'')} title={label}>{icon&&<InsightGlyph icon={icon}/>}<span>{label}</span></span><strong>{fmt(n)}</strong><small>{pct(n,total)}</small>{!legend&&<i aria-hidden="true"><b style={{width:(total?Math.min(100,n/total*100):0)+'%','--distribution-color':color} as React.CSSProperties}/></i>}</>;
+    const body=<>{legend&&<span className="distributionDot" style={{background:color}} aria-hidden="true"/>}<span className={'truncate'+(icon?' distributionLabelWithIcon':'')} data-row-icon={icon} title={iconDescriptionFor?label+' · '+iconDescriptionFor(label):label}>{icon&&<InsightGlyph icon={icon}/>}<span>{label}</span></span><strong>{fmt(n)}</strong><small>{pct(n,total)}</small>{!legend&&<i aria-hidden="true"><b style={{width:(total?Math.min(100,n/total*100):0)+'%','--distribution-color':color} as React.CSSProperties}/></i>}</>;
     return onClick&&n>0?<button type="button" className="distributionAction" key={label} onClick={()=>onClick(label)}>{body}</button>:<div key={label}>{body}</div>
   })}</div><ExpandRowsButton {...expansion} label={itemsLabel}/></>
 }

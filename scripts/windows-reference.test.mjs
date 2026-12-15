@@ -364,3 +364,31 @@ test('dashboard chart types, legend colors and shared expansion follow the prese
     assert.ok(html.includes('distributionLabelWithIcon'));
   } finally { await vite.close(); }
 });
+
+test('fleet identity markers use registered hardware type and local maker marks', async () => {
+  const vite=await createServer({server:{middlewareMode:true,ws:false},appType:'custom'});
+  try {
+    const { classifyFleetModelTypes, manufacturerRowIcon }=await vite.ssrLoadModule('/src/DashboardSections.tsx');
+    const { createDemoInventory }=await vite.ssrLoadModule('/src/demoData.ts');
+    const { hardwareType }=await vite.ssrLoadModule('/src/hardwareClassification.ts');
+    const devices=createDemoInventory().devices;
+    const {types,modelTypes}=classifyFleetModelTypes(devices);
+    assert.equal(types.reduce((n,[,count])=>n+count,0),devices.length);
+    for(const [model,expected] of [['Dell Pro 16 PC16250','Laptop'],['ThinkPad T14 Gen 5','Laptop'],['iPhone 16e','Smartphone'],['Galaxy A56 5G','Smartphone'],['Surface Pro 11','Tablet'],['OptiPlex 7020 Micro Plus','Desktop']]){
+      assert.equal(modelTypes.get(model),expected,model);
+    }
+    const make=type=>({manufacturer:'Example',model:'Shared model',platform:'windows',raw:{'Device type':type}});
+    const conflicting=[make('Laptop'),make('Desktop')];
+    assert.deepEqual(conflicting.map(hardwareType),['Laptop','Desktop']);
+    assert.equal(classifyFleetModelTypes(conflicting).modelTypes.get('Shared model'),'Mixed / uncertain');
+    assert.equal(classifyFleetModelTypes([make('')]).modelTypes.get('Shared model'),'Unknown');
+    assert.equal(classifyFleetModelTypes([make('Laptop'),make('')]).modelTypes.get('Shared model'),'Laptop');
+    assert.equal(manufacturerRowIcon('Dell Inc.'),'brand-dell');
+    assert.equal(manufacturerRowIcon('Microsoft Corporation'),'brand-microsoft');
+    assert.equal(manufacturerRowIcon('Hewlett-Packard'),'brand-hp');
+    assert.equal(manufacturerRowIcon('Unknown'),'unknown');
+    assert.equal(manufacturerRowIcon('Unmapped vendor'),'manufacturer');
+    const makers=[...new Set(devices.map(d=>d.manufacturer).filter(Boolean))];
+    for(const maker of makers)assert.ok(manufacturerRowIcon(maker).startsWith('brand-'),maker);
+  } finally {await vite.close()}
+});

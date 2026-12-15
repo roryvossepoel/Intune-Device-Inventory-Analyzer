@@ -62,6 +62,29 @@ try {
     return {missingIcons:cards.filter(c=>!c.querySelector('.unifiedCardIcon svg')||getComputedStyle(c.querySelector('.unifiedCardIcon svg')).display==='none').length,tooMany:cards.filter(c=>[...c.querySelectorAll('.distributionList,.healthStatusRows,.windowsLifecycleRows,.platformSignalList')].some(l=>l.children.length>5)).length,donuts:cards.filter(c=>c.querySelector('.donut,.healthStatusDonut')).length};
   });
   assert.deepEqual(audit,{missingIcons:0,tooMany:0,donuts:5});
+  const fleetCard=name=>page.locator('.standardInsightCard').filter({has:page.getByRole('heading',{name,exact:true})});
+  const manufacturerCard=fleetCard('Manufacturers'),modelsCard=fleetCard('Models'),deviceTypeCard=fleetCard('Device types');
+  const identityRows=card=>card.locator('.distributionLabelWithIcon').evaluateAll(labels=>labels.map(label=>{
+    const rect=label.querySelector('svg').getBoundingClientRect();
+    return {name:label.textContent,icon:label.getAttribute('data-row-icon'),title:label.getAttribute('title'),width:rect.width,height:rect.height};
+  }));
+  const manufacturerRows=await identityRows(manufacturerCard),modelRows=await identityRows(modelsCard);
+  assert.equal(manufacturerRows.length,5);
+  assert.deepEqual(manufacturerRows.map(r=>r.icon),['brand-apple','brand-dell','brand-lenovo','brand-microsoft','brand-hp']);
+  assert.deepEqual(modelRows.map(r=>r.icon),['laptop','laptop','laptop','phone','phone']);
+  assert.ok(modelRows.every(r=>r.title.startsWith(r.name+' · ')));
+  assert.ok([...manufacturerRows,...modelRows].every(r=>r.width===18&&r.height===18));
+  for(const [card,total] of [[manufacturerCard,9],[modelsCard,38]]){
+    await card.locator('.unifiedExpandToggle').click();
+    assert.equal((await identityRows(card)).length,total);
+    assert.ok((await identityRows(card)).every(r=>r.icon&&r.width===18&&r.height===18));
+    await card.locator('.unifiedExpandToggle').click();
+    assert.equal((await identityRows(card)).length,5);
+  }
+  const fleetHeights=card=>card.locator('.distributionAction').evaluateAll(rows=>rows.map(r=>Math.round(r.getBoundingClientRect().height)));
+  assert.deepEqual(await fleetHeights(manufacturerCard),await fleetHeights(deviceTypeCard));
+  assert.deepEqual(await fleetHeights(modelsCard),await fleetHeights(deviceTypeCard));
+
   const osCard=name=>page.locator('.standardInsightCard').filter({has:page.getByRole('heading',{name,exact:true})});
   const breakdown=osCard('OS breakdown'),fragmentation=osCard('Version fragmentation');
   const osGlyphs=card=>card.locator('.distributionLabelWithIcon').evaluateAll(labels=>labels.map(label=>{
