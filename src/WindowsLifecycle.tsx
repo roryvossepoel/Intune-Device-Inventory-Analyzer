@@ -39,7 +39,7 @@ export default function WindowsLifecycle({devices,title='Release lifecycle',onIn
   const rows=buildWindowsLifecycleRows(devices,assessmentTime);
   if(!rows.length)return null;
   return <article className="dashboardCard windowsLifecycleCard standardInsightCard">
-    <InsightCardHeader title={title} subtitle="Support lifecycle by Windows release and reported edition family" icon="windows" className="dashboardCardHead windowsLifecycleHead" aside={<>{rows.length} groups</>}/>
+    <InsightCardHeader title={title} subtitle="Support by release and edition" icon="windows" className="dashboardCardHead windowsLifecycleHead" aside={<>{rows.length} groups</>}/>
     <div className="windowsLifecycleTableWrap"><table className="windowsLifecycleTable"><thead><tr><th>Windows version / edition</th><th>Devices</th><th>End of support</th><th>Support remaining</th><th>Percentage</th></tr></thead><tbody>{rows.map(row=>{
       const clickable=Boolean(onInspect||onReleaseClick&&row.releaseName);
       const activate=()=>{if(onInspect)onInspect({label:row.label+' · '+row.edition,detail:'Windows lifecycle group',deviceIds:row.deviceIds});else if(row.releaseName)onReleaseClick?.(row.releaseName)};
