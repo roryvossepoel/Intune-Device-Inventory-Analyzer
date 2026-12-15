@@ -11,7 +11,7 @@ function BlueskyIcon(){return <svg viewBox="0 0 24 24" aria-hidden="true" classN
 function LinkedinIcon(){return <svg viewBox="0 0 24 24" aria-hidden="true" className="fill"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zM6.814 20.452H3.861V9h2.953v11.452z"/></svg>}
 function CheckIcon(){return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>}
 
-export default function ShareMenu(){
+export default function ShareMenu({iconOnly=false}:{iconOnly?:boolean}={}){
   const [open,setOpen]=useState(false);
   const [copied,setCopied]=useState(false);
   const root=useRef<HTMLDivElement>(null);
@@ -40,7 +40,7 @@ export default function ShareMenu(){
   function popup(url:string){window.open(url,'_blank','noopener,noreferrer,width=760,height=640')}
 
   return <div className={`idaShare ${open?'open':''}`} ref={root}>
-    <button type="button" className="idaShareToggle" onClick={()=>setOpen(value=>!value)} aria-haspopup="menu" aria-expanded={open}><ShareIcon/><span>Share</span></button>
+    <button type="button" className="idaShareToggle" onClick={()=>setOpen(value=>!value)} aria-haspopup="menu" aria-expanded={open} aria-label="Share" title="Share this page"><ShareIcon/>{!iconOnly&&<span>Share</span>}</button>
     {open&&<div className="idaShareMenu" role="menu" aria-label="Share Intune Device Inventory Analyzer">
       <div className="idaShareHeading"><strong>Share Intune Inventory</strong><span>Share this analyzer with someone else.</span></div>
       <button type="button" role="menuitem" className={copied?'copied':''} onClick={()=>void copyLink()}><span className="idaShareIcon">{copied?<CheckIcon/>:<LinkIcon/>}</span><strong>{copied?'Copied link':'Copy link'}</strong></button>

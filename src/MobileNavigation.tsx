@@ -23,7 +23,7 @@ export default function MobileNavigation({ activeView, onNavigate, onOpenExport 
   useEffect(() => { setOpen(false); }, [activeView]);
 
   useEffect(() => {
-    const mobile = window.matchMedia('(max-width: 820px)');
+    const mobile = window.matchMedia('(max-width: 960px)');
     const onResize = () => {
       if (mobile.matches) return;
       const hadFocus = root.current?.contains(document.activeElement);

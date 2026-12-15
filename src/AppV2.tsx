@@ -152,7 +152,7 @@ export default function AppV2(){
       <div className="idaHeaderRight">
         <div className="idaHeaderUtilities">
           <button type="button" className={view==='faq'?'active':''} aria-current={view==='faq'?'page':undefined} onClick={()=>navigate('faq')}>FAQ</button>
-          <ShareMenu/>
+          <ShareMenu iconOnly/>
           <a className="idaGithubButton" href="https://github.com/roryvossepoel/Intune-Device-Inventory-Analyzer" target="_blank" rel="noreferrer" aria-label="Open GitHub repository" title="GitHub"><GithubIcon/></a>
         </div>
         {showHeaderOpen&&<button className="primarySmall idaHeaderOpen" onClick={()=>input.current?.click()}>Open export</button>}
