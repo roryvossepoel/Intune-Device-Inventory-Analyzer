@@ -279,17 +279,18 @@ try {
   await page.locator('.mainNav').getByRole('button',{name:'Reports',exact:true}).click();
   await page.locator('.managementDocument .managementSection').first().waitFor();
   const reportOptions=page.locator('.managementOptions input[type="checkbox"]');
-  assert.equal(await reportOptions.count(),7);
+  assert.equal(await reportOptions.count(),8);
   assert.equal(await page.locator('.idaHeaderOpen').count(),0,'Demo reports should not duplicate the import button');
   assert.ok(await page.getByRole('button',{name:'Open your own export',exact:true}).isVisible());
-  assert.equal(await page.locator('.managementOptions input:checked').count(),7);
-  assert.equal(await page.locator('.managementTopicIcon svg').count(),7);
-  for(const width of [1920,1440,1280,768,390]){
+  assert.equal(await page.locator('.managementOptions input:checked').count(),8);
+  assert.equal(await page.locator('.managementTopicIcon svg').count(),8);
+  assert.ok(await page.locator('.managementDocument').getByRole('heading',{name:'Fleet composition',exact:true}).isVisible());
+  for(const width of [1920,1440,1280,1024,768,390]){
     await page.setViewportSize({width,height:1000});
     const layout=await page.locator('.managementControls').evaluate(card=>{
       const rect=card.getBoundingClientRect(),scope=card.parentElement.previousElementSibling,report=card.parentElement.querySelector('.managementDocument').getBoundingClientRect();
       const options=[...card.querySelectorAll('.managementTopic')];
-      return {leftDifference:Math.abs(rect.left-report.left),rightDifference:Math.abs(rect.right-report.right),scopeLeftDifference:Math.abs(scope.getBoundingClientRect().left-report.left),scopeRightDifference:Math.abs(scope.getBoundingClientRect().right-report.right),margin:rect.top-scope.getBoundingClientRect().bottom,radius:parseFloat(getComputedStyle(card).borderRadius),overflow:options.filter(el=>el.scrollWidth>el.clientWidth+2).length,weights:options.map(el=>Number(getComputedStyle(el.querySelector('small')).fontWeight)),bodyWidth:document.documentElement.scrollWidth,windowWidth:window.innerWidth};
+      return {leftDifference:Math.abs(rect.left-report.left),rightDifference:Math.abs(rect.right-report.right),scopeLeftDifference:Math.abs(scope.getBoundingClientRect().left-report.left),scopeRightDifference:Math.abs(scope.getBoundingClientRect().right-report.right),margin:rect.top-scope.getBoundingClientRect().bottom,radius:parseFloat(getComputedStyle(card).borderRadius),overflow:options.filter(el=>el.scrollWidth>el.clientWidth+2).length,weights:options.map(el=>Number(getComputedStyle(el.querySelector('small')).fontWeight)),heights:options.map(el=>el.getBoundingClientRect().height),columns:getComputedStyle(card.querySelector('.managementOptions')).gridTemplateColumns.split(' ').length,descriptions:options.map(el=>({lines:el.querySelector('small').textContent.split('\n').length,whiteSpace:getComputedStyle(el.querySelector('small')).whiteSpace,renderedLines:el.querySelector('small').getBoundingClientRect().height/parseFloat(getComputedStyle(el.querySelector('small')).lineHeight),overflow:el.querySelector('small').scrollWidth>el.querySelector('small').clientWidth+2})),bodyWidth:document.documentElement.scrollWidth,windowWidth:window.innerWidth};
     });
     assert.ok(layout.margin>=15,'Report Builder scope spacing at '+width);
     assert.equal(layout.radius,16);
@@ -297,22 +298,27 @@ try {
     assert.ok(layout.scopeLeftDifference<=1&&layout.scopeRightDifference<=1,'Report edges align with inventory scope at '+width);
     assert.equal(layout.overflow,0,'Report option overflow at '+width);
     assert.ok(layout.weights.every(weight=>weight<=500));
+    assert.equal(layout.columns,width>1250?4:width>600?2:1,'Symmetrical report topic grid at '+width);
+    if(width>600)assert.ok(Math.max(...layout.heights)-Math.min(...layout.heights)<=1,'Equal topic heights at '+width);
+    assert.ok(layout.descriptions.every(item=>item.lines===2&&item.whiteSpace==='pre-line'&&!item.overflow),'Two readable description lines at '+width);
+    if(width>=1440)assert.ok(layout.descriptions.every(item=>item.renderedLines<=2.1),'Two rendered lines at wide desktop '+width);
     assert.ok(layout.bodyWidth<=layout.windowWidth+2,'Report page overflow at '+width);
   }
   await page.getByRole('button',{name:'Open navigation menu',exact:true}).click();
   assert.equal(await page.locator('.idaMobileOpenExport').count(),0,'Mobile demo navigation should not duplicate the banner action');
   await page.getByRole('button',{name:'Close navigation menu',exact:true}).click();
   await page.setViewportSize({width:1440,height:1000});
-  await reportOptions.nth(3).uncheck();
-  assert.equal(await page.locator('.managementDocument .managementSection').count(),6);
+  await reportOptions.nth(7).uncheck();
+  assert.equal(await page.locator('.managementDocument .managementSection').count(),7);
+  assert.equal(await page.locator('.managementDocument').getByRole('heading',{name:'Fleet composition',exact:true}).count(),0);
   await page.getByRole('button',{name:'Select all',exact:true}).click();
-  assert.equal(await page.locator('.managementOptions input:checked').count(),7);
+  assert.equal(await page.locator('.managementOptions input:checked').count(),8);
   await page.getByRole('button',{name:'Clear all',exact:true}).click();
   assert.equal(await page.locator('.managementDocument .managementSection').count(),0);
   assert.equal(await page.getByRole('button',{name:'Download HTML',exact:true}).isEnabled(),false);
   assert.equal(await page.getByRole('button',{name:'Print / Save as PDF',exact:true}).isEnabled(),false);
   await page.getByRole('button',{name:'Select all',exact:true}).click();
-  assert.equal(await page.locator('.managementOptions input:checked').count(),7);
+  assert.equal(await page.locator('.managementOptions input:checked').count(),8);
   assert.equal(await page.locator('.managementDocument .managementSection').count(),await reportOptions.count());
   assert.equal(await page.locator('.managementDocument svg').count(),0);
   const downloadPromise=page.waitForEvent('download');
@@ -320,7 +326,7 @@ try {
   const download=await downloadPromise;
   const downloaded=await readFile(await download.path(),'utf8');
   assert.equal(download.suggestedFilename(),'intune-inventory-assessment.html');
-  assert.ok(downloaded.includes('Endpoint Inventory Assessment')&&downloaded.includes('Synthetic demo inventory')&&downloaded.includes('Corporate ownership'));
+  assert.ok(downloaded.includes('Endpoint Inventory Assessment')&&downloaded.includes('Synthetic demo inventory')&&downloaded.includes('Corporate ownership')&&downloaded.includes('Fleet composition')&&downloaded.includes('Operating system families'));
   assert.ok(!downloaded.includes('managementTopicIcon')&&!downloaded.includes('DEMO-ANDROID-'));
   await page.emulateMedia({media:'print'});
   assert.equal(await page.locator('.managementControls').isVisible(),false);

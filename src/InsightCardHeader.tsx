@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-export type InsightIcon = 'compliance'|'encryption'|'activity'|'certificate'|'integrity'|'clock'|'calendar'|'quality'|'devices'|'phone'|'tablet'|'laptop'|'desktop'|'virtual'|'server'|'unknown'|'manufacturer'|'model'|'user'|'user-unassigned'|'user-personal'|'multiple-devices'|'users'|'ownership'|'os'|'versions'|'signals'|'lifecycle'|'architecture'|'join'|'management'|'storage'|'cellular'|'windows'|'android'|'applemobile'|'macos'|'linux';
+export type InsightIcon = 'compliance'|'encryption'|'activity'|'certificate'|'integrity'|'clock'|'calendar'|'quality'|'devices'|'phone'|'tablet'|'laptop'|'desktop'|'virtual'|'server'|'unknown'|'manufacturer'|'model'|'user'|'user-unassigned'|'user-personal'|'multiple-devices'|'users'|'ownership'|'os'|'versions'|'signals'|'composition'|'lifecycle'|'architecture'|'join'|'management'|'storage'|'cellular'|'windows'|'android'|'applemobile'|'macos'|'linux';
 
 // Android and Linux silhouettes from Simple Icons (CC0 project; individual marks belong to their owners).
 // https://github.com/simple-icons/simple-icons/tree/develop/icons
@@ -33,6 +33,7 @@ const paths: Record<InsightIcon, ReactNode> = {
   os:<><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 22h8m-4-4v4M3 8h18m-12 3v4m6-4v4"/></>,
   versions:<><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17h7m-3.5-3.5v7"/></>,
   signals:<><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5m0 3h.01"/></>,
+  composition:<><path d="M11 3a9 9 0 1 0 10 10H11V3Z"/><path d="M14 3.5A8 8 0 0 1 21.5 10H14V3.5Z"/></>,
   lifecycle:<><path d="M20 8a8 8 0 1 0 0 8m0-12v4h-4"/><path d="M12 8v4l3 2"/></>,
   architecture:<><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></>,
   join:<><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="m9 11 6-4m-6 6 6 4"/></>,

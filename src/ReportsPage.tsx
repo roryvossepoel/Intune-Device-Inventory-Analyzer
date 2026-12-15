@@ -1,19 +1,20 @@
 import { useMemo, useState } from 'react';
 import { InsightGlyph, type InsightIcon } from './InsightCardHeader';
 import { getWindowsIntelligence, windowsReferenceDate } from './deviceIntelligence';
-import { summarizeInventory, primaryUserKey, rawField } from './inventoryIntelligence';
+import { summarizeInventory, primaryUserKey, rawField, platformGroup } from './inventoryIntelligence';
 import type { InventorySummary, FindingId } from './inventoryIntelligence';
 import { buildWindowsLifecycleRows } from './WindowsLifecycle';
+import { hardwareType } from './hardwareClassification';
 import type { Device } from './types';
 
 type Props={devices:Device[];demoMode:boolean;summary?:InventorySummary;assessmentTime?:number;scopeLabel?:string};
 type Measure={label:string;value:string;detail:string};
-type TopicId='executive'|'security'|'servicing'|'hardware'|'hygiene'|'management'|'users';
+type TopicId='executive'|'security'|'servicing'|'hardware'|'hygiene'|'management'|'users'|'fleet';
 type ReportSection={id:TopicId;title:string;description:string;narrative:string;measures:Measure[];action:string;priorities?:{label:string;count:number;action:string}[]};
 const fmt=(n:number)=>n.toLocaleString();
 const percent=(n:number,d:number)=>d?(n/d*100).toFixed(1)+'%':'—';
 const measure=(label:string,value:string,detail:string):Measure=>({label,value,detail});
-const topicIcons:Record<TopicId,InsightIcon>={executive:'signals',security:'compliance',servicing:'lifecycle',hardware:'devices',hygiene:'quality',management:'certificate',users:'users'};
+const topicIcons:Record<TopicId,InsightIcon>={executive:'signals',security:'compliance',servicing:'lifecycle',hardware:'devices',hygiene:'quality',management:'certificate',users:'users',fleet:'composition'};
 const recommendations:Record<FindingId,string>={
  'active-noncompliant':'Review active noncompliant devices and their policy failures.',
  'active-unencrypted':'Validate reported encryption and remediate confirmed gaps.',
@@ -46,35 +47,61 @@ export function buildManagementSections(devices:Device[],s:InventorySummary,asse
  const signal=(id:FindingId)=>s.findings.find(f=>f.id===id)?.deviceIds.length??0;
  const rank={bad:0,warn:1,neutral:2};
  const priorities=s.findings.filter(f=>f.deviceIds.length>0).sort((a,b)=>rank[a.tone]-rank[b.tone]||b.deviceIds.length-a.deviceIds.length).slice(0,3).map(f=>({label:f.label,count:f.deviceIds.length,action:recommendations[f.id]}));
+ // Group platforms and infer form factors exactly as the inventory dashboard does.
+ const platforms=new Map<string,number>(),types=new Map<string,number>();
+ const platformNames:Record<string,string>={windows:'Windows',android:'Android',applemobile:'iOS / iPadOS',macos:'macOS',linux:'Linux',unknown:'Unknown'};
+ for(const device of devices){
+   const platform=platformNames[platformGroup(device.platform)]??'Unknown';
+   const type=hardwareType(device);
+   platforms.set(platform,(platforms.get(platform)??0)+1);
+   types.set(type,(types.get(type)??0)+1);
+ }
+ const platformRows=[...platforms].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+ const knownPlatforms=platformRows.filter(([label])=>label!=='Unknown');
+ const leading=knownPlatforms[0];
+ const typeCount=(type:string)=>types.get(type)??0;
+ const computers=typeCount('Laptop')+typeCount('Desktop');
+ const handhelds=typeCount('Smartphone')+typeCount('Tablet');
+ const otherTypes=[...types].filter(([type])=>!['Laptop','Desktop','Smartphone','Tablet'].includes(type)).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+ const breakdown=(rows:[string,number][])=>rows.map(([label,count])=>label+': '+fmt(count)+' ('+percent(count,total)+')').join(' · ');
  const result:ReportSection[]=[
- {id:'executive',title:'Executive summary',description:'Key figures and priorities',
+ {id:'executive',title:'Executive summary',description:'Key figures at a glance\nPriority findings & actions',
  narrative:total?'Overall compliance is '+percent(s.compliant,total)+' compared with '+percent(s.complianceByActivity.active.compliant,a.active)+' among recently active devices. '+(a.inactive||a.unknown?'Review current protection separately from stale or unreported inventory.':'All registrations have a recent check-in.'):'No devices match the selected inventory scope.',
  measures:[measure('Managed registrations',fmt(total),'Selected scope'),measure('Overall compliance',percent(s.compliant,total),fmt(s.compliant)+' compliant'),measure('Reported encryption',percent(e.encrypted,total),fmt(e.notEncrypted)+' not encrypted · '+fmt(e.unknown)+' unknown'),measure('Recently active',percent(a.active,total),fmt(a.active)+' checked in within 30 days')],
  action:priorities.length?'Focus on the priority findings below. Counts may overlap; validate the underlying devices before making changes.':total?'No prioritized inventory findings were detected. Unknown or unreported attributes do not establish compliance.':'Select a scope with devices before drawing conclusions.',priorities},
- {id:'security',title:'Security & compliance',description:'Protection and active exceptions',
+ {id:'security',title:'Security & compliance',description:'Compliance & encryption\nActive security exceptions',
  narrative:total?fmt(s.complianceByActivity.active.noncompliant)+' recently active devices are noncompliant, compared with '+fmt(s.complianceByActivity.inactive.noncompliant)+' inactive noncompliant registrations. Review current exposure first; reported exceptions do not in themselves establish a vulnerability.':'No devices match the selected inventory scope.',
  measures:[measure('Active compliance',percent(s.complianceByActivity.active.compliant,a.active),fmt(a.active)+' recently active registrations'),measure('Active devices not encrypted',fmt(signal('active-unencrypted')),fmt(e.notEncrypted)+' not encrypted across scope'),measure('Unknown encryption',fmt(e.unknown),'Not counted as encrypted')],
  action:'Prioritize active compliance and confirmed encryption exceptions. Distinguish stale records from current exposure and validate unknown states.'},
- {id:'servicing',title:'Lifecycle & servicing',description:'Windows support and Android patches',
+ {id:'servicing',title:'Lifecycle & servicing',description:'Windows support status\nAndroid patch freshness',
  narrative:[windows.length?fmt(expired)+' Windows registrations map to an expired release and edition family. '+fmt(unknownLifecycle)+' require separate lifecycle review.':'',android.length?fmt(p.old)+' Android registrations report a patch older than 90 days. Patch age is not a vulnerability assessment.':''].filter(Boolean).join(' ')||'No Windows or Android registrations are in the selected scope. The report does not assess vendor support for other platforms.',
  measures:[...(windows.length?[measure('Windows support expired',fmt(expired),percent(expired,windows.length)+' of Windows · '+fmt(unknownLifecycle)+' unknown lifecycle'),measure('Windows behind build reference',fmt(behind),percent(behind,windows.length)+' of Windows · '+fmt(windows.length-behind-current)+' other / unknown / edition review')]:[]),...(android.length?[measure('Android patch over 90 days',fmt(p.old),percent(p.old,android.length)+' of Android · '+fmt(p.unknown)+' unknown patch age')]:[])],
  action:[windows.length?'Review Windows support and servicing gaps. Validate unknown editions. Reference: '+windowsReferenceDate+'.':'',android.length?'Confirm Android patch availability and plan servicing.':''].filter(Boolean).join(' ')||'No Windows or Android servicing recommendation applies to this scope.'},
- {id:'hardware',title:'Hardware & standardization',description:'Model diversity and firmware reporting',
+ {id:'hardware',title:'Hardware & standardization',description:'Model standardization\nWindows BIOS reporting',
  narrative:fmt(knownModels.length)+' distinct known models are reported. The five largest known models represent '+percent(topFive,knownCount)+' of registrations with a known model. Firmware reporting coverage does not establish current firmware status.',
  measures:[measure('Known models',fmt(knownModels.length),fmt(total-knownCount)+' registrations without a known model'),measure('Top-five model share',percent(topFive,knownCount),'Known models only'),...(windows.length?[measure('Windows BIOS reporting',percent(bios,windows.length),fmt(bios)+' Windows registrations')]:[])],
  action:'Assess purchasing and support standards if model diversity adds operational complexity. Validate firmware status using manufacturer references.'},
- {id:'hygiene',title:'Inventory hygiene',description:'Inactive records and data quality',
+ {id:'hygiene',title:'Inventory hygiene',description:'Stale registrations\nDuplicates and data gaps',
  narrative:fmt(a.inactive)+' registrations have not checked in for more than 30 days; '+fmt(a.unknown)+' have an unknown check-in. Matching serials can indicate duplicate registrations but are not proof that a record can be removed.',
  measures:[measure('Inactive over 30 days',percent(a.inactive,total),fmt(a.inactive)+' registrations'),measure('Inactive over 90 days',fmt(s.stale90),'Subset of inactive registrations'),measure('Potential duplicate serials',fmt(signal('duplicate-serial')),'Registrations, not duplicate groups')],
  action:'Reconcile inactive registrations against ownership and device state. Investigate duplicate candidates and data gaps before cleanup.'},
- {id:'management',title:'Management health',description:'Certificates and pending actions',
+ {id:'management',title:'Management health',description:'Certificate expiry status\nPending device actions',
  narrative:fmt(c.expired)+' reported management certificates are expired; '+fmt(c.due30)+' expire within 30 days and '+fmt(c.unknown)+' have unknown expiry.',
  measures:[measure('Expired certificates',fmt(c.expired),'Reported expiry'),measure('Expiring within 30 days',fmt(c.due30),'Not yet expired'),measure('Registration / wipe pending',fmt(signal('approval-pending'))+' / '+fmt(signal('wipe-pending')),'Reported by Intune')],
  action:'Validate certificate renewal and enrollment state. Review pending actions before remediation.'},
- {id:'users',title:'Users & ownership',description:'User coverage and ownership',
+ {id:'users',title:'Users & ownership',description:'Primary user coverage\nDevice ownership mix',
  narrative:'Missing primary users may be normal for shared, dedicated or userless devices. '+fmt(otherOwnership)+(otherOwnership===1?' registration reports':' registrations report')+' unknown or other ownership.',
  measures:[measure('Identified primary users',fmt(s.identifiedUsers),'Unique normalized user keys'),measure('Primary user coverage',percent(users,total),fmt(users)+' assigned · '+fmt(total-users)+' without primary user'),measure('Corporate ownership',percent(corporate,total),fmt(corporate)+' registrations'),measure('Personal ownership',percent(personal,total),fmt(personal)+' registrations')],
- action:'Review missing assignments only where a primary user is expected; avoid treating shared devices as exceptions by default.'}
+ action:'Review missing assignments only where a primary user is expected; avoid treating shared devices as exceptions by default.'},
+ {id:'fleet',title:'Fleet composition',description:'Operating system mix\nDevice type distribution',
+ narrative:(leading?leading[0]+' is the largest reported platform, accounting for '+percent(leading[1],total)+' of the selected registrations.':'No known operating system family is reported in this scope.')+' Laptops and desktops represent '+percent(computers,total)+'; smartphones and tablets represent '+percent(handhelds,total)+'. Device types are inferred from inventory and model information.',
+ measures:[
+   measure('Operating system families',fmt(knownPlatforms.length),breakdown(platformRows)),
+   measure('Laptops & desktops',percent(computers,total),breakdown([['Laptop',typeCount('Laptop')],['Desktop',typeCount('Desktop')]])),
+   measure('Smartphones & tablets',percent(handhelds,total),breakdown([['Smartphone',typeCount('Smartphone')],['Tablet',typeCount('Tablet')]])),
+   ...(otherTypes.length?[measure('Other / unknown device types',percent(total-computers-handhelds,total),breakdown(otherTypes))]:[])
+ ],
+ action:'Use the platform and device mix to plan endpoint support, management capacity and purchasing standards within the selected scope.'+(typeCount('Unknown')?' Validate unclassified devices before using the figures for planning.':'')}
  ];
  return total?result:result.map(section=>({...section,narrative:'No devices match the selected inventory scope.',measures:[],action:'Select a scope with devices before drawing conclusions.',priorities:[]}));
 }

@@ -491,3 +491,37 @@ test('management report distinguishes platform applicability, empty scope and ag
     assert.ok(empty.every(section=>section.measures.length===0&&section.action.includes('Select a scope with devices')));
   } finally {await vite.close()}
 });
+
+test('fleet composition uses selected registrations, groups Apple platforms and keeps unknown form factors explicit', async()=>{
+  const vite=await createServer({server:{middlewareMode:true,ws:false},appType:'custom'});
+  try {
+    const {buildManagementSections,reportMarkup}=await vite.ssrLoadModule('/src/ReportsPage.tsx');
+    const {summarizeInventory}=await vite.ssrLoadModule('/src/inventoryIntelligence.ts');
+    const now=Date.parse('2026-12-15T00:00:00Z');
+    const fixtures=[
+      {platform:'windows',model:'Test laptop',raw:{'Chassis type':'Laptop'}},
+      {platform:'windows',model:'Test desktop',raw:{'Chassis type':'Desktop'}},
+      {platform:'ios',model:'iPhone 16',raw:{}},
+      {platform:'ipados',model:'iPad',raw:{}},
+      {platform:'unknown',model:'Unclassified confidential model',raw:{}}
+    ].map((device,i)=>({...device,id:'private-fleet-'+i,manufacturer:null,lastCheckIn:null,compliance:'Unknown'}));
+    const sections=buildManagementSections(fixtures,summarizeInventory(fixtures,now),now);
+    assert.equal(sections.length,8);
+    const fleet=sections.find(s=>s.id==='fleet'),byLabel=label=>fleet.measures.find(m=>m.label===label);
+    assert.equal(byLabel('Operating system families').value,'2');
+    assert.match(byLabel('Operating system families').detail,/Windows: 2 \(40\.0%\)/);
+    assert.match(byLabel('Operating system families').detail,/iOS \/ iPadOS: 2 \(40\.0%\)/);
+    assert.match(byLabel('Operating system families').detail,/Unknown: 1 \(20\.0%\)/);
+    assert.equal(byLabel('Laptops & desktops').value,'40.0%');
+    assert.equal(byLabel('Smartphones & tablets').value,'40.0%');
+    assert.equal(byLabel('Other / unknown device types').value,'20.0%');
+    assert.match(byLabel('Other / unknown device types').detail,/Unknown: 1/);
+    const appleOnly=fixtures.filter(d=>d.platform==='ios'||d.platform==='ipados');
+    const selected=buildManagementSections(appleOnly,summarizeInventory(appleOnly,now),now).find(s=>s.id==='fleet');
+    assert.equal(selected.measures.find(m=>m.label==='Smartphones & tablets').value,'100.0%');
+    assert.equal(selected.measures.find(m=>m.label==='Operating system families').value,'1');
+    assert.ok(!selected.measures.some(m=>m.label==='Other / unknown device types'));
+    const html=reportMarkup([fleet],'All platforms','Assessment date',true,5);
+    assert.ok(!html.includes('private-fleet-')&&!html.includes('Unclassified confidential model'));
+  } finally {await vite.close()}
+});
