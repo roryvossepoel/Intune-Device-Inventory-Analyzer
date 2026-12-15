@@ -160,7 +160,7 @@
 .productHomeV3 .homeFeatureSection{padding-block:clamp(36px,3.7vw,54px) clamp(44px,4.2vw,64px);margin-bottom:calc(0px - var(--home-section-gap));gap:30px}
 .productHomeV3 .homeFeatureSection::before{background:linear-gradient(180deg,#edf3f8,#eaf1f7)}
 .productHomeV3 .homeFeatureSection>header{max-width:none;text-align:center;justify-self:center}
-.productHomeV3 .homeFeature{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:14px;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
+.productHomeV3 .homeFeature{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:14px;background:linear-gradient(145deg,#fbfdff 0%,#e8f1fb 100%)}
 .productHomeV3 .homeFeatureHead{display:flex;align-items:center;gap:18px}
 .productHomeV3 .homeFeatureHead h3{font-size:19px;font-weight:600;line-height:1.35}
 .productHomeV3 .homeFeatureIcon{flex:0 0 48px;display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:#e1ecfd;color:#245bab;border:1px solid #c5d9f5}
@@ -171,11 +171,9 @@
 .productHomeV3 .homeFeature button{position:static;display:inline-flex;align-items:center;gap:9px;border:0;background:transparent;color:#245bab;font-size:15px;font-weight:600;padding:0;min-height:32px;text-align:left}
 .productHomeV3 .homeFeature button svg{width:18px;height:18px}
 .productHomeV3 .homeFeature button:not(:disabled)::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:1}
-.productHomeV3 .homeFeature:has(button:not(:disabled)):hover{border-color:#b4cbe6;background:#f8fbff;box-shadow:0 10px 24px rgba(24,58,99,.09)}
 .productHomeV3 .homeFeature:has(button:focus-visible){outline:2px solid #3978cc;outline-offset:3px}
 .productHomeV3 .homeFeature button:focus-visible{outline:none}
 .productHomeV3 .homeFeature button:disabled{opacity:.6;cursor:wait}
-@media(prefers-reduced-motion:reduce){.productHomeV3 .homeFeature{transition:none}}
 /* A full-width contrast band without moving the content off the common page grid. */
 .productHomeV3 .homeWorkflowSection{padding-block:clamp(54px,5.2vw,80px);gap:30px}
 .productHomeV3 .homeWorkflowSection::before{background:linear-gradient(120deg,#102b50 0%,#153950 100%)}

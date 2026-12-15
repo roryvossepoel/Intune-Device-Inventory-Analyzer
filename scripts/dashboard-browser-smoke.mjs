@@ -122,6 +122,23 @@ try {
 
   }
   await page.setViewportSize({width:1440,height:1000});
+  // Each product card has one calm, fixed surface. Pointer hover must not repaint or move it.
+  const featureCards=features.locator('.homeFeature');
+  const readFeatureAppearance=card=>card.evaluate(el=>{
+    const pick=target=>{const s=getComputedStyle(target);return {background:s.backgroundImage,backgroundColor:s.backgroundColor,border:s.borderColor,shadow:s.boxShadow,transform:s.transform,color:s.color,decoration:s.textDecorationLine,opacity:s.opacity,transition:s.transitionProperty}};
+    return {card:pick(el),link:pick(el.querySelector('button')),icon:pick(el.querySelector('.homeFeatureIcon')),title:pick(el.querySelector('h3'))};
+  });
+  for(const card of await featureCards.all()){
+    await card.scrollIntoViewIfNeeded();
+    await page.mouse.move(2,2);
+    const rest=await readFeatureAppearance(card);
+    assert.match(rest.card.background,/linear-gradient.*rgb\(251, 253, 255\).*rgb\(232, 241, 251\)/,'Richer static blue-white surface');
+    const cardRect=await card.boundingBox();
+    await page.mouse.move(cardRect.x+cardRect.width/2,cardRect.y+cardRect.height/2);
+    assert.ok(await card.evaluate(el=>el.matches(':hover')),'Pointer is over the actual card');
+    await page.waitForTimeout(250);
+    assert.deepEqual(await readFeatureAppearance(card),rest,'No visible hover change on homepage product card');
+  }
   // Verify a click on the description opens the entire card's destination.
   const bodyPoint=await features.locator('.homeFeature p').nth(1).evaluate(el=>{
     el.scrollIntoView({block:'center'});
