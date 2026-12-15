@@ -36,14 +36,14 @@
 }
 
 /* Distribution rows: shared label/count/percentage treatment and vertical rhythm. */
-.inventoryActivityGrid>.dashboardCard:nth-child(-n+2) .distributionList,
-[data-hardware-summary-grid="true"] .distributionList{
+.inventoryActivityGrid>.dashboardCard:nth-child(-n+2) .distributionList:not(.unifiedDistribution),
+[data-hardware-summary-grid="true"] .distributionList:not(.unifiedDistribution){
   gap:var(--unity-row-gap)!important;
 }
-.inventoryActivityGrid>.dashboardCard:nth-child(-n+2) .distributionList>div,
-.inventoryActivityGrid>.dashboardCard:nth-child(-n+2) .distributionList>button.distributionAction,
-[data-hardware-summary-grid="true"] .distributionList>div,
-[data-hardware-summary-grid="true"] .distributionList>button.distributionAction{
+.inventoryActivityGrid>.dashboardCard:nth-child(-n+2) .distributionList:not(.unifiedDistribution)>div,
+.inventoryActivityGrid>.dashboardCard:nth-child(-n+2) .distributionList:not(.unifiedDistribution)>button.distributionAction,
+[data-hardware-summary-grid="true"] .distributionList:not(.unifiedDistribution)>div,
+[data-hardware-summary-grid="true"] .distributionList:not(.unifiedDistribution)>button.distributionAction{
   grid-template-columns:minmax(0,1fr) auto 52px!important;
   column-gap:10px!important;
   row-gap:6px!important;
@@ -53,26 +53,26 @@
 /* Manufacturers and Models use clickable rows. An older, more specific rule added
    7px top padding to those buttons, making their vertical rhythm visibly looser
    than Device types. Override it at equal/higher specificity. */
-[data-hardware-summary-grid="true"]>.hardwareCardManufacturers .distributionList>button.distributionAction,
-[data-hardware-summary-grid="true"]>.hardwareCardModels .distributionList>button.distributionAction{
+[data-hardware-summary-grid="true"]>.hardwareCardManufacturers .distributionList:not(.unifiedDistribution)>button.distributionAction,
+[data-hardware-summary-grid="true"]>.hardwareCardModels .distributionList:not(.unifiedDistribution)>button.distributionAction{
   padding:0 0 8px!important;
 }
-.inventoryActivityGrid>.dashboardCard:nth-child(-n+2) .distributionList .truncate,
-[data-hardware-summary-grid="true"] .distributionList .truncate{
+.inventoryActivityGrid>.dashboardCard:nth-child(-n+2) .distributionList:not(.unifiedDistribution) .truncate,
+[data-hardware-summary-grid="true"] .distributionList:not(.unifiedDistribution) .truncate{
   font-size:var(--unity-label-size)!important;
   line-height:20px!important;
   font-weight:500!important;
   color:#2c4665!important;
 }
-.inventoryActivityGrid>.dashboardCard:nth-child(-n+2) .distributionList strong,
-[data-hardware-summary-grid="true"] .distributionList strong{
+.inventoryActivityGrid>.dashboardCard:nth-child(-n+2) .distributionList:not(.unifiedDistribution) strong,
+[data-hardware-summary-grid="true"] .distributionList:not(.unifiedDistribution) strong{
   font-size:var(--unity-count-size)!important;
   line-height:20px!important;
   font-weight:700!important;
   color:#0b1f44!important;
 }
-.inventoryActivityGrid>.dashboardCard:nth-child(-n+2) .distributionList small,
-[data-hardware-summary-grid="true"] .distributionList small{
+.inventoryActivityGrid>.dashboardCard:nth-child(-n+2) .distributionList:not(.unifiedDistribution) small,
+[data-hardware-summary-grid="true"] .distributionList:not(.unifiedDistribution) small{
   min-width:52px!important;
   font-size:var(--unity-percent-size)!important;
   line-height:20px!important;
@@ -80,10 +80,10 @@
   text-align:right!important;
   color:#75889f!important;
 }
-.inventoryActivityGrid>.dashboardCard:nth-child(-n+2) .distributionList>div>i,
-.inventoryActivityGrid>.dashboardCard:nth-child(-n+2) .distributionList>button.distributionAction>i,
-[data-hardware-summary-grid="true"] .distributionList>div>i,
-[data-hardware-summary-grid="true"] .distributionList>button.distributionAction>i{
+.inventoryActivityGrid>.dashboardCard:nth-child(-n+2) .distributionList:not(.unifiedDistribution)>div>i,
+.inventoryActivityGrid>.dashboardCard:nth-child(-n+2) .distributionList:not(.unifiedDistribution)>button.distributionAction>i,
+[data-hardware-summary-grid="true"] .distributionList:not(.unifiedDistribution)>div>i,
+[data-hardware-summary-grid="true"] .distributionList:not(.unifiedDistribution)>button.distributionAction>i{
   grid-column:1/-1!important;
   height:6px!important;
   margin-top:0!important;
@@ -204,13 +204,13 @@
   margin:0!important;
 }
 [data-hardware-summary-grid="true"] .hardwareDonutLayout .donut:after{inset:18px!important}
-[data-hardware-summary-grid="true"] .hardwareDonutLayout .distributionList{
+[data-hardware-summary-grid="true"] .hardwareDonutLayout .distributionList:not(.unifiedDistribution){
   width:100%!important;
   max-width:360px!important;
   gap:0!important;
   align-items:stretch!important;
 }
-[data-hardware-summary-grid="true"] .hardwareDonutLayout .distributionList>div{
+[data-hardware-summary-grid="true"] .hardwareDonutLayout .distributionList:not(.unifiedDistribution)>div{
   grid-template-columns:8px minmax(0,1fr) 38px 56px!important;
   column-gap:10px!important;
   row-gap:0!important;
@@ -220,7 +220,7 @@
   padding:11px 0!important;
   border-bottom:1px solid #edf2f7;
 }
-[data-hardware-summary-grid="true"] .hardwareDonutLayout .distributionList>div:last-child{border-bottom:0}
+[data-hardware-summary-grid="true"] .hardwareDonutLayout .distributionList:not(.unifiedDistribution)>div:last-child{border-bottom:0}
 [data-hardware-summary-grid="true"] .hardwareDonutLayout .distributionDot{
   display:block!important;
   grid-column:1!important;
@@ -229,7 +229,7 @@
   height:8px!important;
   margin:0!important;
 }
-[data-hardware-summary-grid="true"] .hardwareDonutLayout .distributionList .truncate{
+[data-hardware-summary-grid="true"] .hardwareDonutLayout .distributionList:not(.unifiedDistribution) .truncate{
   grid-column:2!important;
   grid-row:1!important;
   min-width:0!important;
@@ -237,19 +237,19 @@
   text-overflow:ellipsis!important;
   white-space:nowrap!important;
 }
-[data-hardware-summary-grid="true"] .hardwareDonutLayout .distributionList strong{
+[data-hardware-summary-grid="true"] .hardwareDonutLayout .distributionList:not(.unifiedDistribution) strong{
   grid-column:3!important;
   grid-row:1!important;
   min-width:38px!important;
   text-align:right!important;
 }
-[data-hardware-summary-grid="true"] .hardwareDonutLayout .distributionList small{
+[data-hardware-summary-grid="true"] .hardwareDonutLayout .distributionList:not(.unifiedDistribution) small{
   grid-column:4!important;
   grid-row:1!important;
   min-width:56px!important;
   text-align:right!important;
 }
-[data-hardware-summary-grid="true"] .hardwareDonutLayout .distributionList>div>i{display:none!important}
+[data-hardware-summary-grid="true"] .hardwareDonutLayout .distributionList:not(.unifiedDistribution)>div>i{display:none!important}
 
 @media(max-width:760px){
   .inventoryActivityGrid,
@@ -266,5 +266,5 @@
     row-gap:14px!important;
   }
   [data-hardware-summary-grid="true"] .hardwareDonutLayout .donut{margin:0 auto!important}
-  [data-hardware-summary-grid="true"] .hardwareDonutLayout .distributionList{max-width:none!important}
+  [data-hardware-summary-grid="true"] .hardwareDonutLayout .distributionList:not(.unifiedDistribution){max-width:none!important}
 }
