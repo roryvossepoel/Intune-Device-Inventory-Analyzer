@@ -40,6 +40,11 @@ try {
   const encryptedCounts=(await hero.locator('.homeLegendRow strong').allTextContents()).map(countText);
   assert.equal(encryptedCounts.reduce((sum,n)=>sum+n,0),displayedTotal,'Encryption rows partition the illustrated demo inventory');
   assert.equal(await hero.locator('.homeDonut strong').innerText(),(encryptedCounts[0]/displayedTotal*100).toFixed(1)+'%');
+  const features=page.locator('.homeFeatureSection');
+  assert.equal(await features.getByRole('heading',{level:2}).innerText(),'One inventory. Three perspectives.');
+  assert.deepEqual(await features.locator('h3').allTextContents(),['Dashboard','Device Explorer','Reports']);
+  assert.deepEqual(await features.locator('button').allTextContents(),['Explore dashboard','Explore devices','Explore reports']);
+  assert.equal(await features.locator('ul').count(),0,'Use concise descriptions without duplicate bullet lists');
   for(const width of [1920,1440,1280,1024,1021,1020,961,390,320]){
     await page.setViewportSize({width,height:960});
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
@@ -76,7 +81,48 @@ try {
       assert.ok(layout.brandVisible&&layout.mobileNav&&!layout.brandClipped&&layout.headerHeight===72,'Mobile header is readable: '+JSON.stringify(layout));
     }
     if(width<=390){assert.equal(layout.metrics,2);assert.equal(layout.charts,1);}
+    const featureLayout=await features.evaluate(section=>{
+      const cards=[...section.querySelectorAll('.homeFeature')];
+      const first=cards[0];
+      const iconColors=cards.map(card=>getComputedStyle(card.querySelector('.homeFeatureIcon')).color);
+      const positions=cards.map(card=>({top:card.getBoundingClientRect().top,bottom:card.getBoundingClientRect().bottom,action:card.querySelector('.homeFeatureFooter').getBoundingClientRect().top}));
+      const hero=section.previousElementSibling;
+      const preview=hero.querySelector('.homeEncryption').getBoundingClientRect();
+      return {margin:parseFloat(getComputedStyle(section).marginTop),clearance:section.getBoundingClientRect().top-Math.max(preview.bottom,hero.getBoundingClientRect().bottom),columns:getComputedStyle(section.querySelector('.homeFeatureGrid')).gridTemplateColumns.split(' ').length,colors:iconColors,positions,bodySize:parseFloat(getComputedStyle(first.querySelector('p')).fontSize),titleWeight:getComputedStyle(first.querySelector('h3')).fontWeight,overflow:cards.some(card=>card.scrollWidth>card.clientWidth+2)};
+    });
+    assert.ok(!featureLayout.overflow&&featureLayout.bodySize>=14&&featureLayout.titleWeight==='600','Readable, calm feature cards: '+JSON.stringify(featureLayout));
+    assert.equal(new Set(featureLayout.colors).size,1,'Uniform feature icon palette');
+    assert.ok(featureLayout.margin>=(width<=600?12:width<=1000?22:28)&&featureLayout.clearance>=(width<=600?44:width<=1000?65:85),'Extra space between hero and feature section: '+JSON.stringify(featureLayout));
+    if(width>850){
+      assert.equal(featureLayout.columns,3);
+      assert.ok(featureLayout.positions.every(p=>Math.abs(p.top-featureLayout.positions[0].top)<1&&Math.abs(p.bottom-featureLayout.positions[0].bottom)<1&&Math.abs(p.action-featureLayout.positions[0].action)<1),'Equal height cards and aligned actions');
+    }else assert.equal(featureLayout.columns,1);
+
   }
+  await page.setViewportSize({width:1440,height:1000});
+  // Verify a click on the description opens the entire card's destination.
+  const bodyPoint=await features.locator('.homeFeature p').nth(1).evaluate(el=>{
+    el.scrollIntoView({block:'center'});
+    const r=el.getBoundingClientRect();
+    return {x:r.left+r.width/2,y:r.top+r.height/2};
+  });
+  await page.mouse.click(bodyPoint.x,bodyPoint.y);
+  assert.equal(await page.locator('.mainNav button[aria-current="page"]').innerText(),'Device Explorer');
+  await page.reload();
+  await hero.waitFor();
+  const reportCard=features.getByRole('button',{name:'Explore reports',exact:true});
+  await reportCard.focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  assert.ok(await reportCard.evaluate(el=>el.matches(':focus-visible')&&getComputedStyle(el.closest('.homeFeature')).outlineStyle==='solid'),'Card-level keyboard focus is visible');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('.mainNav button[aria-current="page"]').innerText(),'Reports');
+  await page.reload();
+  await hero.waitFor();
+  await features.getByRole('button',{name:'Explore dashboard',exact:true}).press('Enter');
+  assert.equal(await page.locator('.mainNav button[aria-current="page"]').innerText(),'Dashboard');
+  await page.reload();
+  await hero.waitFor();
   await page.setViewportSize({width:1020,height:1000});
   await page.getByRole('button',{name:'Open navigation menu'}).click();
   const mobileMenu=page.locator('.idaMobileMenuPanel');

@@ -55,12 +55,12 @@ export default function LandingContent({onOpenExport=()=>document.querySelector<
        </div>
      </div>
    </section>
-   <section className="homeSection">
-     <header><h2>One inventory. Three ways to explore it.</h2><p>Start with an overview, investigate individual devices or prepare a management assessment.</p></header>
+   <section className="homeSection homeFeatureSection" aria-labelledby="home-features-heading">
+     <header><h2 id="home-features-heading">One inventory. Three perspectives.</h2></header>
      <div className="homeFeatureGrid">
-       <Feature icon="dashboard" title="Dashboard" text="Understand your device estate and see where attention is needed." bullets={['Compliance, encryption and check-in age','Hardware and operating system distribution','Lifecycle and patch reference signals']} action="Explore dashboard" onClick={onOpenDemo}/>
-       <Feature icon="devices" title="Device Explorer" text="Find the devices behind an inventory signal and inspect their reported attributes." bullets={['Filter by platform, device and inventory properties','Inspect inventory detail on individual devices','Export filtered results']} action="Explore devices" onClick={onOpenDevices}/>
-       <Feature icon="report" title="Reports" text="Turn inventory findings into a concise, management-ready assessment." bullets={['Executive summary and priorities','High-level conclusions and key figures','Download HTML or print to PDF']} action="Explore reports" onClick={onOpenReports}/>
+       <Feature icon="dashboard" title="Dashboard" text="Understand your inventory and identify what needs attention." action="Explore dashboard" onClick={onOpenDemo} disabled={busy}/>
+       <Feature icon="devices" title="Device Explorer" text="Go beyond the numbers and investigate individual devices." action="Explore devices" onClick={onOpenDevices} disabled={busy}/>
+       <Feature icon="report" title="Reports" text="Turn inventory insights into management-ready reports." action="Explore reports" onClick={onOpenReports} disabled={busy}/>
      </div>
    </section>
    <section className="homeSection">
@@ -73,10 +73,16 @@ export default function LandingContent({onOpenExport=()=>document.querySelector<
  </div>;
 }
 function Metric({label,value}:{label:string;value:string}){return <div className="homeMetric"><span>{label}</span><strong>{value}</strong></div>}
-function Feature({icon,title,text,bullets,action,onClick}:{icon:string;title:string;text:string;bullets:string[];action:string;onClick:()=>void}){return <article className="homeFeature"><div className="homeFeatureHead"><span className="homeFeatureIcon"><HomeIcon name={icon}/></span><h3>{title}</h3></div><p>{text}</p><ul>{bullets.map(b=><li key={b}>{b}</li>)}</ul><button type="button" onClick={onClick}>{action} →</button></article>}
+function Feature({icon,title,text,action,onClick,disabled}:{icon:string;title:string;text:string;action:string;onClick:()=>void;disabled:boolean}){
+ return <article className="homeFeature">
+   <div className="homeFeatureHead"><span className="homeFeatureIcon"><HomeIcon name={icon}/></span><h3>{title}</h3></div>
+   <p>{text}</p>
+   <div className="homeFeatureFooter"><button type="button" onClick={onClick} disabled={disabled}>{action}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
+ </article>
+}
 function HomeIcon({name}:{name:string}){
  if(name==='shield')return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 2.9 7.3 7 9 4.1-1.7 7-4.5 7-9V6l-7-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>;
  if(name==='devices')return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="13" height="10" rx="2"/><rect x="16" y="8" width="5" height="11" rx="1.5"/><path d="M7 19h5m-2.5-5v5"/></svg>;
- if(name==='report')return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6zM15 3v4h4M9 12h6m-6 4h6"/></svg>;
+ if(name==='report')return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6zM15 3v4h3M9 17v-3m3 3v-6m3 6v-4"/></svg>;
  return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>;
 }
