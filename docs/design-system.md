@@ -63,7 +63,7 @@ Align sibling card headers, values and comparable rows. Preserve generous breath
 Use consistent outline SVG icons with semantic meaning, a 24 × 24 viewBox and approximately 1.7–1.8 stroke width. Standard card icons render at 24 px inside a 48 px container; headline KPI containers are 48 px with approximately 26 px artwork; findings use 20 px artwork. Keep shape, border radius and baseline alignment consistent within a component family.
 
 - Primary text: #0b1f44. Secondary text: #425b79 or #526b85 on suitable light surfaces.
-- Page surface: #f4f7fb. Cards: subtle vertical gradient from #ffffff to #f8fbff, shared by standard insights, headline KPIs and Attention required. Dashboard card borders: #cddbea. Finding surfaces: #eff4fa with #dce6f0 borders. Interactive hover: #e3eefc with #b4cbe6 borders where applicable. Use subtle shadows to distinguish surfaces, not strong gradients.
+- Page surface: #f4f7fb. Cards: subtle vertical gradient from #ffffff to #f8fbff, shared by standard insights, headline KPIs and Attention required. Dashboard card borders: #cddbea. Finding surfaces: #eff4fa. Inner data, legend, status and finding rows use a very subtle 1 px outline (`rgba(82,107,133,.075)`), allowing the background and chart to lead; semantic status tints are unchanged. Interactive hover: #e3eefc with #b4cbe6 borders where applicable. Use subtle shadows to distinguish surfaces, not strong gradients.
 - Category accents: blue for inventory/compliance/activity, teal for encryption and integrity, violet for certificates. Use soft tinted icon containers. Category color is not a health verdict.
 - Status/chart palette: good #12855c, bad #c74450, warning #bb7c14, neutral #8796a8.
 - Status semantics: green for healthy/confirmed positive status, red for an explicit adverse finding, amber for warning or grace period, gray for unknown/other where appropriate. Never treat missing data as healthy or unhealthy by default.
@@ -130,3 +130,5 @@ Health & Security chart refinements: 9 px status tracks; all visible dashboard d
 - Expandable lists show the total in their toggle and announce the displayed count through the accessible name; remove redundant separate “Showing X of Y” text. Fleet cards include a concise, normal-weight contextual share and count of unknown classifications, with denominators made explicit.
 
 - Do not repeat a single-color status bar's color as a decorative dot beside its label. Align the label and the full-width bar at the shared row inset. Retain the dots where they form a functional legend for donut or multi-segment charts.
+
+- Separate the main card from its content: row outlines are deliberately much softer than the outer card border, with a stronger blue outline and background only for actionable hover/focus feedback. Preserve the existing one-pixel border geometry, gradient, spacing, and all chart colors so no text or bar moves between states.
