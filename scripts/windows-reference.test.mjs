@@ -151,7 +151,7 @@ test('shared CSS reading scale preserves larger and intentionally hidden font si
 test('Windows lifecycle separates edition families and preserves exact device scope', async () => {
   const vite = await createServer({ server: { middlewareMode: true, ws: false }, appType: 'custom' });
   try {
-    const { default: WindowsLifecycle, buildWindowsLifecycleRows } = await vite.ssrLoadModule('/src/WindowsLifecycle.tsx');
+    const { default: WindowsLifecycle, buildWindowsLifecycleRows, sortWindowsLifecycleRows } = await vite.ssrLoadModule('/src/WindowsLifecycle.tsx');
     const { getWindowsIntelligence } = await vite.ssrLoadModule('/src/deviceIntelligence.ts');
     const release=getWindowsIntelligence('10.0.26100.1').release;
     assert.ok(release);
@@ -176,6 +176,19 @@ test('Windows lifecycle separates edition families and preserves exact device sc
     assert.ok(html.includes('>1 release</span>'));
     assert.ok(!html.includes('3 groups'));
     assert.ok(html.includes('class="windowsLifecycleColumns"'));
+    assert.equal((html.match(/class="lifecycleSortHeader(?: lifecycleNumber)?"/g)||[]).length,6);
+    assert.ok(html.includes('End of support: sorted ascending. Sort descending'));
+    assert.ok(html.includes('class="lifecycleField lifecycleDevices"'));
+    assert.deepEqual(sortWindowsLifecycleRows(rows,{field:'endDate',direction:'desc'}).map(r=>r.edition),['Enterprise / Education','Home / Pro','Unknown / specialist']);
+    assert.deepEqual(sortWindowsLifecycleRows(rows,{field:'remaining',direction:'asc'}).map(r=>r.edition),['Home / Pro','Enterprise / Education','Unknown / specialist']);
+    assert.deepEqual(sortWindowsLifecycleRows(rows,{field:'edition',direction:'desc'}).map(r=>r.edition),['Home / Pro','Enterprise / Education','Unknown / specialist']);
+    const varied=[{...rows[0],label:'Windows 11 23H2',deviceIds:['a'],percentage:.1},{...rows[1],label:'Windows 11 25H2',deviceIds:['b','c','d'],percentage:.3},{...rows[2],releaseName:null,deviceIds:['e','f'],percentage:.2}];
+    assert.deepEqual(sortWindowsLifecycleRows(varied,{field:'release',direction:'desc'}).map(r=>r.deviceIds.length),[3,1,2]);
+    for(const field of ['devices','share']){
+      assert.deepEqual(sortWindowsLifecycleRows(varied,{field,direction:'desc'}).map(r=>r.deviceIds.length),[3,2,1]);
+      assert.deepEqual(sortWindowsLifecycleRows(varied,{field,direction:'asc'}).map(r=>r.deviceIds.length),[1,2,3]);
+    }
+    assert.deepEqual(varied.map(r=>r.deviceIds.length),[1,3,2]);
     assert.ok(html.includes('class="lifecycleFieldLabel">Edition</span>'));
     assert.equal((html.match(/<button class="windowsLifecycleRow [^"]+ clickable"/g)||[]).length,3);
     assert.ok(!html.includes('<table'));
