@@ -54,7 +54,7 @@ try {
       const share=utility.querySelector('.idaShareToggle'),shareIcon=share.querySelector('svg');
       const menuToggle=bar.querySelector('.idaMobileMenuToggle');
       const brandLabel=brand.querySelector('strong');
-      return {pageWidth:innerWidth,copyRight:rect('.homeHeroCopy').right,copyBottom:rect('.homeHeroCopy').bottom,previewLeft:rect('.homePreview').left,previewTop:rect('.homePreview').top,previewRight:Math.max(rect('.homePreview').right,rect('.homeEncryption').right),headingLines:Math.round(head.getBoundingClientRect().height/parseFloat(getComputedStyle(head).lineHeight)),metrics:getComputedStyle(root.querySelector('.homeMetrics')).gridTemplateColumns.split(' ').length,charts:getComputedStyle(root.querySelector('.homeChartGrid')).gridTemplateColumns.split(' ').length,weight:getComputedStyle(head).fontWeight,gradient:getComputedStyle(highlight).backgroundImage,gradientWidth:highlight.getBoundingClientRect().width,copyWidth:rect('.homeHeroCopy').width,eyebrowSize:parseFloat(getComputedStyle(root.querySelector('.homeEyebrow')).fontSize),eyebrowPad:getComputedStyle(root.querySelector('.homeEyebrow')).padding,overflow:items.filter(el=>el.scrollWidth>el.clientWidth+2).map(el=>el.className),pageOverflow:document.documentElement.scrollWidth>innerWidth+2,headingOverflow:head.scrollWidth>head.clientWidth+2,navCenter:Math.abs((navRect.left+navRect.right)/2-(barRect.left+barRect.right)/2),navHeight:nav.querySelector('button').getBoundingClientRect().height,faqOnRight:utilRect.left>=navRect.right,brandRight:brandRect.right,navLeft:navRect.left,brandClear:brandRect.right<=navRect.left+1,brandVisible:wordmark.width>0&&wordmark.height>0,brandFont:parseFloat(getComputedStyle(brandLabel).fontSize),logoSize:rectFrom(brand.querySelector('.brandMark')),headerHeight:header.height,navFont:parseFloat(getComputedStyle(nav.querySelector('button')).fontSize),navGap:parseFloat(getComputedStyle(nav).gap),utilHeight:utilRect.height,shareWidth:share.getBoundingClientRect().width,iconWidth:shareIcon.getBoundingClientRect().width,centerSpread:Math.max(centerY(brandRect),centerY(wordmark),centerY(navRect),centerY(utilRect))-Math.min(centerY(brandRect),centerY(wordmark),centerY(navRect),centerY(utilRect)),mobileNav:getComputedStyle(menuToggle).display!=='none'&&menuToggle.getBoundingClientRect().width>0,brandClipped:brandLabel.scrollWidth>brandLabel.clientWidth+2};
+      return {pageWidth:innerWidth,copyRight:rect('.homeHeroCopy').right,copyBottom:rect('.homeHeroCopy').bottom,previewLeft:rect('.homePreview').left,previewTop:rect('.homePreview').top,previewRight:Math.max(rect('.homePreview').right,rect('.homeEncryption').right),headingLines:Math.round(head.getBoundingClientRect().height/parseFloat(getComputedStyle(head).lineHeight)),metrics:getComputedStyle(root.querySelector('.homeMetrics')).gridTemplateColumns.split(' ').length,charts:getComputedStyle(root.querySelector('.homeChartGrid')).gridTemplateColumns.split(' ').length,weight:getComputedStyle(head).fontWeight,gradient:getComputedStyle(highlight).backgroundImage,gradientWidth:highlight.getBoundingClientRect().width,copyWidth:rect('.homeHeroCopy').width,eyebrowSize:parseFloat(getComputedStyle(root.querySelector('.homeEyebrow')).fontSize),eyebrowPad:getComputedStyle(root.querySelector('.homeEyebrow')).padding,overflow:items.filter(el=>el.scrollWidth>el.clientWidth+2).map(el=>el.className),pageOverflow:document.documentElement.scrollWidth>innerWidth+2,headingOverflow:head.scrollWidth>head.clientWidth+2,navCenter:Math.abs((navRect.left+navRect.right)/2-(barRect.left+barRect.right)/2),navHeight:nav.querySelector('button').getBoundingClientRect().height,utilitiesOnRight:utilRect.left>=navRect.right,brandRight:brandRect.right,navLeft:navRect.left,brandClear:brandRect.right<=navRect.left+1,brandVisible:wordmark.width>0&&wordmark.height>0,brandFont:parseFloat(getComputedStyle(brandLabel).fontSize),logoSize:rectFrom(brand.querySelector('.brandMark')),headerHeight:header.height,navFont:parseFloat(getComputedStyle(nav.querySelector('button')).fontSize),navGap:parseFloat(getComputedStyle(nav).gap),utilHeight:utilRect.height,shareWidth:share.getBoundingClientRect().width,iconWidth:shareIcon.getBoundingClientRect().width,centerSpread:Math.max(centerY(brandRect),centerY(wordmark),centerY(navRect),centerY(utilRect))-Math.min(centerY(brandRect),centerY(wordmark),centerY(navRect),centerY(utilRect)),mobileNav:getComputedStyle(menuToggle).display!=='none'&&menuToggle.getBoundingClientRect().width>0,brandClipped:brandLabel.scrollWidth>brandLabel.clientWidth+2};
     });
     assert.equal(layout.weight,'800');
     assert.match(layout.gradient,/linear-gradient\(145deg/);
@@ -65,10 +65,10 @@ try {
       assert.equal(layout.metrics,2,'Two compact borderless headline metrics');
       assert.equal(layout.charts,2,'Donut and versions beside each other');
       assert.equal(layout.headingLines,3,'Three-line desktop title at '+width+': '+JSON.stringify(layout));
-      assert.ok(layout.navCenter<2&&layout.faqOnRight&&layout.navHeight===44,'Centered navigation with FAQ utilities to the right: '+JSON.stringify(layout));
+      assert.ok(layout.navCenter<2&&layout.utilitiesOnRight&&layout.navHeight===44,'Centered navigation with utilities to the right: '+JSON.stringify(layout));
     }else if(width<=1024)assert.ok(layout.copyBottom<=layout.previewTop+1,'Hero stacks at smaller widths');
     if(width>=1021){
-      assert.ok(layout.brandVisible&&layout.brandClear&&layout.faqOnRight&&!layout.mobileNav&&!layout.brandClipped,'Brand/nav/utilities fit: '+JSON.stringify(layout));
+      assert.ok(layout.brandVisible&&layout.brandClear&&layout.utilitiesOnRight&&!layout.mobileNav&&!layout.brandClipped,'Brand/nav/utilities fit: '+JSON.stringify(layout));
       assert.ok(layout.headerHeight===82&&layout.logoSize===35&&layout.navHeight===44&&layout.utilHeight===48&&layout.shareWidth===40&&layout.iconWidth===20&&layout.centerSpread<1.5,'Matched header geometry: '+JSON.stringify(layout));
       assert.ok(layout.brandFont>=17&&layout.navFont>=15.5);
       if(width>=1280)assert.ok(layout.brandFont>=19&&layout.navGap>=18&&layout.navFont>=16.3,'Full desktop header typography');
@@ -82,7 +82,7 @@ try {
   const mobileMenu=page.locator('.idaMobileMenuPanel');
   const mobileShare=mobileMenu.getByRole('button',{name:'Share',exact:true});
   assert.equal(await mobileShare.innerText(),'Share','Keep a visible Share label in the mobile menu');
-  assert.ok(await mobileMenu.getByRole('button',{name:'FAQ',exact:true}).isVisible());
+  assert.ok(await mobileMenu.getByRole('navigation',{name:'Mobile navigation'}).getByRole('button',{name:'FAQ',exact:true}).isVisible());
   await page.getByRole('button',{name:'Close navigation menu'}).click();
   await page.setViewportSize({width:1440,height:1000});
   const desktopShare=page.locator('.idaHeaderUtilities').getByRole('button',{name:'Share',exact:true});
@@ -91,8 +91,33 @@ try {
   assert.ok(await page.getByRole('menu',{name:'Share Intune Device Inventory Analyzer'}).isVisible());
   await page.keyboard.press('Escape');
   assert.equal(await desktopShare.getAttribute('aria-expanded'),'false');
-  assert.deepEqual(await page.locator('.mainNav button').allTextContents(),['Dashboard','Device Explorer','Reports']);
-  assert.ok(await page.locator('.idaHeaderUtilities').getByRole('button',{name:'FAQ',exact:true}).isVisible());
+  assert.deepEqual(await page.locator('.mainNav button').allTextContents(),['Dashboard','Device Explorer','Reports','FAQ']);
+  assert.ok(await page.locator('.mainNav').getByRole('button',{name:'FAQ',exact:true}).isVisible());
+  assert.equal(await page.locator('.idaHeaderUtilities').getByRole('button',{name:'FAQ',exact:true}).count(),0);
+  await page.locator('.mainNav').getByRole('button',{name:'FAQ',exact:true}).click();
+  assert.equal(await page.locator('.mainNav button[aria-current="page"]').innerText(),'FAQ');
+  assert.ok(await page.getByRole('heading',{name:'Frequently asked questions',exact:true}).isVisible());
+  assert.equal(await page.locator('.faqPage details').count(),0,'FAQ answers are not collapsed');
+  const faqArticles=page.locator('.faqEntry');
+  const faqArticleCount=await faqArticles.count();
+  assert.ok(faqArticleCount>=15);
+  assert.ok(await page.getByText('The loaded inventory is held in memory.',{exact:false}).isVisible());
+  const faqSearch=page.getByRole('searchbox',{name:'Search frequently asked questions'});
+  await faqSearch.fill('ZIP');
+  assert.ok(await page.getByRole('heading',{name:'Which files can I open?',exact:true}).isVisible());
+  assert.ok(await faqArticles.count()<faqArticleCount);
+  await faqSearch.fill('zzzz-no-faq-match');
+  assert.ok(await page.getByRole('heading',{name:'No matching questions',exact:true}).isVisible());
+  await page.getByRole('button',{name:'Clear FAQ search',exact:true}).click();
+  assert.equal(await faqArticles.count(),faqArticleCount);
+  await page.setViewportSize({width:390,height:850});
+  assert.ok(await faqSearch.isVisible());
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'FAQ fits mobile viewport');
+  await page.getByRole('button',{name:'Open navigation menu'}).click();
+  assert.equal(await page.locator('.idaMobileMenuPanel nav button[aria-current="page"]').innerText(),'FAQ');
+  await page.getByRole('button',{name:'Close navigation menu'}).click();
+  await page.setViewportSize({width:1440,height:1000});
+  await page.locator('.topbar .brand').click();
   await page.getByRole('button',{name:'Explore demo inventory',exact:true}).click();
   const iphone=page.locator('.appleFamilyVersionCard').filter({has:page.getByRole('heading',{name:'iPhone versions',exact:true})});
   const ipad=page.locator('.appleFamilyVersionCard').filter({has:page.getByRole('heading',{name:'iPad versions',exact:true})});
@@ -106,7 +131,7 @@ try {
   assert.equal(status.textDecoration,'none');
   assert.equal(await page.locator('.idaHeaderOpen').count(),0,'Demo dashboard should have only the banner import action');
   assert.ok(await page.getByRole('button',{name:'Open your own export',exact:true}).isVisible());
-  await page.locator('.idaHeaderUtilities').getByRole('button',{name:'FAQ',exact:true}).click();
+  await page.locator('.mainNav').getByRole('button',{name:'FAQ',exact:true}).click();
   for(const width of [1280,1024,1021]){
     await page.setViewportSize({width,height:960});
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));

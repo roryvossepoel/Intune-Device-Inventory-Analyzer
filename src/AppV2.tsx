@@ -137,7 +137,7 @@ export default function AppV2(){
     {key:'checkin',label:'Last check-in',value:d=>d.lastCheckIn||'',render:d=><time dateTime={d.lastCheckIn||undefined} title={d.lastCheckIn||undefined}>{formatDateTime(d.lastCheckIn)}</time>}
   ];
 
-  const nav:[Exclude<View,'faq'>,string][]=[['overview','Dashboard'],['devices','Device Explorer'],['reports','Reports']];
+  const nav:[View,string][]=[['overview','Dashboard'],['devices','Device Explorer'],['reports','Reports'],['faq','FAQ']];
   const overviewTitle=activePlatform?`${dashboardPlatformLabel(activePlatform)} dashboard`:'Inventory dashboard';
   const overviewDescription=`Health, composition, lifecycle and management insights across ${formatNumber(base.length)} devices in the selected scope.`;
   const pageTitle=view==='overview'?overviewTitle:view==='devices'?'Device Explorer':view==='reports'?'Reports':'FAQ';
@@ -148,10 +148,9 @@ export default function AppV2(){
   return <div className="app">
     <header className={`topbar ${!data||view==='faq'?'publicTopbar':''}`}><div className="topbarInner">
       <button className="brand" onClick={goHome}><span className="brandMark">ID</span><span><strong>Intune Device Inventory</strong><small>Analyzer</small></span></button>
-      <nav className={`mainNav ${!data?'publicNav':''}`} aria-label="Main navigation">{nav.map(([id,label])=><button key={id} className={view===id&&data?'active':''} aria-current={view===id&&data?'page':undefined} onClick={()=>navigate(id)}>{label}</button>)}</nav>
+      <nav className={`mainNav ${!data?'publicNav':''}`} aria-label="Main navigation">{nav.map(([id,label])=><button key={id} className={view===id&&(data||id==='faq')?'active':''} aria-current={view===id&&(data||id==='faq')?'page':undefined} onClick={()=>navigate(id)}>{label}</button>)}</nav>
       <div className="idaHeaderRight">
         <div className="idaHeaderUtilities">
-          <button type="button" className={view==='faq'?'active':''} aria-current={view==='faq'?'page':undefined} onClick={()=>navigate('faq')}>FAQ</button>
           <ShareMenu iconOnly/>
           <a className="idaGithubButton" href="https://github.com/roryvossepoel/Intune-Device-Inventory-Analyzer" target="_blank" rel="noreferrer" aria-label="Open GitHub repository" title="GitHub"><GithubIcon/></a>
         </div>

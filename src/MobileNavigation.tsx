@@ -8,10 +8,11 @@ type Props = {
   onOpenExport?: () => void;
 };
 
-const primaryItems: { id: Destination; label: string; icon: 'dashboard' | 'devices' | 'reports' }[] = [
+const primaryItems: { id: Destination; label: string; icon: 'dashboard' | 'devices' | 'reports' | 'faq' }[] = [
   { id: 'overview', label: 'Dashboard', icon: 'dashboard' },
   { id: 'devices', label: 'Device Explorer', icon: 'devices' },
   { id: 'reports', label: 'Reports', icon: 'reports' },
+  { id: 'faq', label: 'FAQ', icon: 'faq' },
 ];
 
 export default function MobileNavigation({ activeView, onNavigate, onOpenExport }: Props) {
@@ -117,16 +118,6 @@ export default function MobileNavigation({ activeView, onNavigate, onOpenExport 
         </>}
         <div className="idaMobileMenuSectionLabel">More</div>
         <div className="idaMobileMenuUtilities">
-          <button
-            type="button"
-            className="idaMobileMenuLink"
-            aria-current={activeView === 'faq' ? 'page' : undefined}
-            onClick={() => choose('faq')}
-          >
-            <MobileNavIcon name="faq" />
-            <span>FAQ</span>
-            <NavChevron />
-          </button>
 
           <ShareMenu />
 
