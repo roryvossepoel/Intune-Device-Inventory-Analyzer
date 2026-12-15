@@ -122,6 +122,15 @@ test('health cards present full status labels, zero compromised and explicit unk
     assert.ok(html.includes('Management certificates'));
     assert.ok(html.includes('healthCardIcon'));
     assert.ok(html.includes('Unknown means the status was not established'));
+    const bars = [...html.matchAll(/<div class="healthStatusRows withBars">([\s\S]*?)<\/div>/g)];
+    assert.equal(bars.length, 2);
+    for (const [,markup] of bars) {
+      assert.ok(markup.includes('healthStatusTrack'));
+      assert.ok(!markup.includes('healthStatusDot'));
+    }
+    const donutLegends = [...html.matchAll(/<div class="healthStatusRows">([\s\S]*?)<\/div>/g)];
+    assert.equal(donutLegends.length, 2);
+    assert.ok(donutLegends.every(([,markup]) => markup.includes('healthStatusDot')));
   } finally { await vite.close(); }
 });
 
