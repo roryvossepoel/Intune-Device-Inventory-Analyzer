@@ -416,7 +416,7 @@
 .inventoryDashboard .healthKpi>div{min-width:0;flex:1}
 .inventoryDashboard .healthKpi>div>strong{margin:4px 0!important}
 .inventoryDashboard .healthKpi>div>small{display:block;line-height:1.4!important}
-.inventoryDashboard .healthKpi .healthIcon{width:48px;height:48px;flex:0 0 48px;border-radius:12px}
+.inventoryDashboard .healthKpi .healthIcon{width:48px;height:48px;flex:0 0 48px;border-radius:12px;align-self:center}
 .workspace .inventoryScopeBar{padding:16px 22px!important;gap:18px!important;align-items:center}
 .inventoryDashboard .inventoryAttentionPanel{padding:28px!important;border-radius:16px;background:var(--dash-card-surface);border:1px solid var(--dash-border);box-shadow:var(--dash-card-shadow)}
 .inventoryDashboard .inventoryAttentionPanel>header{margin-bottom:24px!important}
@@ -444,14 +444,13 @@
 .inventoryDashboard .healthKpi>div>small,.inventoryAttentionPanel p,.inventoryAttentionPanel header>span,.healthStatusPercent,.healthCardNote,.healthActivityLegend{color:#425b79!important}
 
 /* Topic accents are independent from data severity; card inset and icon gap are separate. */
-.inventoryDashboard .healthKpis>.healthKpi.blue{border-color:#bed4f2!important}
-.inventoryDashboard .healthKpis>.healthKpi.warn{border-color:#e4cfaa!important}
-.inventoryDashboard .healthKpis>.healthKpi.good{border-color:#b9ddca!important}
-.inventoryDashboard .healthKpis>.healthKpi.bad{border-color:#e7bcc2!important}
-.inventoryDashboard .healthKpi.blue .healthIcon{color:#205ab9;background:#dce9ff;border-color:#bcd3f9}
-.inventoryDashboard .healthKpi.warn .healthIcon{color:#975d08;background:#ffedc8;border-color:#e9cf99}
-.inventoryDashboard .healthKpi.good .healthIcon{color:#0b7750;background:#d9f1e4;border-color:#b7dfc8}
-.inventoryDashboard .healthKpi.bad .healthIcon{color:#a92d3b;background:#fbe2e6;border-color:#e9b9c1}
+/* KPI tone is data driven, unlike the topic-based accents on insight headers. */
+.inventoryDashboard .healthKpis>.healthKpi.blue{border-color:#b0c9eb!important;--kpi-icon-ink:#194f9b;--kpi-icon-start:#d7e7ff;--kpi-icon-end:#bdd6ff;--kpi-icon-border:#a9c5ee}
+.inventoryDashboard .healthKpis>.healthKpi.warn{border-color:#dfc28e!important;--kpi-icon-ink:#8a5207;--kpi-icon-start:#fff0ce;--kpi-icon-end:#ffdda0;--kpi-icon-border:#e1bc78}
+.inventoryDashboard .healthKpis>.healthKpi.good{border-color:#aad4bd!important;--kpi-icon-ink:#0a6d48;--kpi-icon-start:#dff5e8;--kpi-icon-end:#bde8d1;--kpi-icon-border:#a5d6b7}
+.inventoryDashboard .healthKpis>.healthKpi.bad{border-color:#e4aeb9!important;--kpi-icon-ink:#9b2939;--kpi-icon-start:#ffe8ec;--kpi-icon-end:#f9cbd2;--kpi-icon-border:#e8a7b3}
+.inventoryDashboard .healthKpis>.healthKpi.neutral{border-color:#cdd7e3!important;--kpi-icon-ink:#4d647c;--kpi-icon-start:#eff3f7;--kpi-icon-end:#dfe7ef;--kpi-icon-border:#c8d3df}
+.inventoryDashboard .healthKpis>.healthKpi .healthIcon{color:var(--kpi-icon-ink);background:linear-gradient(145deg,var(--kpi-icon-start),var(--kpi-icon-end));border-color:var(--kpi-icon-border)}
 .healthCardIcon{color:#245bab;background:#e1ecfd;border-color:#c5d9f5}
 .healthCardIcon[data-icon="encryption"],.healthCardIcon[data-icon="integrity"]{color:#08766a;background:#d9f1e8;border-color:#bde3d5}
 .healthCardIcon[data-icon="activity"]{color:#3565b1;background:#e8f0fd;border-color:#d3e2f8}

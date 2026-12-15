@@ -21,6 +21,40 @@ try {
   const iphone=page.locator('.appleFamilyVersionCard').filter({has:page.getByRole('heading',{name:'iPhone versions',exact:true})});
   const ipad=page.locator('.appleFamilyVersionCard').filter({has:page.getByRole('heading',{name:'iPad versions',exact:true})});
   await iphone.waitFor();
+  const kpis=page.locator('.healthKpis>.healthKpi');
+  const kpiStyle=()=>kpis.evaluateAll(cards=>cards.map(card=>{
+    const icon=card.querySelector('.healthIcon');
+    const cardRect=card.getBoundingClientRect(),iconRect=icon.getBoundingClientRect();
+    const cardStyle=getComputedStyle(card),iconStyle=getComputedStyle(icon);
+    return {tone:card.className.split(' ').at(-1),centered:Math.abs((cardRect.top+cardRect.height/2)-(iconRect.top+iconRect.height/2))<1.5,border:cardStyle.borderTopColor,iconColor:iconStyle.color,iconBg:iconStyle.backgroundImage,overflow:card.scrollWidth>card.clientWidth+2};
+  }));
+  const assertKpiGeometry=styles=>{assert.equal(styles.length,4);assert.ok(styles.every(s=>s.centered&&!s.overflow&&s.iconBg.startsWith('linear-gradient')))};
+  const normalKpis=await kpiStyle();
+  assertKpiGeometry(normalKpis);
+  assert.deepEqual(normalKpis.map(s=>s.tone),['blue','warn','warn','warn']);
+  assert.notEqual(normalKpis[0].border,normalKpis[1].border);
+  const scopeActivity=page.getByRole('combobox',{name:'Activity',exact:true});
+  await scopeActivity.selectOption('active');
+  await page.waitForFunction(()=>document.querySelector('.healthKpis>.healthKpi:last-child')?.classList.contains('good'));
+  const activeKpis=await kpiStyle();
+  assertKpiGeometry(activeKpis);
+  assert.notEqual(activeKpis[3].border,normalKpis[3].border);
+  assert.notEqual(activeKpis[3].iconColor,normalKpis[3].iconColor);
+  assert.notEqual(activeKpis[3].iconBg,normalKpis[3].iconBg);
+  assert.equal(activeKpis[0].border,normalKpis[0].border);
+  await scopeActivity.selectOption('unknown');
+  await page.waitForFunction(()=>document.querySelector('.healthKpis>.healthKpi:last-child')?.classList.contains('neutral'));
+  const unknownKpis=await kpiStyle();
+  assertKpiGeometry(unknownKpis);
+  assert.notEqual(unknownKpis[3].border,activeKpis[3].border);
+  assert.notEqual(unknownKpis[3].iconBg,activeKpis[3].iconBg);
+  await scopeActivity.selectOption('all');
+  await iphone.waitFor();
+  await page.waitForFunction(()=>document.querySelector('.healthKpis>.healthKpi:last-child')?.classList.contains('warn'));
+  for(const width of [1920,1280,390,1440]){
+    await page.setViewportSize({width,height:1000});
+    assertKpiGeometry(await kpiStyle());
+  }
   assert.equal(await iphone.locator('.distributionAction').count(),5);
   assert.equal(await ipad.locator('.distributionAction').count(),5);
   const audit=await page.locator('.inventoryDashboard').evaluate(root=>{
