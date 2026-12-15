@@ -28,5 +28,5 @@ export function compareVersionValues(a:string|null|undefined,b:string|null|undef
 }
 
 export function isVersionColumn(key:string){
-  return key==='os'||(/^raw:/i.test(key)&&/(version|build|revision|\bubr\b)/i.test(key.slice(4))&&!/date|time/i.test(key.slice(4)));
+  return key==='os'||(/^raw:/i.test(key)&&/(version|build|revision|\bubr\b)/i.test(key.slice(4))&&!/(?:^|[\s_-])(?:date|time)(?:$|[\s_-])|(?:build|version|revision)(?:date|time)/i.test(key.slice(4)));
 }
