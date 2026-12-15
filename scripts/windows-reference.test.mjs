@@ -151,7 +151,7 @@ test('shared CSS reading scale preserves larger and intentionally hidden font si
 test('Windows lifecycle separates edition families and preserves exact device scope', async () => {
   const vite = await createServer({ server: { middlewareMode: true, ws: false }, appType: 'custom' });
   try {
-    const { buildWindowsLifecycleRows } = await vite.ssrLoadModule('/src/WindowsLifecycle.tsx');
+    const { default: WindowsLifecycle, buildWindowsLifecycleRows } = await vite.ssrLoadModule('/src/WindowsLifecycle.tsx');
     const { getWindowsIntelligence } = await vite.ssrLoadModule('/src/deviceIntelligence.ts');
     const release=getWindowsIntelligence('10.0.26100.1').release;
     assert.ok(release);
@@ -167,6 +167,19 @@ test('Windows lifecycle separates edition families and preserves exact device sc
     assert.deepEqual(rows.find(r=>r.edition==='Unknown / specialist').deviceIds,['u']);
     assert.equal(rows.find(r=>r.edition==='Unknown / specialist').tone,'unknown');
     assert.equal(rows.reduce((n,r)=>n+r.deviceIds.length,0),3);
+    const devices=[
+      {id:'p',osVersion:'10.0.26100.1',raw:{SkuFamily:'Professional'}},
+      {id:'e',osVersion:'10.0.26100.1',raw:{SkuFamily:'Enterprise'}},
+      {id:'u',osVersion:'10.0.26100.1',raw:{}}
+    ];
+    const html=renderToStaticMarkup(createElement(WindowsLifecycle,{devices,assessmentTime:date,onInspect:()=>{}}));
+    assert.ok(html.includes('>1 release</span>'));
+    assert.ok(!html.includes('3 groups'));
+    assert.ok(html.includes('scope="col">Edition</th>'));
+    assert.equal((html.match(/class="lifecycleRelease windowsLifecycleAction"/g)||[]).length,3);
+    assert.ok(html.includes('class="lifecycleRemaining">Expired</span>'));
+    const withUnmapped=renderToStaticMarkup(createElement(WindowsLifecycle,{devices:[...devices,{id:'x',osVersion:'10.0.99999.1',raw:{}}],assessmentTime:date}));
+    assert.ok(withUnmapped.includes('>1 mapped release</span>'));
   } finally { await vite.close(); }
 });
 
