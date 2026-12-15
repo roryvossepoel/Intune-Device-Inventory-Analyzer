@@ -43,9 +43,11 @@ The PostCSS rule in `vite.config.ts` enforces a 14 px floor for common CSS font-
 | Attention group gap | 26 px |
 | Attention item padding | 15 px vertical / 18 px horizontal |
 | Attention item gap | 12 px |
-| Interactive status row padding | 10 px vertical / 12–14 px horizontal; narrower donut legends may use 8 px horizontally |
+| Interactive status row padding | 10 px vertical / 12 px horizontal |
 | Distribution and signal row gap | 8 px |
-| Distribution and signal row inset | 10 px vertical / 12 px horizontal; donut legends 10 px / 8 px |
+| Single-line legend or signal row height | 42 px minimum; wrap when necessary |
+| Donut-to-legend gap | 18 px |
+| Distribution and signal row inset | 10 px vertical / 12 px horizontal |
 | Scope bar padding | 16 px vertical / 22 px horizontal |
 | Standard card radius | 16 px |
 | Interactive finding radius | 12 px |
@@ -107,11 +109,11 @@ Reuse the shared styling and components before adding rules. Consolidate legacy 
 
 Documentation does not replace testing. Preview deployment success alone is not visual approval.
 
-Health & Security chart refinements: 9 px status tracks, 160 px donuts on wide viewports (1600 px and above), 146 px at regular sizes and compact variants as before. Preserve the semantic amber grace-period category in both overall and activity-group compliance. Group counts must partition their own denominator exactly. Card footnotes should clarify the denominator or interpretation rather than repeat Attention required findings.
+Health & Security chart refinements: 9 px status tracks; all visible dashboard donuts share a 160 px diameter on wide viewports (1600 px and above) and 146 px at other sizes. Preserve the semantic amber grace-period category in both overall and activity-group compliance. Group counts must partition their own denominator exactly. Card footnotes should clarify the denominator or interpretation rather than repeat Attention required findings.
 
 ### Dashboard, homepage, navigation and management reports
 
-- Use the shared dashboard header contract throughout. Reflow distributions into a label, count and percentage on one line with a 9 px track below; wrap long labels rather than shrinking text. Neutral composition bars use blue; warning, expired, unknown and positive status bars use semantic colors. Donut legends match the donut segments and use a side-by-side layout only when card width allows it.
+- Use the shared dashboard header contract throughout. Reflow distributions into a label, count and percentage on one line with a 9 px track below; wrap long labels rather than shrinking text. Neutral composition bars use blue; warning, expired, unknown and positive status bars use semantic colors. Every visible donut is centered above its full-width legend, including wide cards; label, count and percentage align in shared columns. Do not convert approved Windows composition bars into donuts.
 - Let card height follow real content and use adaptive one-, two- and three-column grids. Avoid oversized empty platforms/cards. Manufacturer and model cards initially show five entries and expose the actual full list with a native accessible toggle.
 - Windows release lifecycle partitions the selected registrations by reported edition family and assessment date; unknown and specialist editions remain unknown. Drill-through selects the exact group of device IDs, not every edition from the release.
 - The homepage uses a readable hero, accurately labeled demo summary and equal entry points for the Dashboard, Device Explorer and Reports. Feature cards follow the shared surface, 24 px inset and 20 px gap. The desktop menu is 82 px high with 16 px navigation labels (15 px at intermediate widths).
@@ -120,6 +122,9 @@ Health & Security chart refinements: 9 px status tracks, 160 px donuts on wide v
 
 - A single responsive card-gap token controls both axes and the space between sibling card grids: 20 px at regular desktop widths, 24 px on wide desktop (1600 px and above), 16 px on mobile. Compact mobile KPI cards retain their 12 px gap. Do not mix 16 px group gaps with 20 px card gaps at desktop widths.
 
-- Distribution and signal row surfaces must retain the shared `--dash-content-row-inset` (10 px vertical / 12 px horizontal on desktop, 10 px all around on mobile). The entire row and bar must sit inside that inset. True donut legends use the compact `--dash-legend-row-inset`; Windows composition bars use the standard inset. Legacy flat bar selectors must exclude `.unifiedDistribution` to prevent zero padding or shorter tracks from overriding the shared contract.
+- Distribution and signal row surfaces must retain the shared `--dash-content-row-inset` (10 px vertical / 12 px horizontal on desktop, 10 px all around on mobile). The entire row and bar must sit inside that inset. Donut legends now use the same inset as other single-line status rows; Windows composition bars retain the standard bar-row rhythm. Legacy flat bar selectors must exclude `.unifiedDistribution` to prevent zero padding or shorter tracks from overriding the shared contract.
 
 - Shared OS-version sort selects use a native accessible select with a 14 px outline chevron inset 11 px from the right and 34 px reserved for the indicator; preserve visible focus and clear spacing around the button.
+
+- Prefer short, informative one-line card subtitles at desktop sizes so header and data-row starts align. Allow natural wrapping on small screens rather than truncating or reducing the type size. Keep qualifying context in a normal-weight footnote where needed.
+- Expandable lists show the total in their toggle and announce the displayed count through the accessible name; remove redundant separate “Showing X of Y” text. Fleet cards include a concise, normal-weight contextual share and count of unknown classifications, with denominators made explicit.
