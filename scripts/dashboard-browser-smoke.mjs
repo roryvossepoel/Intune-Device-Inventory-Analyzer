@@ -45,6 +45,10 @@ try {
   assert.deepEqual(await features.locator('h3').allTextContents(),['Dashboard','Device Explorer','Reports']);
   assert.deepEqual(await features.locator('button').allTextContents(),['Explore dashboard','Explore devices','Explore reports']);
   assert.equal(await features.locator('ul').count(),0,'Use concise descriptions without duplicate bullet lists');
+  const workflow=page.locator('.homeWorkflowSection');
+  assert.equal(await workflow.getByRole('heading',{level:2}).innerText(),'From export to insight.');
+  assert.deepEqual(await workflow.locator('ol>li h3').allTextContents(),['Export','Open locally','Explore','Report']);
+  assert.equal(await workflow.locator('button').count(),0,'Workflow describes steps without duplicate actions');
   for(const width of [1920,1440,1280,1024,1021,1020,961,390,320]){
     await page.setViewportSize({width,height:960});
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
@@ -97,6 +101,17 @@ try {
       assert.equal(featureLayout.columns,3);
       assert.ok(featureLayout.positions.every(p=>Math.abs(p.top-featureLayout.positions[0].top)<1&&Math.abs(p.bottom-featureLayout.positions[0].bottom)<1&&Math.abs(p.action-featureLayout.positions[0].action)<1),'Equal height cards and aligned actions');
     }else assert.equal(featureLayout.columns,1);
+    const workflowLayout=await workflow.evaluate(section=>{
+      const background=getComputedStyle(section,'::before');
+      const cards=[...section.querySelectorAll('.homeStep')];
+      const heading=section.querySelector('h2');
+      return {color:background.backgroundImage,backgroundWidth:parseFloat(background.width),viewport:innerWidth,headingColor:getComputedStyle(heading).color,headingAlign:getComputedStyle(heading).textAlign,columns:getComputedStyle(section.querySelector('ol')).gridTemplateColumns.split(' ').length,padding:parseFloat(getComputedStyle(section).paddingTop),cardBackground:getComputedStyle(cards[0]).backgroundImage,overflow:cards.some(card=>card.scrollWidth>card.clientWidth+2),minText:Math.min(...cards.map(card=>parseFloat(getComputedStyle(card.querySelector('p')).fontSize)))};
+    });
+    assert.match(workflowLayout.color,/linear-gradient.*rgb\(16, 43, 80\)/,'Dark blue workflow band');
+    assert.ok(Math.abs(workflowLayout.backgroundWidth-workflowLayout.viewport)<2&&workflowLayout.headingColor==='rgb(247, 251, 255)'&&workflowLayout.headingAlign==='center'&&!workflowLayout.overflow&&workflowLayout.minText>=14,'Full-width readable contrast section: '+JSON.stringify(workflowLayout));
+    assert.match(workflowLayout.cardBackground,/rgb\(255, 255, 255\)/,'White workflow cards');
+    assert.equal(workflowLayout.columns,width>1100?4:width>600?2:1);
+    assert.ok(workflowLayout.padding>=(width<=600?42:54),'Generous inset in contrast band');
 
   }
   await page.setViewportSize({width:1440,height:1000});

@@ -4,10 +4,10 @@ type Props={onOpenExport?:()=>void;onOpenDemo?:()=>void;onOpenDevices?:()=>void;
 const fmt=(n:number)=>n.toLocaleString('en-US');
 const pct=(n:number)=>n.toFixed(1)+'%';
 const steps=[
-  ['Export','Create a native device inventory export in Microsoft Intune.'],
-  ['Open locally','Read the CSV or ZIP export directly in your browser.'],
-  ['Explore','Use dashboard cards and Device Explorer to investigate the signals.'],
-  ['Report','Select management topics, review the conclusions and save the assessment.']
+  ['Export','Export your device inventory from the Microsoft Intune admin center.'],
+  ['Open locally','Open the CSV or ZIP file. Your inventory is processed directly in your browser.'],
+  ['Explore','Review inventory insights and investigate the devices behind the numbers.'],
+  ['Report','Create a management assessment and save it as HTML or PDF.']
 ];
 export default function LandingContent({onOpenExport=()=>document.querySelector<HTMLInputElement>('input[type="file"]')?.click(),onOpenDemo=()=>document.querySelector<HTMLButtonElement>('.mainNav button')?.click(),onOpenDevices=()=>document.querySelectorAll<HTMLButtonElement>('.mainNav button')[1]?.click(),onOpenReports=()=>document.querySelectorAll<HTMLButtonElement>('.mainNav button')[2]?.click(),busy=false,error=null}:Props={}){
  const p=demoPreviewStats;
@@ -63,9 +63,9 @@ export default function LandingContent({onOpenExport=()=>document.querySelector<
        <Feature icon="report" title="Reports" text="Turn inventory insights into management-ready reports." action="Explore reports" onClick={onOpenReports} disabled={busy}/>
      </div>
    </section>
-   <section className="homeSection">
-     <header><h2>From export to insight.</h2><p>No data pipeline or tenant connection required.</p></header>
-     <div className="homeWorkflowGrid">{steps.map(([title,text],i)=><article className="homeStep" key={title}><span>Step {i+1}</span><h3>{title}</h3><p>{text}</p></article>)}</div>
+   <section className="homeSection homeWorkflowSection" aria-labelledby="home-workflow-heading">
+     <header><h2 id="home-workflow-heading">From export to insight.</h2><p>No data pipeline or tenant connection required.</p></header>
+     <ol className="homeWorkflowGrid">{steps.map(([title,text],i)=><li className="homeStep" key={title}><span>Step {i+1}</span><h3>{title}</h3><p>{text}</p></li>)}</ol>
    </section>
    <section className="homePrivacy">
      <span className="homeFeatureIcon"><HomeIcon name="shield"/></span><div><h3>Your inventory stays in your browser.</h3><p>Files are processed locally. The analyzer does not upload inventory data to a backend. Review the demo without importing your own data.</p></div>
