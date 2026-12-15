@@ -181,10 +181,15 @@
 .osVersionSortGlobal select{
   height:34px!important;
   min-width:110px!important;
-  padding:0 24px 0 9px!important;
+  padding:0 34px 0 12px!important;
   border-color:#e0e7ef!important;
   border-radius:7px!important;
-  background:rgba(255,255,255,.72)!important;
+  appearance:none;
+  background-color:rgba(255,255,255,.72)!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%2360758c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;
+  background-position:right 11px center!important;
+  background-size:14px 14px!important;
+  background-repeat:no-repeat!important;
   color:#60758c!important;
   font-size:14px!important;
   font-weight:500!important;
@@ -192,7 +197,7 @@
 }
 .osVersionSortGlobal select:hover{
   border-color:#cbd7e3!important;
-  background:#fff!important;
+  background-color:#fff!important;
 }
 .osVersionSortGlobal select:focus-visible{
   border-color:#9cbddc!important;
