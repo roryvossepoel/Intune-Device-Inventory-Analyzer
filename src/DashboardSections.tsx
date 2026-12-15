@@ -173,8 +173,6 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
   const appleVersions=countValues(apple.map(d=>clean(d.osVersion)));
   const macosVersions=countValues(macos.map(d=>clean(d.osVersion)));
   const linuxVersions=countValues(linux.map(d=>clean(d.osVersion)));
-  const applePhoneVersions=countValues(apple.filter(d=>appleDeviceFamily(d)==='iPhone').map(d=>clean(d.osVersion))).sort((a,b)=>compareVersion(b[0],a[0]));
-  const appleTabletVersions=countValues(apple.filter(d=>appleDeviceFamily(d)==='iPad').map(d=>clean(d.osVersion))).sort((a,b)=>compareVersion(b[0],a[0]));
   const macPosition=versionPositionRows(macosVersions);
 
   const windowsSkus=countValues(windows.map(sku));
@@ -291,8 +289,7 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
 
     {apple.length>0&&<DashboardSection icon="lifecycle" title="iOS / iPadOS" subtitle={`${fmt(apple.length)} Apple mobile devices · versions, hardware and management.`} className="platformCategory platformCategory-applemobile">
       <div className="extendedInsightGrid twoInsightGrid">
-        <PlatformCard className="osVersionCard" platform="applemobile" title="iOS/iPadOS versions" icon="applemobile" subtitle={`${fmt(apple.length)} devices · ${appleVersions.length} version${appleVersions.length===1?'':'s'}`}><Distribution rows={appleVersions} total={apple.length} limit={appleVersions.length} onClick={label=>drill('osVersion','OS version',label)}/></PlatformCard>
-        <PlatformCard platform="applemobile" className="familyVersionCard" title="Versions by device family" icon="devices" subtitle="Observed versions only"><p className="dashboardListNote">iPhone · {fmt(applePhoneVersions.reduce((n,[,v])=>n+v,0))} devices</p><Distribution rows={applePhoneVersions} total={applePhoneVersions.reduce((n,[,v])=>n+v,0)}/><p className="dashboardListNote">iPad · {fmt(appleTabletVersions.reduce((n,[,v])=>n+v,0))} devices</p><Distribution rows={appleTabletVersions} total={appleTabletVersions.reduce((n,[,v])=>n+v,0)}/><p className="dashboardListNote">Observed versions are not a vendor support assessment.</p></PlatformCard>
+        <AppleFamilyVersionCards devices={apple} onInspect={onInspect}/>
         {hasKnownRows(appleFamilies)&&<PlatformCard platform="applemobile" title="Device family" icon="devices" subtitle="iPhone and iPad distribution"><div className="hardwareDonutLayout"><Donut total={apple.length} items={appleFamilies} center={fmt(apple.length)} label="devices"/><Distribution rows={appleFamilies} total={apple.length} onClick={label=>drill('appleDeviceFamily','Device family',label)}/></div></PlatformCard>}
         {hasKnownRows(appleCellular)&&<PlatformCard platform="applemobile" title="Cellular capability" icon="cellular" subtitle="Reported cellular support"><div className="hardwareDonutLayout"><Donut total={apple.length} items={appleCellular} center={fmt(apple.length)} label="devices"/><Distribution rows={appleCellular} total={apple.length}/></div></PlatformCard>}
         {hasKnownRows(appleSupervision)&&<PlatformCard platform="applemobile" title="Supervision" icon="compliance" subtitle="Reported Intune supervision"><Distribution rows={appleSupervision} total={apple.length}/></PlatformCard>}
@@ -320,6 +317,37 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
 
 function Card({title,subtitle,icon,children,tone,className=''}:{title:string;subtitle:string;icon:InsightIcon;children:React.ReactNode;tone?:SecurityTone;className?:string}){return <article className={`dashboardCard extendedInsightCard standardInsightCard${tone?` tone-${tone}`:''}${className?` ${className}`:''}`}><InsightCardHeader title={title} subtitle={subtitle} icon={icon} className="dashboardCardHead insightCardHead"/>{children}</article>}
 function PlatformCard({platform,title,subtitle,icon,children,className=''}:{platform:string;title:string;subtitle:string;icon:InsightIcon;children:React.ReactNode;className?:string}){return <article className={`dashboardCard extendedInsightCard standardInsightCard platformSpecificCard${className?` ${className}`:''}`}><InsightCardHeader title={title} subtitle={subtitle} icon={icon} platform={platformKey(platform)} className="dashboardCardHead insightCardHead"/>{children}</article>}
+/** Partition Apple mobile registrations by hardware family and reported version.
+ *  Normalise only the generic iOS/iPadOS display prefix, never the device scope. */
+export function buildAppleFamilyVersionGroups(devices:Device[]){
+  const families=['iPhone','iPad','Unknown'] as const;
+  return families.map(family=>{
+    const members=devices.filter(device=>appleDeviceFamily(device)===family);
+    const versions=new Map<string,string[]>();
+    for(const device of members){
+      const raw=clean(device.osVersion);
+      const label=family==='Unknown'?raw:raw.replace(/^iOS\s*\/\s*iPadOS(?=\s|$)/i,family==='iPhone'?'iOS':'iPadOS');
+      const ids=versions.get(label)??[];ids.push(device.id);versions.set(label,ids);
+    }
+    const rows=[...versions.entries()].sort((a,b)=>compareVersion(b[0],a[0]));
+    return {family,total:members.length,versions:rows};
+  }).filter(group=>group.total>0);
+}
+
+export function AppleFamilyVersionCards({devices,onInspect}:{devices:Device[];onInspect:(selection:HealthSelection)=>void}){
+  return <>{buildAppleFamilyVersionGroups(devices).map(group=>{
+    const {family,total,versions}=group;
+    const rows:Row[]=versions.map(([label,ids])=>[label,ids.length]);
+    const knownVersions=versionCount(rows);
+    const title=family==='Unknown'?'Unknown family versions':family+' versions';
+    const icon:InsightIcon=family==='iPhone'?'phone':family==='iPad'?'tablet':'devices';
+    const scopeLabel=family==='Unknown'?'devices with an unknown family':family+' devices';
+    return <PlatformCard key={family} className="osVersionCard appleFamilyVersionCard" platform="applemobile" title={title} icon={icon} subtitle={`${fmt(total)} devices · ${knownVersions} reported version${knownVersions===1?'':'s'}`}>
+      <Distribution rows={rows} total={total} limit={rows.length} onClick={label=>onInspect({label:(family==='Unknown'?'Unknown Apple device family':family)+' · '+label,detail:'Apple mobile version',deviceIds:versions.find(([version])=>version===label)?.[1]??[]})}/>
+      <p className="dashboardListNote">Share of {fmt(total)} {scopeLabel}. Not a support assessment.</p>
+    </PlatformCard>
+  })}</>;
+}
 const storageTone=(label:string)=>label==='Unknown'?'#8796a8':label==='< 10% free'?'#c74450':label==='10–20% free'?'#bb7c14':'#12855c';
 function Distribution({rows,total,onClick,limit=8,showZero=false,colorFor}:{rows:Row[];total:number;onClick?:(label:string)=>void;limit?:number;showZero?:boolean;colorFor?:(label:string)=>string}){
   const visible=rows.map(([label,n],index)=>({label,n,index})).filter(row=>showZero||row.n>0).slice(0,limit);

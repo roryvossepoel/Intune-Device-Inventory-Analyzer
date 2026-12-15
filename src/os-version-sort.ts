@@ -132,7 +132,8 @@ function enhanceCard(card:HTMLElement,sort:SectionSortState){
   let state:CardState|null|undefined=cardStates.get(card);
   const current=[...card.querySelectorAll<HTMLElement>('.distributionList > *')];
   const hasFresh=current.some(row=>!row.dataset.osSortGenerated);
-  if(!state||hasFresh&&!state.records.every(record=>current.includes(record.element)))state=capture(card);
+  const recordsChanged=state?.platform!=='windows'&&state&&(current.length!==state.records.length||state.records.some(record=>!current.includes(record.element)||record.label!==labelOf(record.element)||record.count!==countOf(record.element)));
+  if(!state||recordsChanged||hasFresh&&!state.records.every(record=>current.includes(record.element)))state=capture(card);
   if(!state)return;
   if(state.platform==='windows')renderWindows(card,state,sort);else renderStandard(state,sort);
 }
@@ -268,11 +269,11 @@ function apply(){
   const dashboard=document.querySelector<HTMLElement>('.inventoryDashboard');
   if(dashboard)normalizePercentageText(dashboard);
   document.querySelectorAll<HTMLElement>('.dashboardCategory.platformCategory').forEach(section=>{
-    const card=section.querySelector<HTMLElement>('.osVersionCard');
-    if(!card)return;
+    const cards=section.querySelectorAll<HTMLElement>('.osVersionCard');
+    if(!cards.length)return;
     const sort=stateFor(section);
     addControl(section,sort);
-    enhanceCard(card,sort);
+    cards.forEach(card=>enhanceCard(card,sort));
     updateControl(section,sort);
   });
   bindWindowsDrillThrough();

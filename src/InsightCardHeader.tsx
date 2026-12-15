@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-export type InsightIcon = 'compliance'|'encryption'|'activity'|'certificate'|'integrity'|'clock'|'calendar'|'quality'|'devices'|'manufacturer'|'model'|'user'|'users'|'ownership'|'os'|'versions'|'signals'|'lifecycle'|'architecture'|'join'|'management'|'storage'|'cellular'|'windows'|'android'|'applemobile'|'macos'|'linux';
+export type InsightIcon = 'compliance'|'encryption'|'activity'|'certificate'|'integrity'|'clock'|'calendar'|'quality'|'devices'|'phone'|'tablet'|'manufacturer'|'model'|'user'|'users'|'ownership'|'os'|'versions'|'signals'|'lifecycle'|'architecture'|'join'|'management'|'storage'|'cellular'|'windows'|'android'|'applemobile'|'macos'|'linux';
 
 const paths: Record<InsightIcon, ReactNode> = {
   compliance:<><path d="M12 3 5 6v5c0 4.5 2.9 7.3 7 9 4.1-1.7 7-4.5 7-9V6l-7-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></>,
@@ -12,6 +12,8 @@ const paths: Record<InsightIcon, ReactNode> = {
   calendar:<><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16M12 13v5m-2.5-2.5h5"/></>,
   quality:<><ellipse cx="11" cy="5" rx="7" ry="3"/><path d="M4 5v12c0 2 3 3 7 3M4 11c0 2 3 3 7 3s7-1 7-3V5m-4 12 2 2 5-5"/></>,
   devices:<><rect x="2.5" y="4" width="14" height="11" rx="2"/><path d="M6 19h6m-3-4v4"/><rect x="17" y="8" width="5" height="12" rx="1.5"/></>,
+  phone:<><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10 18h4"/></>,
+  tablet:<><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M10 18h4"/></>,
   manufacturer:<><path d="M3 21V10l6-4v5l6-4v5l6-4v13H3Z"/><path d="M7 16h2m3 0h2m3 0h1"/></>,
   model:<><rect x="3" y="4" width="13" height="10" rx="2"/><path d="M6 18h6m-3-4v4M17 10h3l2 2v3l-5 5-4-4 4-6Z"/></>,
   user:<><circle cx="10" cy="7" r="3"/><path d="M4 20v-2a6 6 0 0 1 12 0v2m1-11 2 2 3-4"/></>,

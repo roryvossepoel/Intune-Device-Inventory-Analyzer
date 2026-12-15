@@ -276,3 +276,41 @@ test('dashboard fleet cards have useful notes and no duplicate list-count paragr
     await vite.close();
   }
 });
+
+test('Apple mobile versions partition family and version without double counting', async () => {
+  const vite = await createServer({ server: { middlewareMode: true, ws: false }, appType: 'custom' });
+  try {
+    const { buildAppleFamilyVersionGroups, AppleFamilyVersionCards } = await vite.ssrLoadModule('/src/DashboardSections.tsx');
+    const { appleDeviceFamily } = await vite.ssrLoadModule('/src/hardwareClassification.ts');
+    const make=(id,model,osVersion,platform='ios')=>({id,model,osVersion,platform,sourceOS:'iOS/iPadOS',raw:{}});
+    const devices=[
+      make('p1','iPhone','iOS/iPadOS 27.2'),
+      make('p2','iPhone','iOS/iPadOS 27.2'),
+      make('p3','iPhone','iOS/iPadOS 27.3'),
+      make('t1','iPad','iOS/iPadOS 27.2','ipados'),
+      make('t2','iPad',null,'ipados'),
+      make('u1',null,'iOS/iPadOS 27.2')
+    ];
+    assert.equal(appleDeviceFamily(devices[5]),'Unknown');
+    const groups=buildAppleFamilyVersionGroups(devices);
+    assert.deepEqual(groups.map(({family,total})=>[family,total]),[['iPhone',3],['iPad',2],['Unknown',1]]);
+    assert.deepEqual(groups[0].versions,[['iOS 27.3',['p3']],['iOS 27.2',['p1','p2']]]);
+    assert.deepEqual(groups[1].versions,[['iPadOS 27.2',['t1']],['Unknown',['t2']]]);
+    assert.deepEqual(groups[2].versions,[['iOS/iPadOS 27.2',['u1']]]);
+    assert.deepEqual(groups.flatMap(g=>g.versions.flatMap(([,ids])=>ids)).sort(),devices.map(d=>d.id).sort());
+    const html=renderToStaticMarkup(createElement(AppleFamilyVersionCards,{devices,onInspect:()=>{}}));
+    assert.ok(html.includes('iPhone versions'));
+    assert.ok(html.includes('iPad versions'));
+    assert.ok(html.includes('Unknown family versions'));
+    assert.ok(html.includes('iOS 27.2'));
+    assert.ok(html.includes('iPadOS 27.2'));
+    assert.ok(!html.includes('Versions by device family'));
+    assert.equal((html.match(/class="distributionAction"/g)||[]).length,5);
+    assert.ok(html.includes('Share of 3 iPhone devices'));
+    assert.ok(html.includes('Share of 2 iPad devices'));
+    const many=Array.from({length:10},(_,i)=>make('phone'+i,'iPhone','iOS/iPadOS 27.'+i));
+    const manyHtml=renderToStaticMarkup(createElement(AppleFamilyVersionCards,{devices:many,onInspect:()=>{}}));
+    assert.equal((manyHtml.match(/class="distributionAction"/g)||[]).length,10);
+    assert.ok(!manyHtml.includes('iPad versions'));
+  } finally { await vite.close(); }
+});
