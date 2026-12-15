@@ -18,10 +18,53 @@ try {
   const errors=[];
   page.on('pageerror',error=>{errors.push(error.message);console.error(error)});
   await page.goto(url);
+  const hero=page.locator('.productHomeV3 .homeHero');
+  await hero.waitFor();
+  assert.match(await hero.locator('h1').innerText(),/Your Intune inventory\.\s*From data to decisions\./);
+  assert.equal(await hero.locator('.homeMetric').count(),4);
+  assert.equal(await hero.locator('.homeDonut').count(),1);
+  assert.equal(await hero.locator('.homeLegendRow').count(),3);
+  assert.ok(await hero.locator('.homeBar').count()<=3);
+  const countText=value=>Number(value.replace(/[^0-9]/g,''));
+  const displayedTotal=countText(await hero.locator('.homeMetric strong').first().innerText());
+  const encryptedCounts=(await hero.locator('.homeLegendRow strong').allTextContents()).map(countText);
+  assert.equal(encryptedCounts.reduce((sum,n)=>sum+n,0),displayedTotal,'Encryption rows partition the illustrated demo inventory');
+  assert.equal(await hero.locator('.homeDonut strong').innerText(),(encryptedCounts[0]/displayedTotal*100).toFixed(1)+'%');
+  for(const width of [1920,1440,1280,1024,390,320]){
+    await page.setViewportSize({width,height:960});
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const layout=await hero.evaluate(root=>{
+      const rect=selector=>root.querySelector(selector).getBoundingClientRect();
+      const head=root.querySelector('h1'),highlight=root.querySelector('h1 em');
+      const items=[...root.querySelectorAll('.homeMetric,.homeChart,.homeLegendRow,.homeBar,.homeAction')];
+      const nav=document.querySelector('.mainNav'),utility=document.querySelector('.idaHeaderUtilities'),bar=document.querySelector('.topbarInner');
+      const navRect=nav.getBoundingClientRect(),barRect=bar.getBoundingClientRect();
+      return {pageWidth:innerWidth,copyRight:rect('.homeHeroCopy').right,copyBottom:rect('.homeHeroCopy').bottom,previewLeft:rect('.homePreview').left,previewTop:rect('.homePreview').top,previewRight:rect('.homePreview').right,metrics:getComputedStyle(root.querySelector('.homeMetrics')).gridTemplateColumns.split(' ').length,charts:getComputedStyle(root.querySelector('.homeChartGrid')).gridTemplateColumns.split(' ').length,weight:getComputedStyle(head).fontWeight,gradient:getComputedStyle(highlight).backgroundImage,overflow:items.filter(el=>el.scrollWidth>el.clientWidth+2).map(el=>el.className),pageOverflow:document.documentElement.scrollWidth>innerWidth+2,headingOverflow:head.scrollWidth>head.clientWidth+2,navCenter:Math.abs((navRect.left+navRect.right)/2-(barRect.left+barRect.right)/2),navHeight:nav.querySelector('button').getBoundingClientRect().height,faqOnRight:utility.getBoundingClientRect().left>=navRect.right};
+    });
+    assert.equal(layout.weight,'800');
+    assert.match(layout.gradient,/linear-gradient/);
+    assert.ok(!layout.pageOverflow&&!layout.headingOverflow&&!layout.overflow.length&&layout.previewRight<=width+2,'Hero responsive overflow at '+width+': '+JSON.stringify(layout));
+    if(width>=1280){
+      assert.ok(layout.copyRight<=layout.previewLeft+1,'Hero remains a two-column layout');
+      assert.equal(layout.metrics,4,'Four compact KPIs on desktop');
+      assert.equal(layout.charts,2,'Donut and versions beside each other');
+      assert.ok(layout.navCenter<2&&layout.faqOnRight&&layout.navHeight===44,'Centered navigation with FAQ utilities to the right: '+JSON.stringify(layout));
+    }else if(width<=1024)assert.ok(layout.copyBottom<=layout.previewTop+1,'Hero stacks at smaller widths');
+    if(width<=390){assert.equal(layout.metrics,2);assert.equal(layout.charts,1);}
+  }
+  await page.setViewportSize({width:1440,height:1000});
+  assert.deepEqual(await page.locator('.mainNav button').allTextContents(),['Dashboard','Device Explorer','Reports']);
+  assert.ok(await page.locator('.idaHeaderUtilities').getByRole('button',{name:'FAQ',exact:true}).isVisible());
   await page.getByRole('button',{name:'Explore demo inventory',exact:true}).click();
   const iphone=page.locator('.appleFamilyVersionCard').filter({has:page.getByRole('heading',{name:'iPhone versions',exact:true})});
   const ipad=page.locator('.appleFamilyVersionCard').filter({has:page.getByRole('heading',{name:'iPad versions',exact:true})});
   await iphone.waitFor();
+  const activeNav=page.locator('.mainNav button[aria-current="page"]');
+  assert.equal(await activeNav.innerText(),'Dashboard');
+  const status=await activeNav.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,underline:getComputedStyle(el,'::after').content,textDecoration:getComputedStyle(el).textDecorationLine}));
+  assert.equal(status.bg,'rgb(229, 239, 251)');
+  assert.equal(status.underline,'none');
+  assert.equal(status.textDecoration,'none');
   assert.equal(await page.locator('.idaHeaderOpen').count(),0,'Demo dashboard should have only the banner import action');
   assert.ok(await page.getByRole('button',{name:'Open your own export',exact:true}).isVisible());
   const kpis=page.locator('.healthKpis>.healthKpi');

@@ -148,14 +148,16 @@ export default function AppV2(){
   return <div className="app">
     <header className={`topbar ${!data||view==='faq'?'publicTopbar':''}`}><div className="topbarInner">
       <button className="brand" onClick={goHome}><span className="brandMark">ID</span><span><strong>Intune Device Inventory</strong><small>Analyzer</small></span></button>
-      <nav className={`mainNav ${!data?'publicNav':''}`}>{nav.map(([id,label])=><button key={id} className={view===id&&data?'active':''} aria-current={view===id&&data?'page':undefined} onClick={()=>navigate(id)}>{label}</button>)}</nav>
-      <div className="idaHeaderUtilities">
-        <button type="button" className={view==='faq'?'active':''} onClick={()=>navigate('faq')}>FAQ</button>
-        <ShareMenu/>
-        <a className="idaGithubButton" href="https://github.com/roryvossepoel/Intune-Device-Inventory-Analyzer" target="_blank" rel="noreferrer" aria-label="Open GitHub repository" title="GitHub"><GithubIcon/></a>
+      <nav className={`mainNav ${!data?'publicNav':''}`} aria-label="Main navigation">{nav.map(([id,label])=><button key={id} className={view===id&&data?'active':''} aria-current={view===id&&data?'page':undefined} onClick={()=>navigate(id)}>{label}</button>)}</nav>
+      <div className="idaHeaderRight">
+        <div className="idaHeaderUtilities">
+          <button type="button" className={view==='faq'?'active':''} aria-current={view==='faq'?'page':undefined} onClick={()=>navigate('faq')}>FAQ</button>
+          <ShareMenu/>
+          <a className="idaGithubButton" href="https://github.com/roryvossepoel/Intune-Device-Inventory-Analyzer" target="_blank" rel="noreferrer" aria-label="Open GitHub repository" title="GitHub"><GithubIcon/></a>
+        </div>
+        {showHeaderOpen&&<button className="primarySmall idaHeaderOpen" onClick={()=>input.current?.click()}>Open export</button>}
       </div>
       <MobileNavigation activeView={view==='faq'?'faq':data?view:'home'} onNavigate={navigate} onOpenExport={showHeaderOpen?()=>input.current?.click():undefined}/>
-      {showHeaderOpen&&<button className="primarySmall idaHeaderOpen" onClick={()=>input.current?.click()}>Open export</button>}
       <input ref={input} hidden type="file" accept=".zip,.csv" onChange={event=>open(event.target.files?.[0])}/>
     </div></header>
 
