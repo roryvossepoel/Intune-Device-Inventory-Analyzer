@@ -211,7 +211,7 @@ test('management report uses aggregate conclusions and escapes scope labels', as
     const html=reportMarkup(sections,'<script>invalid</script>','Assessment date',true,1);
     assert.ok(html.includes('Recommended focus')&&html.includes('Priority findings')&&html.includes('DEMO DATA'));
     assert.ok(!html.includes('<script>')&&!html.includes('secret-device-id')&&!html.includes('secret-model-name'));
-    assert.ok(!html.includes('Top manufacturers'));
+    assert.ok(!html.includes('Top manufacturers')&&!html.includes('<svg'));
   } finally { await vite.close(); }
 });
 
@@ -352,6 +352,10 @@ test('dashboard chart types, legend colors and shared expansion follow the prese
     assert.ok(!fragmentation.includes('distributionDot')&&!fragmentation.includes('class="donut"'));
     const bios=cards.find(card=>card.includes('<h2>BIOS inventory</h2>'));
     assert.ok(bios&&!bios.includes('distributionLabelWithIcon'));
+    const identityCards=cards.filter(card=>card.includes('distributionLabelWithIcon')).map(card=>card.match(/<h2>([^<]+)<\/h2>/)?.[1]).sort();
+    assert.deepEqual(identityCards,['Device family','Device types','Devices per user','Models','OS breakdown','Ownership','Ownership','Primary user coverage','Version fragmentation'].sort());
+    const manufacturers=cards.find(card=>card.includes('<h2>Manufacturers</h2>'));
+    assert.ok(manufacturers&&!manufacturers.includes('distributionLabelWithIcon')&&manufacturers.includes('Apple')&&!manufacturers.includes('distributionDot'));
     for(const card of cards.filter(card=>/<h2>(Device family|Cellular capability|Supervision|Storage availability)<\/h2>/.test(card))){
       assert.ok(card.includes('unifiedDistribution'));
       assert.ok(!card.includes('distributionDot'));
@@ -365,10 +369,10 @@ test('dashboard chart types, legend colors and shared expansion follow the prese
   } finally { await vite.close(); }
 });
 
-test('fleet identity markers use registered hardware type and local maker marks', async () => {
+test('fleet identity markers use registered hardware type and shared device glyphs', async () => {
   const vite=await createServer({server:{middlewareMode:true,ws:false},appType:'custom'});
   try {
-    const { classifyFleetModelTypes, manufacturerRowIcon }=await vite.ssrLoadModule('/src/DashboardSections.tsx');
+    const { classifyFleetModelTypes }=await vite.ssrLoadModule('/src/DashboardSections.tsx');
     const { createDemoInventory }=await vite.ssrLoadModule('/src/demoData.ts');
     const { hardwareType }=await vite.ssrLoadModule('/src/hardwareClassification.ts');
     const devices=createDemoInventory().devices;
@@ -383,21 +387,11 @@ test('fleet identity markers use registered hardware type and local maker marks'
     assert.equal(classifyFleetModelTypes(conflicting).modelTypes.get('Shared model'),'Mixed / uncertain');
     assert.equal(classifyFleetModelTypes([make('')]).modelTypes.get('Shared model'),'Unknown');
     assert.equal(classifyFleetModelTypes([make('Laptop'),make('')]).modelTypes.get('Shared model'),'Laptop');
-    assert.equal(manufacturerRowIcon('Dell Inc.'),'brand-dell');
-    assert.equal(manufacturerRowIcon('Microsoft Corporation'),'brand-microsoft');
-    assert.equal(manufacturerRowIcon('Hewlett-Packard'),'brand-hp');
-    assert.equal(manufacturerRowIcon('Unknown'),'unknown');
-    assert.equal(manufacturerRowIcon('Unmapped vendor'),'manufacturer');
-    const {InsightGlyph}=await vite.ssrLoadModule('/src/InsightCardHeader.tsx');
-    for(const brand of ['apple','dell','hp','lenovo','samsung','google','motorola','xiaomi']){
-      const mark=renderToStaticMarkup(createElement(InsightGlyph,{icon:'brand-'+brand}));
-      assert.ok(mark.includes('fill="currentColor"')&&mark.includes('stroke="none"'),brand);
-      assert.ok(mark.includes('preserveAspectRatio="xMidYMid meet"'),brand);
+    const {InsightGlyph,deviceTypeGlyph}=await vite.ssrLoadModule('/src/InsightCardHeader.tsx');
+    for(const [type,icon] of [['Laptop','laptop'],['Desktop','desktop'],['Smartphone','phone'],['Tablet','tablet'],['Virtual','virtual'],['Server','server'],['Mixed / uncertain','devices'],['Unknown','unknown']]){
+      assert.equal(deviceTypeGlyph(type),icon);
+      assert.ok(renderToStaticMarkup(createElement(InsightGlyph,{icon})).includes('viewBox="0 0 24 24"'));
     }
-    assert.ok(renderToStaticMarkup(createElement(InsightGlyph,{icon:'brand-lenovo'})).includes('viewBox="0 7.5 24 9"'));
-    assert.ok(renderToStaticMarkup(createElement(InsightGlyph,{icon:'brand-samsung'})).includes('viewBox="0 9.5 24 5"'));
-    const makers=[...new Set(devices.map(d=>d.manufacturer).filter(Boolean))];
-    for(const maker of makers)assert.ok(manufacturerRowIcon(maker).startsWith('brand-'),maker);
   } finally {await vite.close()}
 });
 
@@ -409,5 +403,30 @@ test('user and ownership rows use semantic local icons without changing the char
     assert.deepEqual(['Primary user assigned','No primary user','Unknown'].map(primaryUserRowIcon),['user','user-unassigned','unknown']);
     assert.deepEqual(['1 device','2 devices','3 devices','4 devices','5+ devices'].map(userDensityRowIcon),['desktop','devices','multiple-devices','multiple-devices','multiple-devices']);
     assert.deepEqual(['Corporate','Personal',' Unknown ','Other'].map(ownershipRowIcon),['ownership','user-personal','unknown','unknown']);
+  } finally {await vite.close()}
+});
+
+test('version ordering compares variable-width Windows build and revision components across labels and raw columns', async () => {
+  const vite=await createServer({server:{middlewareMode:true,ws:false},appType:'custom'});
+  try {
+    const {compareVersionValues,parseWindowsBuild,isVersionColumn}=await vite.ssrLoadModule('/src/versionOrdering.ts');
+    const {getWindowsIntelligence}=await vite.ssrLoadModule('/src/deviceIntelligence.ts');
+    const {sortVersionRows}=await vite.ssrLoadModule('/src/DashboardSections.tsx');
+    const ordered=['26100','Windows 11 24H2 · build 10.0.26100.9999','10.0.26100.10000','26100.10001','10.0.26100.100000','10.0.26200.12'];
+    const values=[ordered[3],ordered[5],ordered[0],ordered[2],ordered[4],ordered[1],'Unknown'];
+    assert.deepEqual([...values].sort(compareVersionValues),[...ordered,'Unknown']);
+    assert.deepEqual([...values].sort((a,b)=>compareVersionValues(a,b,'desc')),[...ordered].reverse().concat('Unknown'));
+    assert.equal(compareVersionValues('Windows 11 24H2 · build 10.0.26100.10000','26100.10000'),0);
+    assert.deepEqual(parseWindowsBuild('Windows 11 24H2 · build 10.0.26100.10000'),{build:26100,revision:10000});
+    assert.deepEqual(parseWindowsBuild('26100'),{build:26100,revision:null});
+    assert.equal(getWindowsIntelligence('10.0.26100.10000').revision,10000);
+    assert.ok(compareVersionValues('9999','10000')<0);
+    assert.ok(compareVersionValues('Android 9.10','Android 10.1')<0);
+    assert.ok(compareVersionValues('iOS 27.9','iOS 27.10')<0);
+    const rows=values.map(value=>[value,1]);
+    assert.deepEqual(sortVersionRows(rows,{field:'version',direction:'asc'}).map(([v])=>v),[...ordered,'Unknown']);
+    assert.deepEqual(sortVersionRows(rows,{field:'version',direction:'desc'}).map(([v])=>v),[...ordered].reverse().concat('Unknown'));
+    for(const key of ['os','raw:OS version','raw:OS build','raw:Update build revision','raw:UBR','raw:SystemManagementBIOSVersion'])assert.ok(isVersionColumn(key),key);
+    for(const key of ['device','raw:Enrollment date','raw:OS build date'])assert.ok(!isVersionColumn(key),key);
   } finally {await vite.close()}
 });

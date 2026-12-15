@@ -1,3 +1,4 @@
+import { compareVersionValues } from './versionOrdering';
 import { describeOsVersion, getWindowsIntelligence } from './deviceIntelligence';
 import { resolveDeviceModel } from './deviceModelLookup';
 import { lifecycleRiskSignal } from './lifecycleRisk';
@@ -242,7 +243,7 @@ export const demoPreviewStats:DemoPreviewStats=(()=>{
     encryptionUnknown,
     encryptionPct:total?encrypted/total*100:0,
     windowsTotal,
-    windowsVersions:[...windowsVersions.entries()].map(([label,count])=>({label,count,percentage:windowsTotal?count/windowsTotal*100:0})).sort((a,b)=>b.label.localeCompare(a.label,undefined,{numeric:true}))
+    windowsVersions:[...windowsVersions.entries()].map(([label,count])=>({label,count,percentage:windowsTotal?count/windowsTotal*100:0})).sort((a,b)=>compareVersionValues(a.label,b.label,'desc'))
   };
 })();
 

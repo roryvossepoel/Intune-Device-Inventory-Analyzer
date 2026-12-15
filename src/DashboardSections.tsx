@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import InsightCardHeader, { InsightGlyph, type InsightIcon } from './InsightCardHeader';
+import InsightCardHeader, { InsightGlyph, deviceTypeGlyph, type InsightIcon } from './InsightCardHeader';
+import { compareVersionValues } from './versionOrdering';
 import DashboardSection from './DashboardSection';
 import { categoryColor, chartColors, unknownCategory, ExpandRowsButton, useExpandableRows } from './DashboardPresentation';
 import WindowsLifecycle from './WindowsLifecycle';
@@ -72,15 +73,9 @@ function platformDevices(allDevices:Device[],selectedPlatform:string|null,target
   return allDevices.filter(d=>platformKey(d.platform)===target);
 }
 
-function versionParts(label:string){const values=label.match(/\d+/g)?.map(Number)??[];return values.length?values:[-1]}
-function compareVersion(a:string,b:string){
-  const av=versionParts(a);const bv=versionParts(b);const length=Math.max(av.length,bv.length);
-  for(let i=0;i<length;i++){const difference=(av[i]??0)-(bv[i]??0);if(difference)return difference}
-  return 0;
-}
 function versionPositionRows(rows:Row[]):Row[]{
   const unknown=rows.filter(([label])=>/^unknown$/i.test(label)).reduce((sum,[,count])=>sum+count,0);
-  const known=rows.filter(([label])=>!/^unknown$/i.test(label)).sort((a,b)=>compareVersion(b[0],a[0]));
+  const known=rows.filter(([label])=>!/^unknown$/i.test(label)).sort((a,b)=>compareVersionValues(a[0],b[0],'desc'));
   return [
     ['Newest observed version',known[0]?.[1]??0],
     ['Second newest observed',known[1]?.[1]??0],
@@ -93,9 +88,8 @@ const defaultVersionSort:VersionSort={field:'version',direction:'desc'};
 export function sortVersionRows(rows:Row[],sort:VersionSort=defaultVersionSort){
   const direction=sort.direction==='asc'?1:-1;
   return [...rows].sort((a,b)=>{
-    if(sort.field==='version'&&unknownCategory(a[0])!==unknownCategory(b[0]))return unknownCategory(a[0])?1:-1;
-    const versions=compareVersion(a[0],b[0]),counts=a[1]-b[1];
-    return direction*(sort.field==='devices'?counts||versions:versions||counts)||a[0].localeCompare(b[0]);
+    const versions=compareVersionValues(a[0],b[0],sort.direction),counts=direction*(a[1]-b[1]);
+    return (sort.field==='devices'?counts||versions:versions||counts)||a[0].localeCompare(b[0]);
   });
 }
 function VersionSortControl({sort,onChange}:{sort:VersionSort;onChange:(sort:VersionSort)=>void}){
@@ -261,9 +255,9 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
 
     <DashboardSection icon="fleet" title="Fleet & Hardware" subtitle="Device types, manufacturers and models.">
       <div className="extendedInsightGrid fleetInsightGrid">
-        <Card title="Device types" icon="devices" subtitle="Inferred from inventory & models"><Distribution rows={types} total={total} itemsLabel="device types" iconFor={deviceTypeRowIcon} onClick={label=>drill('deviceType','Device type',label)}/><p className="dashboardListNote">{knownTypeDevices?`Laptop and desktop share: ${pct(computerDevices,knownTypeDevices)} of devices with a known type`:'No known device types'} · {fmt(total-knownTypeDevices)} unknown</p></Card>
-        <Card className="fleetManufacturerCard" title="Manufacturers" icon="manufacturer" subtitle="Top reported manufacturers"><Distribution rows={manufacturers} total={total} itemsLabel="manufacturers" iconFor={manufacturerRowIcon} onClick={label=>drill('manufacturer','Manufacturer',label)}/><p className="dashboardListNote">{knownManufacturerDevices?`Top ${Math.min(5,manufacturers.length)} manufacturer share: ${pct(topFiveManufacturers,knownManufacturerDevices)} of devices with a known manufacturer`:'No known manufacturers'} · {fmt(total-knownManufacturerDevices)} unknown</p></Card>
-        <Card title="Models" icon="model" subtitle="Most common reported models"><Distribution rows={models} total={total} itemsLabel="models" iconFor={label=>deviceTypeRowIcon(modelTypes.get(label)??'Unknown')} iconDescriptionFor={label=>modelTypes.get(label)??'Unknown'} onClick={label=>drill('model','Model',label)}/><p className="dashboardListNote">{knownModelDevices?`Top ${Math.min(5,models.length)} model share: ${pct(topFiveModels,knownModelDevices)} of devices with a known model`:'No known models'} · {fmt(total-knownModelDevices)} unknown</p></Card>
+        <Card title="Device types" icon="devices" subtitle="Inferred from inventory & models"><Distribution rows={types} total={total} itemsLabel="device types" iconFor={deviceTypeGlyph} onClick={label=>drill('deviceType','Device type',label)}/><p className="dashboardListNote">{knownTypeDevices?`Laptop and desktop share: ${pct(computerDevices,knownTypeDevices)} of devices with a known type`:'No known device types'} · {fmt(total-knownTypeDevices)} unknown</p></Card>
+        <Card className="fleetManufacturerCard" title="Manufacturers" icon="manufacturer" subtitle="Top reported manufacturers"><Distribution rows={manufacturers} total={total} itemsLabel="manufacturers" onClick={label=>drill('manufacturer','Manufacturer',label)}/><p className="dashboardListNote">{knownManufacturerDevices?`Top ${Math.min(5,manufacturers.length)} manufacturer share: ${pct(topFiveManufacturers,knownManufacturerDevices)} of devices with a known manufacturer`:'No known manufacturers'} · {fmt(total-knownManufacturerDevices)} unknown</p></Card>
+        <Card title="Models" icon="model" subtitle="Most common reported models"><Distribution rows={models} total={total} itemsLabel="models" iconFor={label=>deviceTypeGlyph(modelTypes.get(label)??'Unknown')} iconDescriptionFor={label=>modelTypes.get(label)??'Unknown'} onClick={label=>drill('model','Model',label)}/><p className="dashboardListNote">{knownModelDevices?`Top ${Math.min(5,models.length)} model share: ${pct(topFiveModels,knownModelDevices)} of devices with a known model`:'No known models'} · {fmt(total-knownModelDevices)} unknown</p></Card>
       </div>
     </DashboardSection>
 
@@ -347,7 +341,7 @@ export function buildAppleFamilyVersionGroups(devices:Device[]){
       const label=family==='Unknown'?raw:raw.replace(/^iOS\s*\/\s*iPadOS(?=\s|$)/i,family==='iPhone'?'iOS':'iPadOS');
       const ids=versions.get(label)??[];ids.push(device.id);versions.set(label,ids);
     }
-    const rows=[...versions.entries()].sort((a,b)=>compareVersion(b[0],a[0]));
+    const rows=[...versions.entries()].sort((a,b)=>compareVersionValues(a[0],b[0],'desc'));
     return {family,total:members.length,versions:rows};
   }).filter(group=>group.total>0);
 }
@@ -368,21 +362,6 @@ export function AppleFamilyVersionCards({devices,onInspect,sort=defaultVersionSo
 }
 const storageTone=(label:string)=>label==='Unknown'?chartColors.neutral:label==='< 10% free'?chartColors.bad:label==='10–20% free'?chartColors.warn:chartColors.good;
 const platformRowIcon=(label:string):InsightIcon=>({Windows:'windows',Android:'android','iOS / iPadOS':'applemobile',macOS:'macos',Linux:'linux'} as Record<string,InsightIcon>)[label]??'unknown';
-const deviceTypeRowIcon=(label:string):InsightIcon=>({Laptop:'laptop',Desktop:'desktop',Smartphone:'phone',Tablet:'tablet',Virtual:'virtual',Server:'server','Mixed / uncertain':'devices'} as Record<string,InsightIcon>)[label]??'unknown';
-// Local, monochrome manufacturer logos. Do not fetch logos or expose manufacturer data.
-export function manufacturerRowIcon(label:string):InsightIcon{
-  const name=label.trim().toLowerCase();
-  if(/^apple(?: inc\.?| computer(?:,? inc\.?)?)?$/.test(name))return 'brand-apple';
-  if(/^dell(?: inc\.?| technologies(?: inc\.?)?)?$/.test(name))return 'brand-dell';
-  if(/^lenovo(?: group(?: limited| ltd\.?)?)?$/.test(name))return 'brand-lenovo';
-  if(/^microsoft(?: corporation| corp\.?)?$/.test(name))return 'brand-microsoft';
-  if(/^(?:hp(?: inc\.?| computer)?|hewlett[- ]packard(?: company)?)$/.test(name))return 'brand-hp';
-  if(/^samsung(?: electronics(?: co\.?[,]? ltd\.?)?)?$/.test(name))return 'brand-samsung';
-  if(/^google(?: llc| inc\.?)?$/.test(name))return 'brand-google';
-  if(/^motorola(?: mobility(?: llc)?)?$/.test(name))return 'brand-motorola';
-  if(/^xiaomi(?: communications(?: co\.?[,]? ltd\.?)?)?$/.test(name))return 'brand-xiaomi';
-  return unknownCategory(name)?'unknown':'manufacturer';
-}
 // Classify each registration once, then aggregate by its exact displayed model.
 // Unknown registrations cannot contradict a known type; conflicting known types remain mixed.
 export function classifyFleetModelTypes(devices:Device[]){

@@ -68,36 +68,30 @@ try {
     const rect=label.querySelector('svg').getBoundingClientRect();
     return {name:label.textContent,icon:label.getAttribute('data-row-icon'),title:label.getAttribute('title'),width:rect.width,height:rect.height};
   }));
-  const manufacturerRows=await identityRows(manufacturerCard),modelRows=await identityRows(modelsCard);
-  assert.equal(manufacturerRows.length,5);
-  assert.deepEqual(manufacturerRows.map(r=>r.icon),['brand-apple','brand-dell','brand-lenovo','brand-microsoft','brand-hp']);
+  const modelRows=await identityRows(modelsCard);
+  assert.equal((await identityRows(manufacturerCard)).length,0);
+  assert.equal(await manufacturerCard.locator('.distributionAction').count(),5);
   assert.deepEqual(modelRows.map(r=>r.icon),['laptop','laptop','laptop','phone','phone']);
   assert.ok(modelRows.every(r=>r.title.startsWith(r.name+' · ')));
-  assert.ok(manufacturerRows.every(r=>r.width===48&&r.height===18));
   assert.ok(modelRows.every(r=>r.width===18&&r.height===18));
   for(const [card,total] of [[manufacturerCard,9],[modelsCard,38]]){
     await card.locator('.unifiedExpandToggle').click();
-    assert.equal((await identityRows(card)).length,total);
-    assert.ok((await identityRows(card)).every(r=>r.icon&&r.width===(card===manufacturerCard?48:18)&&r.height===18));
+    assert.equal(await card.locator('.distributionAction').count(),total);
+    assert.equal((await identityRows(card)).length,card===manufacturerCard?0:total);
+    assert.ok((await identityRows(card)).every(r=>r.icon&&r.width===18&&r.height===18));
     await card.locator('.unifiedExpandToggle').click();
-    assert.equal((await identityRows(card)).length,5);
+    assert.equal(await card.locator('.distributionAction').count(),5);
   }
-  const makerLabels=manufacturerCard.locator('.distributionLabelWithIcon');
-  const makerGeometry=()=>makerLabels.evaluateAll(labels=>labels.map(label=>{
-    const svg=label.querySelector('svg'),name=label.querySelector('span'),r=svg.getBoundingClientRect(),t=name.getBoundingClientRect();
-    return {box:svg.getAttribute('viewBox'),color:getComputedStyle(svg).color,aspect:svg.getAttribute('preserveAspectRatio'),width:r.width,height:r.height,offset:t.left-r.left,centered:Math.abs(r.top+r.height/2-t.top-t.height/2)<1.5};
-  }));
   for(const viewportWidth of [1920,1280,390,1440]){
     await page.setViewportSize({width:viewportWidth,height:1000});
-    const marks=await makerGeometry();
-    assert.equal(marks[2].box,'0 7.5 24 9');
-    assert.ok(marks.every(m=>m.color==='rgb(82, 107, 133)'&&m.width===48&&m.height===18&&m.aspect==='xMidYMid meet'&&m.offset===56&&m.centered));
+    assert.ok(await manufacturerCard.locator('.distributionAction').evaluateAll(rows=>rows.every(row=>{
+      const label=row.querySelector('.truncate'),bar=row.querySelector('i');
+      return !label.querySelector('svg')&&!row.querySelector('.distributionDot')&&Math.abs(label.getBoundingClientRect().left-bar.getBoundingClientRect().left)<2;
+    })));
     assert.ok(await manufacturerCard.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
   }
-  await manufacturerCard.locator('.unifiedExpandToggle').click();
-  const samsung=manufacturerCard.locator('[data-row-icon="brand-samsung"] svg');
-  assert.equal(await samsung.getAttribute('viewBox'),'0 9.5 24 5');
-  await manufacturerCard.locator('.unifiedExpandToggle').click();
+  const meaningfulCards=await page.locator('.standardInsightCard').evaluateAll(cards=>cards.filter(c=>c.querySelector('.distributionLabelWithIcon')).map(c=>c.querySelector('h2').textContent).sort());
+  assert.deepEqual(meaningfulCards,['Device family','Device types','Devices per user','Models','OS breakdown','Ownership','Ownership','Primary user coverage','Version fragmentation'].sort());
   const fleetHeights=card=>card.locator('.distributionAction').evaluateAll(rows=>rows.map(r=>Math.round(r.getBoundingClientRect().height)));
   assert.deepEqual(await fleetHeights(manufacturerCard),await fleetHeights(deviceTypeCard));
   assert.deepEqual(await fleetHeights(modelsCard),await fleetHeights(deviceTypeCard));
@@ -183,6 +177,45 @@ try {
   await ipad.getByRole('button',{name:/iPadOS 27\.2 448/}).click();
   await page.getByText('448 matching devices in scope',{exact:false}).waitFor();
   assert.ok(await page.getByText('iPad · iPadOS 27.2',{exact:true}).isVisible());
+  assert.ok(await page.locator('.deviceNameCell .deviceTypeIcon svg').first().isVisible());
+  await page.locator('.mainNav').getByRole('button',{name:'Reports',exact:true}).click();
+  await page.locator('.managementDocument .managementSection').first().waitFor();
+  const reportOptions=page.locator('.managementOptions input[type="checkbox"]');
+  for(const option of await reportOptions.all())await option.check();
+  assert.equal(await page.locator('.managementDocument .managementSection').count(),await reportOptions.count());
+  assert.equal(await page.locator('.managementDocument svg').count(),0);
+
+  // Import synthetic revisions that cross the four-/five-digit boundary. Test
+  // both the enriched OS column and the original Intune export field.
+  await page.locator('input[type="file"]').setInputFiles({
+    name:'revision-order.csv',mimeType:'text/csv',
+    buffer:Buffer.from(`Device name,OS,OS version,Manufacturer,Model
+A-newer,Windows,10.0.26100.10000,Dell,Latitude 7450
+Z-older,Windows,10.0.26100.9999,Dell,Latitude 7450
+B-later,Windows,10.0.26100.10001,Dell,Latitude 7450
+`)
+  });
+  await page.waitForFunction(()=>document.querySelector('.mainNav button[aria-current="page"]')?.textContent==='Dashboard');
+  await page.locator('.mainNav').getByRole('button',{name:'Device Explorer',exact:true}).click();
+  const names=()=>page.locator('.smartTable tbody .deviceNameText strong').allTextContents();
+  const asc=['Z-older','A-newer','B-later'];
+  const osHeader=page.locator('[data-column-key="os"] button');
+  await osHeader.click();
+  assert.deepEqual(await names(),asc);
+  await osHeader.click();
+  assert.deepEqual(await names(),[...asc].reverse());
+  await page.getByRole('button',{name:'All versions',exact:true}).click();
+  const versionOptions=await page.locator('.multiFilterMenu label span').allTextContents();
+  assert.deepEqual(versionOptions.map(value=>value.match(/\.\d+$/)?.[0]),['.9999','.10000','.10001']);
+  await page.keyboard.press('Escape');
+  await page.locator('.tableColumns').click();
+  await page.locator('.rawColumnList').getByText('OS version',{exact:true}).click();
+  await page.locator('.tableColumns').click();
+  const rawHeader=page.locator('[data-column-key="raw:OS version"] button');
+  await rawHeader.click();
+  assert.deepEqual(await names(),asc);
+  await rawHeader.click();
+  assert.deepEqual(await names(),[...asc].reverse());
   assert.deepEqual(errors,[]);
   console.log('Dashboard browser checks: chart types, icons, five-row limits, expand/collapse, sort, mobile reflow and exact drill-through passed.');
 } finally {

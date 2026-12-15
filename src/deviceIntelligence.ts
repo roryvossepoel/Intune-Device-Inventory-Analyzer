@@ -1,3 +1,4 @@
+import { parseWindowsBuild } from './versionOrdering';
 import type { PlatformFamily } from './types';
 import windowsData from './generated/windows-builds.json';
 
@@ -37,22 +38,11 @@ export const windowsReferenceSource = windowsData.source;
 
 const windowsReleases = windowsData.records as WindowsRelease[];
 
-function parseBuild(version:string){
-  const match=version.match(/(?:^|build\s+)(?:10\.0\.)?(\d{5})(?:\.(\d+))?/i) || version.match(/10\.0\.(\d{5})\.(\d+)/);
-  if(!match) return {build:null,revision:null};
-  return {build:Number(match[1]),revision:match[2]?Number(match[2]):null};
-}
-
-function revisionOf(version:string|undefined){
-  if(!version)return null;
-  const parts=version.split('.');
-  const value=Number(parts[parts.length-1]);
-  return Number.isFinite(value)?value:null;
-}
+const revisionOf=(version:string|undefined)=>parseWindowsBuild(version).revision;
 
 export function getWindowsIntelligence(version:string|null):WindowsIntelligence|null{
   if(!version)return null;
-  const {build,revision}=parseBuild(version);
+  const {build,revision}=parseWindowsBuild(version);
   if(!build) return {rawVersion:version,release:null,releaseName:version,build:null,revision:null,latestBuild:null,updateHealth:'unknown',servicing:'unknown'};
   const release=windowsReleases.find(r=>r.build===build)??null;
   if(!release) return {rawVersion:version,release:null,releaseName:version,build,revision,latestBuild:null,updateHealth:'unknown',servicing:'unknown'};
