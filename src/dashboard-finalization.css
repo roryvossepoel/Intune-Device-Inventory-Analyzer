@@ -266,11 +266,6 @@
   border-top:1px solid rgba(124,151,181,.16)!important;
 }
 
-/* Windows lifecycle rows are data labels, not headings. */
-.inventoryDashboard .windowsLifecycleTable td strong{
-  font-weight:500!important;
-}
-
 /* Windows comparison cards follow the same weight scale as the rest of the dashboard. */
 .platformCategory-windows .windowsCompositionCard .distributionList .truncate{
   font-weight:500!important;
@@ -328,10 +323,9 @@
 .inventoryAttentionGroup h3{font-size:15px;line-height:1.4}
 .inventoryAttentionText strong{font-size:14px;line-height:1.4}
 .inventoryAttentionRow b{font-size:18px;line-height:1.3}
-.inventoryDashboard .windowsLifecycleHead>span,
-.inventoryDashboard .windowsLifecycleTable thead th{font-size:14px!important;line-height:1.4}
-.inventoryDashboard .windowsLifecycleTable td,
-.inventoryDashboard .windowsLifecycleTable td strong{font-size:14px!important;line-height:1.4}
+.inventoryDashboard .windowsLifecycleHead>.unifiedCardHeaderAside,
+.inventoryDashboard .windowsLifecycleTable thead th{font-size:14px!important;line-height:20px}
+.inventoryDashboard .windowsLifecycleTable td{font-size:14px!important;line-height:20px}
 .workspace .deviceFilterPanel>label>span,
 .workspace .deviceFilterPanel>.multiFilter>span,
 .workspace .deviceFilterPanel .ageSlider>span{font-size:14px!important;line-height:1.4!important}
