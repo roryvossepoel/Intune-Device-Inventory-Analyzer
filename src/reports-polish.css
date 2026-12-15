@@ -1,0 +1,36 @@
+/* Report selection follows the Explorer surface and spacing; the report stays editorial. */
+.workspace .inventoryScopeBar:has(+.managementBuilder){margin-bottom:20px}
+@media(min-width:1600px){.workspace .inventoryScopeBar:has(+.managementBuilder){margin-bottom:24px}}
+@media(max-width:760px){.workspace .inventoryScopeBar:has(+.managementBuilder){margin-bottom:16px}}
+.reportBuilder.managementBuilder{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;min-width:0}
+.managementBuilder .managementControls{min-width:0;padding:24px;border:1px solid #cddbea;border-radius:16px;background:linear-gradient(180deg,#fff,#f8fbff);box-shadow:0 3px 12px rgba(19,57,103,.055);gap:20px}
+.managementBuilder .managementControlsHeading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+.managementBuilder .managementControlsHeading h2{margin:0 0 6px;font-size:20px!important;font-weight:650;line-height:1.35;color:#0b1f44}
+.managementBuilder .managementControlsHeading p{font-size:14px!important;font-weight:400;line-height:1.55;color:#425b79}
+.managementBuilder .managementSelectionTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.managementBuilder .managementSelectionTools button{border:1px solid #d6e0e9;border-radius:9px;color:#245bab;background:transparent;min-height:36px;padding:7px 12px;font-size:14px;font-weight:500;cursor:pointer}
+.managementBuilder .managementSelectionTools button:hover{background:#e3eefc;border-color:#b4cbe6}
+.managementBuilder .managementOptions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.managementBuilder .managementOptions .managementTopic{min-width:0;display:grid;grid-template-columns:36px minmax(0,1fr) 18px;align-items:start;gap:12px;padding:16px;background:linear-gradient(180deg,#fff,#f8fbff);border:1px solid #dbe4ed;border-radius:12px;cursor:pointer;color:#18324f}
+.managementBuilder .managementOptions .managementTopic:hover{border-color:#b4cbe6;background:#f0f6fe}
+.managementBuilder .managementOptions .managementTopic:has(input:checked){background:linear-gradient(180deg,#f1f7ff,#eaf2fe);border-color:#a9c5e9}
+.managementBuilder .managementOptions .managementTopic:focus-within{outline:2px solid #3978cc;outline-offset:2px}
+.managementTopic .managementTopicIcon{display:grid;place-items:center;width:36px;height:36px;background:#e8f1fb;border:1px solid #d4e4f6;border-radius:9px;color:#386ca9}
+.managementTopic:has(input:checked) .managementTopicIcon{background:#dceafd;border-color:#c5dafa;color:#245bab}
+.managementTopicIcon svg{width:20px;height:20px;flex:none}
+.managementBuilder .managementTopicCopy{min-width:0;display:block;padding:0}
+.managementBuilder .managementTopicCopy strong{display:block;color:#0b1f44;font-size:15px!important;font-weight:600;line-height:1.35;overflow-wrap:break-word}
+.managementBuilder .managementTopicCopy small{display:block;color:#425b79;font-size:14px!important;font-weight:400;line-height:1.45;margin-top:4px;overflow-wrap:break-word}
+.managementBuilder .managementTopic input{width:18px;height:18px;margin:2px 0 0;accent-color:#245bab;cursor:pointer}
+.managementBuilder .managementActions{border-top:1px solid #e3eaf1;padding-top:16px;gap:10px;display:flex;align-items:center;flex-wrap:wrap}
+.managementBuilder .managementActions small{color:#425b79;font-weight:400;font-size:14px;line-height:1.5;margin-right:auto}
+.managementBuilder .managementActions small strong{font-weight:600;color:#18324f}
+.managementBuilder .managementActions button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:10px 15px;border-radius:9px;font-size:14px!important;font-weight:600}
+.managementBuilder .managementActions button svg{width:17px;height:17px;flex:none}
+.managementBuilder .managementActions button:hover:not(:disabled){background:#e3eefc;border-color:#a9c5e9}
+.managementBuilder .managementActions button:first-of-type:hover:not(:disabled){background:#1b4e98;border-color:#1b4e98}
+.managementBuilder button:focus-visible{outline:2px solid #3978cc;outline-offset:2px}
+@media(max-width:1250px){.managementBuilder .managementOptions{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:980px){.managementBuilder .managementOptions{grid-template-columns:repeat(2,minmax(0,1fr))}.managementBuilder .managementControls{padding:22px}}
+@media(max-width:600px){.managementBuilder .managementControls{padding:18px;gap:16px}.managementBuilder .managementOptions{grid-template-columns:1fr;gap:12px}.managementBuilder .managementOptions .managementTopic{padding:14px;gap:10px}.managementBuilder .managementActions{align-items:stretch}.managementBuilder .managementActions small{flex:1 0 100%}.managementBuilder .managementActions button{flex:1 0 100%}.managementBuilder .managementSelectionTools{width:100%}}
+@media print{.managementBuilder .managementControls{display:none!important}.managementBuilder .managementDocument{margin:0!important}}

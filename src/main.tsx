@@ -69,6 +69,7 @@ import './import-progress.css';
 import './import-progress-stability.css';
 import './import-progress-runtime';
 import './explorer-polish.css';
+import './reports-polish.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

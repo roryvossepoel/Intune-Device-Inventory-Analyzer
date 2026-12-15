@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
 const url='http://127.0.0.1:4173';
@@ -276,9 +277,47 @@ try {
   await page.locator('.mainNav').getByRole('button',{name:'Reports',exact:true}).click();
   await page.locator('.managementDocument .managementSection').first().waitFor();
   const reportOptions=page.locator('.managementOptions input[type="checkbox"]');
+  assert.equal(await reportOptions.count(),7);
+  assert.equal(await page.locator('.managementOptions input:checked').count(),4);
+  assert.equal(await page.locator('.managementTopicIcon svg').count(),7);
+  for(const width of [1920,1440,1280,768,390]){
+    await page.setViewportSize({width,height:1000});
+    const layout=await page.locator('.managementControls').evaluate(card=>{
+      const rect=card.getBoundingClientRect(),scope=card.parentElement.previousElementSibling;
+      const options=[...card.querySelectorAll('.managementTopic')];
+      return {margin:rect.top-scope.getBoundingClientRect().bottom,radius:parseFloat(getComputedStyle(card).borderRadius),overflow:options.filter(el=>el.scrollWidth>el.clientWidth+2).length,weights:options.map(el=>Number(getComputedStyle(el.querySelector('small')).fontWeight)),bodyWidth:document.documentElement.scrollWidth,windowWidth:window.innerWidth};
+    });
+    assert.ok(layout.margin>=15,'Report Builder scope spacing at '+width);
+    assert.equal(layout.radius,16);
+    assert.equal(layout.overflow,0,'Report option overflow at '+width);
+    assert.ok(layout.weights.every(weight=>weight<=500));
+    assert.ok(layout.bodyWidth<=layout.windowWidth+2,'Report page overflow at '+width);
+  }
+  await page.setViewportSize({width:1440,height:1000});
+  await page.getByRole('button',{name:'Select all',exact:true}).click();
+  assert.equal(await page.locator('.managementOptions input:checked').count(),7);
+  await page.getByRole('button',{name:'Clear all',exact:true}).click();
+  assert.equal(await page.locator('.managementDocument .managementSection').count(),0);
+  assert.equal(await page.getByRole('button',{name:'Download HTML',exact:true}).isEnabled(),false);
+  assert.equal(await page.getByRole('button',{name:'Print / Save as PDF',exact:true}).isEnabled(),false);
+  await page.getByRole('button',{name:'Reset defaults',exact:true}).click();
+  assert.equal(await page.locator('.managementOptions input:checked').count(),4);
   for(const option of await reportOptions.all())await option.check();
   assert.equal(await page.locator('.managementDocument .managementSection').count(),await reportOptions.count());
   assert.equal(await page.locator('.managementDocument svg').count(),0);
+  const downloadPromise=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download HTML',exact:true}).click();
+  const download=await downloadPromise;
+  const downloaded=await readFile(await download.path(),'utf8');
+  assert.equal(download.suggestedFilename(),'intune-inventory-assessment.html');
+  assert.ok(downloaded.includes('Endpoint Inventory Assessment')&&downloaded.includes('Synthetic demo inventory')&&downloaded.includes('Corporate ownership'));
+  assert.ok(!downloaded.includes('managementTopicIcon')&&!downloaded.includes('DEMO-ANDROID-'));
+  await page.emulateMedia({media:'print'});
+  assert.equal(await page.locator('.managementControls').isVisible(),false);
+  assert.equal(await page.locator('.topbar').isVisible(),false);
+  assert.ok(await page.locator('.managementDocument').isVisible());
+  await page.emulateMedia({media:'screen'});
+
 
   // Import synthetic revisions that cross the four-/five-digit boundary. Test
   // both the enriched OS column and the original Intune export field.

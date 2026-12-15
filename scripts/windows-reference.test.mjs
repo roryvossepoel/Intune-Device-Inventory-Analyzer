@@ -465,3 +465,29 @@ test('Explorer facets expose compatible options, preserve multi-select and honor
     assert.deepEqual(run([],[],()=>false).available.model,[]);
   } finally {await vite.close()}
 });
+
+test('management report distinguishes platform applicability, empty scope and aggregate ownership', async()=>{
+  const vite=await createServer({server:{middlewareMode:true,ws:false},appType:'custom'});
+  try {
+    const {buildManagementSections,reportMarkup}=await vite.ssrLoadModule('/src/ReportsPage.tsx');
+    const {summarizeInventory}=await vite.ssrLoadModule('/src/inventoryIntelligence.ts');
+    const now=Date.parse('2026-12-15T00:00:00Z');
+    const devices=[
+      {id:'private1',platform:'android',ownership:'Corporate',lastCheckIn:'2026-12-14',compliance:'Compliant',raw:{Encrypted:'True','Security patch level':'2026-08-01'}},
+      {id:'private2',platform:'android',ownership:'Personal',lastCheckIn:'2026-12-14',compliance:'Compliant',raw:{Encrypted:'True','Security patch level':'2026-12-01'}},
+      {id:'private3',platform:'android',ownership:null,lastCheckIn:null,compliance:'Unknown',raw:{}}
+    ];
+    const sections=buildManagementSections(devices,summarizeInventory(devices,now),now);
+    assert.deepEqual(sections.find(s=>s.id==='servicing').measures.map(m=>m.label),['Android patch over 90 days']);
+    assert.ok(!sections.find(s=>s.id==='hardware').measures.some(m=>m.label.includes('BIOS')));
+    const ownership=sections.find(s=>s.id==='users');
+    assert.equal(ownership.measures.find(m=>m.label==='Corporate ownership').value,'33.3%');
+    assert.equal(ownership.measures.find(m=>m.label==='Personal ownership').value,'33.3%');
+    assert.ok(ownership.narrative.includes('1 registration reports unknown or other ownership'));
+    const html=reportMarkup(sections,'Android · All activity states','15 December 2026',true,3);
+    assert.ok(html.includes('Synthetic demo inventory')&&html.includes('DEMO DATA')&&html.includes('Android · All activity states'));
+    assert.ok(!html.includes('Windows behind build reference')&&!html.includes('private1')&&!html.includes('<svg'));
+    const empty=buildManagementSections([],summarizeInventory([],now),now);
+    assert.ok(empty.every(section=>section.measures.length===0&&section.action.includes('Select a scope with devices')));
+  } finally {await vite.close()}
+});
