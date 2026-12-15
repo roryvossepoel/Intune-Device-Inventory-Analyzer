@@ -1,7 +1,7 @@
 /* Compact mobile navigation. Desktop header remains unchanged. */
 .topbar .idaMobileNavigation{display:none}
 
-@media(max-width:960px){
+@media(max-width:1020px){
   /* The desktop Open export action does not belong beside the compact mobile header.
      It is available as a full-width action inside the hamburger menu instead. */
   .topbar .idaHeaderOpen,

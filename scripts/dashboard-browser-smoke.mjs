@@ -40,7 +40,7 @@ try {
   const encryptedCounts=(await hero.locator('.homeLegendRow strong').allTextContents()).map(countText);
   assert.equal(encryptedCounts.reduce((sum,n)=>sum+n,0),displayedTotal,'Encryption rows partition the illustrated demo inventory');
   assert.equal(await hero.locator('.homeDonut strong').innerText(),(encryptedCounts[0]/displayedTotal*100).toFixed(1)+'%');
-  for(const width of [1920,1440,1280,1024,961,960,390,320]){
+  for(const width of [1920,1440,1280,1024,1021,1020,961,390,320]){
     await page.setViewportSize({width,height:960});
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     const layout=await hero.evaluate(root=>{
@@ -54,11 +54,11 @@ try {
       const share=utility.querySelector('.idaShareToggle'),shareIcon=share.querySelector('svg');
       const menuToggle=bar.querySelector('.idaMobileMenuToggle');
       const brandLabel=brand.querySelector('strong');
-      return {pageWidth:innerWidth,copyRight:rect('.homeHeroCopy').right,copyBottom:rect('.homeHeroCopy').bottom,previewLeft:rect('.homePreview').left,previewTop:rect('.homePreview').top,previewRight:Math.max(rect('.homePreview').right,rect('.homeEncryption').right),headingLines:Math.round(head.getBoundingClientRect().height/parseFloat(getComputedStyle(head).lineHeight)),metrics:getComputedStyle(root.querySelector('.homeMetrics')).gridTemplateColumns.split(' ').length,charts:getComputedStyle(root.querySelector('.homeChartGrid')).gridTemplateColumns.split(' ').length,weight:getComputedStyle(head).fontWeight,gradient:getComputedStyle(highlight).backgroundImage,gradientWidth:highlight.getBoundingClientRect().width,copyWidth:rect('.homeHeroCopy').width,eyebrowSize:parseFloat(getComputedStyle(root.querySelector('.homeEyebrow')).fontSize),overflow:items.filter(el=>el.scrollWidth>el.clientWidth+2).map(el=>el.className),pageOverflow:document.documentElement.scrollWidth>innerWidth+2,headingOverflow:head.scrollWidth>head.clientWidth+2,navCenter:Math.abs((navRect.left+navRect.right)/2-(barRect.left+barRect.right)/2),navHeight:nav.querySelector('button').getBoundingClientRect().height,faqOnRight:utilRect.left>=navRect.right,brandRight:brandRect.right,navLeft:navRect.left,brandClear:brandRect.right<=navRect.left+1,brandVisible:wordmark.width>0&&wordmark.height>0,brandFont:parseFloat(getComputedStyle(brandLabel).fontSize),logoSize:rectFrom(brand.querySelector('.brandMark')),headerHeight:header.height,navFont:parseFloat(getComputedStyle(nav.querySelector('button')).fontSize),navGap:parseFloat(getComputedStyle(nav).gap),utilHeight:utilRect.height,shareWidth:share.getBoundingClientRect().width,iconWidth:shareIcon.getBoundingClientRect().width,centerSpread:Math.max(centerY(brandRect),centerY(wordmark),centerY(navRect),centerY(utilRect))-Math.min(centerY(brandRect),centerY(wordmark),centerY(navRect),centerY(utilRect)),mobileNav:getComputedStyle(menuToggle).display!=='none'&&menuToggle.getBoundingClientRect().width>0,brandClipped:brandLabel.scrollWidth>brandLabel.clientWidth+2};
+      return {pageWidth:innerWidth,copyRight:rect('.homeHeroCopy').right,copyBottom:rect('.homeHeroCopy').bottom,previewLeft:rect('.homePreview').left,previewTop:rect('.homePreview').top,previewRight:Math.max(rect('.homePreview').right,rect('.homeEncryption').right),headingLines:Math.round(head.getBoundingClientRect().height/parseFloat(getComputedStyle(head).lineHeight)),metrics:getComputedStyle(root.querySelector('.homeMetrics')).gridTemplateColumns.split(' ').length,charts:getComputedStyle(root.querySelector('.homeChartGrid')).gridTemplateColumns.split(' ').length,weight:getComputedStyle(head).fontWeight,gradient:getComputedStyle(highlight).backgroundImage,gradientWidth:highlight.getBoundingClientRect().width,copyWidth:rect('.homeHeroCopy').width,eyebrowSize:parseFloat(getComputedStyle(root.querySelector('.homeEyebrow')).fontSize),eyebrowPad:getComputedStyle(root.querySelector('.homeEyebrow')).padding,overflow:items.filter(el=>el.scrollWidth>el.clientWidth+2).map(el=>el.className),pageOverflow:document.documentElement.scrollWidth>innerWidth+2,headingOverflow:head.scrollWidth>head.clientWidth+2,navCenter:Math.abs((navRect.left+navRect.right)/2-(barRect.left+barRect.right)/2),navHeight:nav.querySelector('button').getBoundingClientRect().height,faqOnRight:utilRect.left>=navRect.right,brandRight:brandRect.right,navLeft:navRect.left,brandClear:brandRect.right<=navRect.left+1,brandVisible:wordmark.width>0&&wordmark.height>0,brandFont:parseFloat(getComputedStyle(brandLabel).fontSize),logoSize:rectFrom(brand.querySelector('.brandMark')),headerHeight:header.height,navFont:parseFloat(getComputedStyle(nav.querySelector('button')).fontSize),navGap:parseFloat(getComputedStyle(nav).gap),utilHeight:utilRect.height,shareWidth:share.getBoundingClientRect().width,iconWidth:shareIcon.getBoundingClientRect().width,centerSpread:Math.max(centerY(brandRect),centerY(wordmark),centerY(navRect),centerY(utilRect))-Math.min(centerY(brandRect),centerY(wordmark),centerY(navRect),centerY(utilRect)),mobileNav:getComputedStyle(menuToggle).display!=='none'&&menuToggle.getBoundingClientRect().width>0,brandClipped:brandLabel.scrollWidth>brandLabel.clientWidth+2};
     });
     assert.equal(layout.weight,'800');
     assert.match(layout.gradient,/linear-gradient\(145deg/);
-    assert.ok(layout.eyebrowSize>=14&&layout.gradientWidth<=layout.copyWidth+1,'Readable eyebrow and bounded gradient');
+    assert.ok(layout.eyebrowSize>=14&&layout.eyebrowPad==='5px 12px'&&layout.gradientWidth<=layout.copyWidth+1,'Readable eyebrow and bounded gradient');
     assert.ok(!layout.pageOverflow&&!layout.headingOverflow&&!layout.overflow.length&&layout.previewRight<=width+2,'Hero responsive overflow at '+width+': '+JSON.stringify(layout));
     if(width>=1280){
       assert.ok(layout.copyRight<=layout.previewLeft+1,'Hero remains a two-column layout');
@@ -67,7 +67,7 @@ try {
       assert.equal(layout.headingLines,3,'Three-line desktop title at '+width+': '+JSON.stringify(layout));
       assert.ok(layout.navCenter<2&&layout.faqOnRight&&layout.navHeight===44,'Centered navigation with FAQ utilities to the right: '+JSON.stringify(layout));
     }else if(width<=1024)assert.ok(layout.copyBottom<=layout.previewTop+1,'Hero stacks at smaller widths');
-    if(width>=961){
+    if(width>=1021){
       assert.ok(layout.brandVisible&&layout.brandClear&&layout.faqOnRight&&!layout.mobileNav&&!layout.brandClipped,'Brand/nav/utilities fit: '+JSON.stringify(layout));
       assert.ok(layout.headerHeight===82&&layout.logoSize===35&&layout.navHeight===44&&layout.utilHeight===48&&layout.shareWidth===40&&layout.iconWidth===20&&layout.centerSpread<1.5,'Matched header geometry: '+JSON.stringify(layout));
       assert.ok(layout.brandFont>=17&&layout.navFont>=15.5);
@@ -77,7 +77,7 @@ try {
     }
     if(width<=390){assert.equal(layout.metrics,2);assert.equal(layout.charts,1);}
   }
-  await page.setViewportSize({width:960,height:1000});
+  await page.setViewportSize({width:1020,height:1000});
   await page.getByRole('button',{name:'Open navigation menu'}).click();
   const mobileMenu=page.locator('.idaMobileMenuPanel');
   const mobileShare=mobileMenu.getByRole('button',{name:'Share',exact:true});
@@ -107,7 +107,7 @@ try {
   assert.equal(await page.locator('.idaHeaderOpen').count(),0,'Demo dashboard should have only the banner import action');
   assert.ok(await page.getByRole('button',{name:'Open your own export',exact:true}).isVisible());
   await page.locator('.idaHeaderUtilities').getByRole('button',{name:'FAQ',exact:true}).click();
-  for(const width of [1280,1024,961]){
+  for(const width of [1280,1024,1021]){
     await page.setViewportSize({width,height:960});
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     const compact=await page.locator('.topbar').evaluate(el=>{
@@ -116,6 +116,10 @@ try {
     });
     assert.ok(compact.brandRight<=compact.navLeft+1&&compact.navRight<=compact.utilityLeft+1&&compact.openWidth>0&&compact.openRight<=compact.viewport+1,'Header with additional import action fits at '+width+': '+JSON.stringify(compact));
   }
+  await page.setViewportSize({width:1020,height:960});
+  await page.getByRole('button',{name:'Open navigation menu'}).click();
+  assert.ok(await page.locator('.idaMobileMenuPanel').getByRole('button',{name:'Open export',exact:true}).isVisible(),'Mobile menu retains import when the desktop header cannot fit');
+  await page.getByRole('button',{name:'Close navigation menu'}).click();
   await page.setViewportSize({width:1440,height:1000});
   await page.locator('.mainNav').getByRole('button',{name:'Dashboard',exact:true}).click();
   await iphone.waitFor();
