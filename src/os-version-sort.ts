@@ -202,7 +202,7 @@ function openExplorerWithFixedFilter(label:string,value:string){
   setTimeout(()=>selectFixedFilter(label,value),0);
 }
 function makeDrillRow(row:HTMLElement,filterLabel:string,value:string){
-  if(row.dataset.dashboardDrillBound==='1'||!value)return;
+  if(row instanceof HTMLButtonElement||row.dataset.dashboardDrillBound==='1'||!value)return;
   row.dataset.dashboardDrillBound='1';
   row.classList.add('dashboardDrillRow');
   row.tabIndex=0;
@@ -268,7 +268,7 @@ function normalizePercentageText(root:HTMLElement){
 function apply(){
   const dashboard=document.querySelector<HTMLElement>('.inventoryDashboard');
   if(dashboard)normalizePercentageText(dashboard);
-  document.querySelectorAll<HTMLElement>('.dashboardCategory.platformCategory').forEach(section=>{
+  document.querySelectorAll<HTMLElement>('.dashboardCategory.platformCategory:not(.reactVersionSort)').forEach(section=>{
     const cards=section.querySelectorAll<HTMLElement>('.osVersionCard');
     if(!cards.length)return;
     const sort=stateFor(section);

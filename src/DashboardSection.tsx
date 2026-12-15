@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 type DashboardCategoryIcon='security'|'activity'|'fleet'|'users'|'lifecycle'|'management'|'updates';
 
-export default function DashboardSection({icon,title,subtitle,children,className=''}:{icon:DashboardCategoryIcon;title:string;subtitle:string;children:ReactNode;className?:string}){return <section className={`dashboardCategory ${className}`}><header className="dashboardCategoryHead"><span className={`categoryIcon category-${icon}`}><CategoryIcon name={icon}/></span><div><span>{title}</span><p>{subtitle}</p></div></header><div className="dashboardCategoryContent">{children}</div></section>}
+export default function DashboardSection({icon,title,subtitle,children,className='',aside}:{icon:DashboardCategoryIcon;title:string;subtitle:string;children:ReactNode;className?:string;aside?:ReactNode}){return <section className={`dashboardCategory ${className}`}><header className="dashboardCategoryHead"><span className={`categoryIcon category-${icon}`}><CategoryIcon name={icon}/></span><div><span>{title}</span><p>{subtitle}</p></div>{aside}</header><div className="dashboardCategoryContent">{children}</div></section>}
 
 function CategoryIcon({name}:{name:DashboardCategoryIcon}){
   if(name==='security')return <svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 2.9 7.3 7 9 4.1-1.7 7-4.5 7-9V6l-7-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>;

@@ -1,4 +1,5 @@
 import InsightCardHeader from './InsightCardHeader';
+import { ExpandRowsButton, useExpandableRows } from './DashboardPresentation';
 import { getWindowsIntelligence, windowsReferenceDate } from './deviceIntelligence';
 import type { Device } from './types';
 import type { HealthSelection } from './HealthSecurity';
@@ -37,6 +38,7 @@ export function buildWindowsLifecycleRows(devices:Device[],assessmentTime=Date.n
 
 export default function WindowsLifecycle({devices,title='Release lifecycle',onInspect,onReleaseClick,assessmentTime=Date.now()}:{devices:Device[];title?:string;onInspect?:(selection:HealthSelection)=>void;onReleaseClick?:(releaseName:string)=>void;assessmentTime?:number}){
   const rows=buildWindowsLifecycleRows(devices,assessmentTime);
+  const expansion=useExpandableRows(rows);
   if(!rows.length)return null;
   const releaseCount=new Set(rows.filter(row=>row.releaseName!==null).map(row=>row.label)).size;
   const hasUnmapped=rows.some(row=>row.releaseName===null);
@@ -47,8 +49,8 @@ export default function WindowsLifecycle({devices,title='Release lifecycle',onIn
       <div className="windowsLifecycleColumns" aria-hidden="true">
         <span>Windows release</span><span>Edition</span><span className="lifecycleNumber">Devices</span><span>End of support</span><span>Support remaining</span><span className="lifecycleNumber">Share</span>
       </div>
-      <div className="windowsLifecycleRows" role="list" aria-label="Windows lifecycle by release and edition">
-        {rows.map(row=>{
+      <div id={expansion.listId} className="windowsLifecycleRows" role="list" aria-label="Windows lifecycle by release and edition">
+        {expansion.visible.map(row=>{
           const clickable=Boolean(onInspect||onReleaseClick&&row.releaseName);
           const activate=()=>{if(onInspect)onInspect({label:row.label+' · '+row.edition,detail:'Windows lifecycle group',deviceIds:row.deviceIds});else if(row.releaseName)onReleaseClick?.(row.releaseName)};
           const count=formatCount(row.deviceIds.length), date=formatDate(row.endDate), share=formatPercentage(row.percentage);
@@ -66,6 +68,7 @@ export default function WindowsLifecycle({devices,title='Release lifecycle',onIn
         })}
       </div>
     </div>
+    <ExpandRowsButton {...expansion} label="release and edition combinations"/>
     <p className="dashboardListNote">Reference: {windowsReferenceDate}. Unknown or specialist editions require separate validation.</p>
   </article>;
 }

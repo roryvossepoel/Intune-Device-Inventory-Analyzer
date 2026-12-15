@@ -122,13 +122,13 @@ test('health cards present full status labels, zero compromised and explicit unk
     assert.ok(html.includes('Management certificates'));
     assert.ok(html.includes('healthCardIcon'));
     assert.ok(html.includes('Unknown means the status was not established'));
-    const bars = [...html.matchAll(/<div class="healthStatusRows withBars">([\s\S]*?)<\/div>/g)];
+    const bars = [...html.matchAll(/<div[^>]*class="healthStatusRows withBars">([\s\S]*?)<\/div>/g)];
     assert.equal(bars.length, 2);
     for (const [,markup] of bars) {
       assert.ok(markup.includes('healthStatusTrack'));
       assert.ok(!markup.includes('healthStatusDot'));
     }
-    const donutLegends = [...html.matchAll(/<div class="healthStatusRows">([\s\S]*?)<\/div>/g)];
+    const donutLegends = [...html.matchAll(/<div[^>]*class="healthStatusRows">([\s\S]*?)<\/div>/g)];
     assert.equal(donutLegends.length, 2);
     assert.ok(donutLegends.every(([,markup]) => markup.includes('healthStatusDot')));
   } finally { await vite.close(); }
@@ -280,7 +280,7 @@ test('dashboard fleet cards have useful notes and no duplicate list-count paragr
 test('Apple mobile versions partition family and version without double counting', async () => {
   const vite = await createServer({ server: { middlewareMode: true, ws: false }, appType: 'custom' });
   try {
-    const { buildAppleFamilyVersionGroups, AppleFamilyVersionCards } = await vite.ssrLoadModule('/src/DashboardSections.tsx');
+    const { buildAppleFamilyVersionGroups, AppleFamilyVersionCards, sortVersionRows } = await vite.ssrLoadModule('/src/DashboardSections.tsx');
     const { appleDeviceFamily } = await vite.ssrLoadModule('/src/hardwareClassification.ts');
     const make=(id,model,osVersion,platform='ios')=>({id,model,osVersion,platform,sourceOS:'iOS/iPadOS',raw:{}});
     const devices=[
@@ -310,7 +310,36 @@ test('Apple mobile versions partition family and version without double counting
     assert.ok(html.includes('Share of 2 iPad devices'));
     const many=Array.from({length:10},(_,i)=>make('phone'+i,'iPhone','iOS/iPadOS 27.'+i));
     const manyHtml=renderToStaticMarkup(createElement(AppleFamilyVersionCards,{devices:many,onInspect:()=>{}}));
-    assert.equal((manyHtml.match(/class="distributionAction"/g)||[]).length,10);
+    assert.equal((manyHtml.match(/class="distributionAction"/g)||[]).length,5);
+    assert.ok(manyHtml.includes("Show all 10 versions"));
+    assert.ok(manyHtml.includes("Showing 5 of 10 versions"));
+    assert.deepEqual(sortVersionRows([["27.3",2],["27.2",8],["26.1",99]],{field:"devices",direction:"desc"}).map(([v])=>v),["26.1","27.2","27.3"]);
     assert.ok(!manyHtml.includes('iPad versions'));
+  } finally { await vite.close(); }
+});
+
+test('dashboard chart types, legend colors and shared expansion follow the presentation contract', async () => {
+  const vite = await createServer({ server: { middlewareMode: true, ws: false }, appType: 'custom' });
+  try {
+    const { default: DashboardSections } = await vite.ssrLoadModule('/src/DashboardSections.tsx');
+    const { createDemoInventory } = await vite.ssrLoadModule('/src/demoData.ts');
+    const { summarizeInventory } = await vite.ssrLoadModule('/src/inventoryIntelligence.ts');
+    const { categoryColor, chartColors } = await vite.ssrLoadModule('/src/DashboardPresentation.tsx');
+    const devices=createDemoInventory().devices, assessmentTime=Date.now(), summary=summarizeInventory(devices,assessmentTime);
+    const html=renderToStaticMarkup(createElement(DashboardSections,{devices,allDevices:devices,total:devices.length,compliance:[],compliant:summary.compliant,noncompliant:summary.noncompliant,grace:summary.grace,stale:summary.activity.inactive,platform:null,drill:()=>{},onInspect:()=>{},assessmentTime,summary}));
+    const cards=[...html.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)].map(([,card])=>card);
+    const donutCards=cards.filter(card=>/class="(?:healthStatusDonut|donut)"/.test(card)).map(card=>card.match(/<h2>([^<]+)<\/h2>/)?.[1]);
+    assert.deepEqual(donutCards,['Compliance status','Encryption status','Primary user coverage','Ownership','OS breakdown']);
+    assert.ok(cards.every(card=>card.includes('data-icon-tone=')));
+    for(const card of cards.filter(card=>/<h2>(Device family|Cellular capability|Supervision|Storage availability)<\/h2>/.test(card))){
+      assert.ok(card.includes('unifiedDistribution'));
+      assert.ok(!card.includes('distributionDot'));
+      assert.ok(!card.includes('class="donut"'));
+    }
+    assert.equal(categoryColor('Other / Unknown',5),chartColors.neutral);
+    assert.ok(html.includes('Show all 9 release and edition combinations'));
+    assert.equal((html.match(/<button class="windowsLifecycleRow [^"]+ clickable"/g)||[]).length,5);
+    assert.ok(html.includes('Show all 7 versions'));
+    assert.ok(html.includes('distributionLabelWithIcon'));
   } finally { await vite.close(); }
 });

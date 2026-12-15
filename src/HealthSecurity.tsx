@@ -1,4 +1,5 @@
 import InsightCardHeader from './InsightCardHeader';
+import { chartColors, ExpandRowsButton, useExpandableRows } from './DashboardPresentation';
 import type { ReactNode } from 'react';
 import type { Device } from './types';
 import { activityState, certificateState, complianceKey, mobileIntegrityState, reportedEncryption } from './inventoryIntelligence';
@@ -9,7 +10,7 @@ type Inspect=(selection:HealthSelection)=>void;
 type Tone='good'|'bad'|'warn'|'neutral';
 type Icon='compliance'|'encryption'|'activity'|'certificate'|'integrity';
 type Segment={label:string;deviceIds:string[];tone:Tone};
-const colors:Record<Tone,string>={good:'#12855c',bad:'#c74450',warn:'#bb7c14',neutral:'#8796a8'};
+const colors:Record<Tone,string>=chartColors;
 const fmt=(n:number)=>n.toLocaleString();
 const percent=(n:number,total:number)=>total?new Intl.NumberFormat(undefined,{style:'percent',maximumFractionDigits:1}).format(n/total):'—';
 function rate(n:number,total:number){
@@ -23,10 +24,11 @@ function Card({title,subtitle,icon,children}:{title:string;subtitle:string;icon:
 }
 
 function StatusRows({rows,total,detail,onInspect,bars=false}:{rows:Segment[];total:number;detail:string;onInspect:Inspect;bars?:boolean}){
-  return <div className={'healthStatusRows'+(bars?' withBars':'')}>{rows.map(row=>{
+  const expansion=useExpandableRows(rows);
+  return <><div id={expansion.listId} className={'healthStatusRows'+(bars?' withBars':'')}>{expansion.visible.map(row=>{
     const n=row.deviceIds.length;
     return <button type="button" className="healthStatusRow" disabled={!n} key={row.label} onClick={()=>onInspect({label:row.label,detail,deviceIds:row.deviceIds})} aria-label={row.label+': '+fmt(n)+' devices ('+rate(n,total)+')'}>{!bars&&<span className="healthStatusDot" style={{background:colors[row.tone]}} aria-hidden="true"/>}<span className="healthStatusLabel">{row.label}</span><strong>{fmt(n)}</strong><span className="healthStatusPercent">{rate(n,total)}</span>{bars&&<span className="healthStatusTrack" aria-hidden="true"><span style={{width:width(n,total)+'%',background:colors[row.tone]}}/></span>}</button>;
-  })}</div>;
+  })}</div><ExpandRowsButton {...expansion} label="statuses"/></>;
 }
 
 function StatusDonut({rows,total,headline,label}:{rows:Segment[];total:number;headline:number;label:string}){

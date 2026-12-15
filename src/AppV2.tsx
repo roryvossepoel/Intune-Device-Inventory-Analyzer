@@ -4,6 +4,7 @@ import { importInventory } from './importer';
 import { createDemoInventory } from './demoData';
 import SmartTable from './SmartTable';
 import DashboardSections from './DashboardSections';
+import { InsightGlyph } from './InsightCardHeader';
 import type { HealthSelection } from './HealthSecurity';
 import DashboardPlatformFilter from './DashboardPlatformFilter';
 import HardwareExplorerFilters, { emptyHardwareExplorerFilters, hardwareExplorerFilterMatches } from './HardwareExplorerFilters';
@@ -204,7 +205,7 @@ function Overview({devices,summary,assessmentTime,compliance,activePlatform,dril
       <HealthKpi icon="inactive" label="Inactive devices (>30 days)" value={formatNumber(activity.inactive)} note={formatNumber(summary.stale90)+' over 90 days · '+formatNumber(activity.unknown)+' unknown'} tone={activity.inactive?'warn':activity.unknown?'neutral':'good'}/>
     </section>
     <section className="inventoryAttentionPanel">
-      <header><div><h2>Attention required</h2><p>Select a finding to inspect matching devices. Findings may overlap.</p></div><span>{findings.length} findings</span></header>
+      <header><div className="inventoryAttentionHeading"><span className="healthCardIcon unifiedCardIcon" data-icon="signals" data-icon-tone="amber" aria-hidden="true"><InsightGlyph icon="signals"/></span><div><h2>Attention required</h2><p>Select a finding to inspect matching devices. Findings may overlap.</p></div></div><span>{findings.length} findings</span></header>
       {visibleGroups.length?<div className="inventoryAttentionGroups">{visibleGroups.map(group=><section className="inventoryAttentionGroup" key={group.title}><h3><AttentionGroupIcon name={group.icon}/>{group.title}</h3><div className="inventoryAttentionList">{group.items.map(f=><button type="button" key={f.id} onClick={()=>onFinding(f.id)} className={'inventoryAttentionRow '+f.tone} title={f.detail} aria-label={f.label+': '+formatNumber(f.deviceIds.length)+' devices. '+f.detail}><FindingIcon id={f.id}/><span className="inventoryAttentionText"><strong>{f.label}</strong></span><b>{formatNumber(f.deviceIds.length)}</b><span aria-hidden="true">›</span></button>)}</div></section>)}</div>:<p className="inventoryAttentionEmpty">No matching findings in this scope. Unreported information does not establish that a device is healthy.</p>}
     </section>
     <DashboardSections devices={devices} assessmentTime={assessmentTime} summary={summary} allDevices={devices} total={total} compliance={compliance} compliant={compliant} noncompliant={noncompliant} grace={grace} stale={activity.inactive} platform={activePlatform} drill={drill} onInspect={onInspect}/>
