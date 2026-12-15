@@ -574,7 +574,7 @@
   min-width:0;
   border-radius:10px;
 }
-.inventoryDashboard .dashboardCategory .standardInsightCard :is(.hardwareDonutLayout,.usersDonutLayout) .distributionList>:is(div,button){
+.inventoryDashboard .dashboardCategory .standardInsightCard:not(.windowsCompositionCard) :is(.hardwareDonutLayout,.usersDonutLayout) .distributionList>:is(div,button){
   padding:var(--dash-legend-row-inset)!important;
 }
 .inventoryDashboard .dashboardCategory .standardInsightCard .distributionList .truncate{
