@@ -392,3 +392,14 @@ test('fleet identity markers use registered hardware type and local maker marks'
     for(const maker of makers)assert.ok(manufacturerRowIcon(maker).startsWith('brand-'),maker);
   } finally {await vite.close()}
 });
+
+
+test('user and ownership rows use semantic local icons without changing the chart contract', async () => {
+  const vite=await createServer({server:{middlewareMode:true,ws:false},appType:'custom'});
+  try {
+    const {primaryUserRowIcon,userDensityRowIcon,ownershipRowIcon}=await vite.ssrLoadModule('/src/DashboardSections.tsx');
+    assert.deepEqual(['Primary user assigned','No primary user','Unknown'].map(primaryUserRowIcon),['user','user-unassigned','unknown']);
+    assert.deepEqual(['1 device','2 devices','3 devices','4 devices','5+ devices'].map(userDensityRowIcon),['desktop','devices','multiple-devices','multiple-devices','multiple-devices']);
+    assert.deepEqual(['Corporate','Personal',' Unknown ','Other'].map(ownershipRowIcon),['ownership','user-personal','unknown','unknown']);
+  } finally {await vite.close()}
+});

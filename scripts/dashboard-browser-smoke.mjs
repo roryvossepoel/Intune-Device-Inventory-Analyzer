@@ -85,6 +85,17 @@ try {
   assert.deepEqual(await fleetHeights(manufacturerCard),await fleetHeights(deviceTypeCard));
   assert.deepEqual(await fleetHeights(modelsCard),await fleetHeights(deviceTypeCard));
 
+  const primary=page.locator('.usersPrimaryCoverageCard'),density=page.locator('.usersDensityCard'),ownership=page.locator('.usersOwnershipCard'),windowsOwner=page.locator('.windowsOwnershipCard');
+  for(const [card,icons] of [[primary,['user','user-unassigned']],[density,['desktop','devices']],[ownership,['ownership','user-personal']],[windowsOwner,['ownership','user-personal']]]){
+    const rows=await identityRows(card);
+    assert.deepEqual(rows.map(r=>r.icon),icons);
+    assert.ok(rows.every(r=>r.width===18&&r.height===18));
+  }
+  assert.equal(await primary.locator('.distributionDot').count(),2);
+  assert.equal(await ownership.locator('.distributionDot').count(),2);
+  assert.equal(await density.locator('.distributionDot').count(),0);
+  assert.equal(await windowsOwner.locator('.distributionDot').count(),0);
+
   const osCard=name=>page.locator('.standardInsightCard').filter({has:page.getByRole('heading',{name,exact:true})});
   const breakdown=osCard('OS breakdown'),fragmentation=osCard('Version fragmentation');
   const osGlyphs=card=>card.locator('.distributionLabelWithIcon').evaluateAll(labels=>labels.map(label=>{
