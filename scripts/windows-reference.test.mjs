@@ -138,3 +138,40 @@ test('shared CSS reading scale preserves larger and intentionally hidden font si
     assert.equal(declaration.value, expected);
   }
 });
+
+test('Windows lifecycle separates edition families and preserves exact device scope', async () => {
+  const vite = await createServer({ server: { middlewareMode: true, ws: false }, appType: 'custom' });
+  try {
+    const { buildWindowsLifecycleRows } = await vite.ssrLoadModule('/src/WindowsLifecycle.tsx');
+    const { getWindowsIntelligence } = await vite.ssrLoadModule('/src/deviceIntelligence.ts');
+    const release=getWindowsIntelligence('10.0.26100.1').release;
+    assert.ok(release);
+    const date=Date.parse(release.endOfUpdatesHomePro+'T23:59:59Z')+86400000;
+    const rows=buildWindowsLifecycleRows([
+      {id:'p',osVersion:'10.0.26100.1',raw:{SkuFamily:'Professional'}},
+      {id:'e',osVersion:'10.0.26100.1',raw:{SkuFamily:'Enterprise'}},
+      {id:'u',osVersion:'10.0.26100.1',raw:{}}
+    ],date);
+    assert.equal(rows.length,3);
+    assert.equal(rows.find(r=>r.edition==='Home / Pro').tone,'expired');
+    assert.equal(rows.find(r=>r.edition==='Enterprise / Education').endDate,release.endOfUpdatesEnterpriseEducation);
+    assert.deepEqual(rows.find(r=>r.edition==='Unknown / specialist').deviceIds,['u']);
+    assert.equal(rows.find(r=>r.edition==='Unknown / specialist').tone,'unknown');
+    assert.equal(rows.reduce((n,r)=>n+r.deviceIds.length,0),3);
+  } finally { await vite.close(); }
+});
+
+test('management report uses aggregate conclusions and escapes scope labels', async () => {
+  const vite = await createServer({ server: { middlewareMode: true, ws: false }, appType: 'custom' });
+  try {
+    const { buildManagementSections, reportMarkup } = await vite.ssrLoadModule('/src/ReportsPage.tsx');
+    const { summarizeInventory } = await vite.ssrLoadModule('/src/inventoryIntelligence.ts');
+    const now=Date.parse('2026-12-14T23:59:59Z');
+    const devices=[{id:'secret-device-id',platform:'windows',lastCheckIn:'2026-12-14',compliance:'Noncompliant',model:'secret-model-name',raw:{Encrypted:'False'}}];
+    const sections=buildManagementSections(devices,summarizeInventory(devices,now),now);
+    const html=reportMarkup(sections,'<script>invalid</script>','Assessment date',true,1);
+    assert.ok(html.includes('Recommended focus')&&html.includes('Priority findings')&&html.includes('DEMO DATA'));
+    assert.ok(!html.includes('<script>')&&!html.includes('secret-device-id')&&!html.includes('secret-model-name'));
+    assert.ok(!html.includes('Top manufacturers'));
+  } finally { await vite.close(); }
+});
