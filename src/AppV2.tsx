@@ -4,10 +4,10 @@ import { importInventory } from './importer';
 import { createDemoInventory } from './demoData';
 import SmartTable from './SmartTable';
 import DashboardSections from './DashboardSections';
-import { InsightGlyph, deviceTypeGlyph } from './InsightCardHeader';
+import { InsightGlyph, deviceTypeGlyph, platformGlyph } from './InsightCardHeader';
 import type { HealthSelection } from './HealthSecurity';
 import DashboardPlatformFilter from './DashboardPlatformFilter';
-import HardwareExplorerFilters, { emptyHardwareExplorerFilters, hardwareExplorerFilterMatches } from './HardwareExplorerFilters';
+import { emptyHardwareExplorerFilters, hardwareExplorerFilterMatches } from './HardwareExplorerFilters';
 import LandingContent from './LandingContent';
 import FaqPage from './FaqPage';
 import ReportsPage from './ReportsPage';
@@ -15,7 +15,7 @@ import ShareMenu from './ShareMenu';
 import MobileNavigation from './MobileNavigation';
 import DeviceDetailPanel from './DeviceDetail';
 import { describeOsVersion } from './deviceIntelligence';
-import { parseInventoryDate, selectInventoryScope, summarizeInventory } from './inventoryIntelligence';
+import { parseInventoryDate, selectInventoryScope, summarizeInventory, activityState, complianceKey, reportedEncryption } from './inventoryIntelligence';
 import type { ActivityScope, FindingId, InventorySummary } from './inventoryIntelligence';
 import { hardwareType } from './hardwareClassification';
 import type { HardwareExplorerFilterState } from './HardwareExplorerFilters';
@@ -108,7 +108,6 @@ export default function AppV2(){
 
   const deviceInitialFilters=useMemo<DeviceTableInitialFilters>(()=>{
     const initial:DeviceTableInitialFilters={};
-    if(platformsSelected.length)initial.platforms=platformsSelected.map(platform=>platformLabel[platform]||platform);
     if(!filter)return initial;
     if(filter.field==='compliance')initial.compliance=filter.value;
     if(filter.field==='osVersion')initial.osVersion=filter.value;
@@ -125,11 +124,11 @@ export default function AppV2(){
       initial.encryption=['false','no','0','not encrypted','unencrypted'].includes(value)?'Not encrypted':['true','yes','1','encrypted'].includes(value)?'Encrypted':'Unknown';
     }
     return initial;
-  },[platformsSelected,filter]);
+  },[platformsSelected,activity,filter]);
 
   const deviceColumns:SmartColumn<Device>[]=[
     {key:'device',label:'Device',value:d=>d.deviceName||'',render:d=><span className="deviceNameCell"><DeviceTypeIcon device={d}/><span className="deviceNameText"><strong>{d.deviceName||'—'}</strong><small>{d.serialNumber}</small></span></span>},
-    {key:'platform',label:'Platform',value:d=>platformLabel[platformKey(d.platform)]||d.platform,render:d=><span className="tag">{platformLabel[platformKey(d.platform)]||d.platform}</span>},
+    {key:'platform',label:'Platform',value:d=>platformLabel[platformKey(d.platform)]||d.platform,render:d=><span className="explorerPlatform"><InsightGlyph icon={platformGlyph(d.platform)}/>{platformLabel[platformKey(d.platform)]||d.platform}</span>},
     {key:'os',label:'OS version',value:d=>displayOsVersion(d)},
     {key:'manufacturer',label:'Manufacturer',value:d=>d.manufacturer||''},
     {key:'model',label:'Model',value:d=>d.model||''},
@@ -170,7 +169,7 @@ export default function AppV2(){
         {(platformsSelected.length>0||activity!=='all')&&<button type="button" className="inventoryScopeReset" onClick={()=>{setPlatformsSelected([]);setActivity('all');clearExplorerSelection()}}>Reset scope</button>}
       </section>
       {view==='overview'&&<Overview devices={base} assessmentTime={assessmentTime} summary={summary} compliance={compliance} activePlatform={activePlatform} drill={drill} onFinding={openFinding} onInspect={inspectHealth}/>}
-      {view==='devices'&&<DataCard title="Device inventory" subtitle="">{finding&&<div className="inventoryFindingFilter"><div><strong>{finding.label}</strong><small>{formatNumber(finding.deviceIds.length)} matching devices in scope · {finding.detail}</small></div><button type="button" onClick={()=>{setFindingId(null);setHealthSelection(null)}}>Clear finding</button></div>}<HardwareExplorerFilters devices={base} value={hardwareFilters} onChange={setHardwareFilters}/><SmartTable rows={deviceRows} contextRows={base} assessmentTime={assessmentTime} columns={deviceColumns} rowKey={device=>device.id} exportName="intune-devices" onRowClick={setSelected} initialFilters={deviceInitialFilters} onClearFilters={clearExplorerSelection} searchQuery={query} onClearSearch={()=>setQuery('')}/></DataCard>}
+      {view==='devices'&&<DataCard title="Device inventory" subtitle=""><SmartTable rows={deviceRows} contextRows={base} assessmentTime={assessmentTime} columns={deviceColumns} rowKey={device=>device.id} exportName="intune-devices" onRowClick={setSelected} initialFilters={deviceInitialFilters} onClearFilters={clearExplorerSelection} searchQuery={query} onClearSearch={()=>setQuery('')} scopePlatforms={platformsSelected} hardwareFilters={hardwareFilters} onHardwareFiltersChange={setHardwareFilters} selection={finding} onClearSelection={()=>{setFindingId(null);setHealthSelection(null)}}/></DataCard>}
       {view==='reports'&&<ReportsPage devices={base} summary={summary} assessmentTime={assessmentTime} scopeLabel={`${platformsSelected.length?platformsSelected.map(p=>platformLabel[p]||p).join(', '):'All platforms'} · ${activity==='active'?'Recently active (≤30 days)':activity==='inactive'?'Inactive (>30 days)':activity==='unknown'?'Unknown check-in':'All activity states'}`} demoMode={demoMode}/>}
     </main>}
 
@@ -199,10 +198,10 @@ function Overview({devices,summary,assessmentTime,compliance,activePlatform,dril
   const visibleGroups=groups.map(group=>({...group,items:group.ids.flatMap(id=>findings.filter(f=>f.id===id))})).filter(group=>group.items.length);
   return <div className="inventoryDashboard">
     <section className="healthKpis">
-      <HealthKpi icon="devices" label="Managed devices" value={formatNumber(total)} note={formatNumber(activity.active)+' checked in within 30 days'} tone="blue"/>
-      <HealthKpi icon="compliance" label="Compliance" value={percent(compliant,total)} note={percent(complianceByActivity.active.compliant,activity.active)+' of active devices'} tone={!total?'neutral':compliant/total>=.9?'good':compliant/total>=.75?'warn':'bad'}/>
-      <HealthKpi icon="encryption" label="Reported encryption" value={percent(encryption.encrypted,total)} note={formatNumber(encryption.notEncrypted)+' not encrypted · '+formatNumber(encryption.unknown)+' unknown'} tone={encryption.notEncrypted?'warn':encryption.unknown||!total?'neutral':'good'}/>
-      <HealthKpi icon="inactive" label="Inactive devices (>30 days)" value={formatNumber(activity.inactive)} note={formatNumber(summary.stale90)+' over 90 days · '+formatNumber(activity.unknown)+' unknown'} tone={activity.inactive?'warn':activity.unknown||!total?'neutral':'good'}/>
+      <HealthKpi onClick={()=>onInspect({label:'Managed devices',detail:'All devices in the selected scope',deviceIds:devices.map(d=>d.id)})} icon="devices" label="Managed devices" value={formatNumber(total)} note={formatNumber(activity.active)+' checked in within 30 days'} tone="blue"/>
+      <HealthKpi onClick={()=>onInspect({label:'Compliance',detail:'Reported compliant devices',deviceIds:devices.filter(d=>complianceKey(d)==='compliant').map(d=>d.id)})} icon="compliance" label="Compliance" value={percent(compliant,total)} note={percent(complianceByActivity.active.compliant,activity.active)+' of active devices'} tone={!total?'neutral':compliant/total>=.9?'good':compliant/total>=.75?'warn':'bad'}/>
+      <HealthKpi onClick={()=>onInspect({label:'Reported encryption',detail:'Reported encrypted devices',deviceIds:devices.filter(d=>reportedEncryption(d)===true).map(d=>d.id)})} icon="encryption" label="Reported encryption" value={percent(encryption.encrypted,total)} note={formatNumber(encryption.notEncrypted)+' not encrypted · '+formatNumber(encryption.unknown)+' unknown'} tone={encryption.notEncrypted?'warn':encryption.unknown||!total?'neutral':'good'}/>
+      <HealthKpi onClick={()=>onInspect({label:'Inactive devices (>30 days)',detail:'Devices last checked in over 30 days ago',deviceIds:devices.filter(d=>activityState(d,assessmentTime)==='inactive').map(d=>d.id)})} icon="inactive" label="Inactive devices (>30 days)" value={formatNumber(activity.inactive)} note={formatNumber(summary.stale90)+' over 90 days · '+formatNumber(activity.unknown)+' unknown'} tone={activity.inactive?'warn':activity.unknown||!total?'neutral':'good'}/>
     </section>
     <section className="inventoryAttentionPanel">
       <header><div className="inventoryAttentionHeading"><span className="healthCardIcon unifiedCardIcon" data-icon="signals" data-icon-tone="amber" aria-hidden="true"><InsightGlyph icon="signals"/></span><div><h2>Attention required</h2><p>Select a finding to inspect matching devices. Findings may overlap.</p></div></div><span>{findings.length} findings</span></header>
@@ -233,7 +232,7 @@ function AttentionGroupIcon({name}:{name:'security'|'management'|'inventory'}){
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{name==='security'?<><path d="M12 3 5 6v5c0 4.5 2.9 7.3 7 9 4.1-1.7 7-4.5 7-9V6l-7-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></>:name==='management'?<><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-12 5h4m-4 3h7"/></>:<><rect x="3" y="4" width="14" height="10" rx="2"/><path d="M7 18h6m-3-4v4"/><rect x="17" y="9" width="4" height="10" rx="1"/></>}</svg>;
 }
 
-function HealthKpi({icon,label,value,note,tone}:{icon:'devices'|'compliance'|'lifecycle'|'inactive'|'encryption';label:string;value:string;note:string;tone:string}){return <article className={`healthKpi ${tone}`}><span className={`healthIcon ${icon}`}><KpiIcon name={icon}/></span><div><span>{label}</span><strong>{value}</strong><small>{note}</small></div></article>}
+function HealthKpi({icon,label,value,note,tone,onClick}:{onClick:()=>void;icon:'devices'|'compliance'|'lifecycle'|'inactive'|'encryption';label:string;value:string;note:string;tone:string}){return <button type="button" className={`healthKpi ${tone}`} onClick={onClick} aria-label={`Inspect ${label.toLowerCase()}: ${value}`}><span className={`healthIcon ${icon}`}><KpiIcon name={icon}/></span><div><span>{label}</span><strong>{value}</strong><small>{note}</small></div></button>}
 function KpiIcon({name}:{name:'devices'|'compliance'|'lifecycle'|'inactive'|'encryption'}){
   if(name==='devices')return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="14" height="10.5" rx="1.8"/><path d="M7 19h5m-2.5-4.5V19"/><rect x="16.2" y="8.5" width="5.3" height="11" rx="1.4"/><path d="M18.2 17.3h1.3"/></svg>;
   if(name==='compliance')return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 2.9 7.3 7 9 4.1-1.7 7-4.5 7-9V6l-7-3Z"/><path d="m8.4 11.8 2.2 2.2 5-5"/></svg>;
@@ -248,4 +247,4 @@ function DeviceTypeIcon({device}:{device:Device}){
 
 function GithubIcon(){return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.02c-3.22.7-3.9-1.37-3.9-1.37-.52-1.34-1.29-1.69-1.29-1.69-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.2 1.77 1.2 1.04 1.78 2.72 1.27 3.38.97.1-.75.4-1.27.73-1.56-2.57-.29-5.27-1.29-5.27-5.72 0-1.27.45-2.3 1.19-3.11-.12-.29-.52-1.47.11-3.07 0 0 .97-.31 3.16 1.19a10.96 10.96 0 0 1 5.76 0c2.19-1.5 3.16-1.19 3.16-1.19.63 1.6.23 2.78.11 3.07.74.81 1.19 1.84 1.19 3.11 0 4.44-2.71 5.42-5.29 5.71.42.36.79 1.07.79 2.16v3.2c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>}
 function Search({value,setValue}:{value:string;setValue:(value:string)=>void}){return <div className="search"><span className="searchIcon" aria-hidden="true">⌕</span><input value={value} onChange={event=>setValue(event.target.value)} placeholder="Search…"/>{value&&<button type="button" className="searchClear" onClick={()=>setValue('')} aria-label="Clear search"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m4.5 4.5 7 7M11.5 4.5l-7 7"/></svg></button>}</div>}
-function DataCard({title,subtitle,children}:{title:string;subtitle:string;children:React.ReactNode}){return <section className="dataCard"><div className="dataHead"><div><h2>{title}</h2><p>{subtitle}</p></div></div>{children}</section>}
+function DataCard({title,subtitle,children}:{title:string;subtitle:string;children:React.ReactNode}){return <section className="dataCard deviceExplorerCard"><div className="dataHead"><div><h2>{title}</h2><p>{subtitle}</p></div></div>{children}</section>}

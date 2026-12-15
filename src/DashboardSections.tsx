@@ -54,18 +54,14 @@ function storageNumber(device:Device,name:'Total storage'|'Free storage'){
   const parsed=Number(value.replace(/[^0-9.-]/g,''));
   return Number.isFinite(parsed)&&parsed>=0?parsed:null;
 }
+function storageAvailability(device:Device){
+  const total=storageNumber(device,'Total storage'),free=storageNumber(device,'Free storage');
+  if(total===null||free===null||total<=0||free>total)return 'Unknown';
+  return free/total*100<10?'< 10% free':free/total*100<20?'10–20% free':'20%+ free';
+}
 function storageAvailabilityRows(devices:Device[]):Row[]{
-  const rows:Row[]=[['20%+ free',0],['10–20% free',0],['< 10% free',0],['Unknown',0]];
-  for(const device of devices){
-    const total=storageNumber(device,'Total storage');
-    const free=storageNumber(device,'Free storage');
-    if(total===null||free===null||total<=0||free>total){rows[3][1]++;continue}
-    const freePct=free/total*100;
-    if(freePct<10)rows[2][1]++;
-    else if(freePct<20)rows[1][1]++;
-    else rows[0][1]++;
-  }
-  return rows;
+  const counts=countValues(devices.map(storageAvailability));
+  return ['20%+ free','10–20% free','< 10% free','Unknown'].map(label=>[label,counts.find(([name])=>name===label)?.[1]??0]);
 }
 
 function platformDevices(allDevices:Device[],selectedPlatform:string|null,target:string,currentScope:Device[]){
@@ -100,6 +96,8 @@ function versionCount(rows:Row[]){return rows.filter(([label])=>!/^unknown$/i.te
 function hasKnownRows(rows:Row[]){return rows.some(([label,count])=>count>0&&!/^unknown$/i.test(label)&&!/^other \/ unknown$/i.test(label))}
 
 export default function DashboardSections({devices,allDevices,total,compliance,compliant,noncompliant,grace,stale,platform,drill,assessmentTime=Date.now(),summary=summarizeInventory(devices,assessmentTime),onInspect}:{onInspect:(selection:HealthSelection)=>void;assessmentTime?:number;summary?:InventorySummary;devices:Device[];allDevices:Device[];total:number;compliance:Row[];compliant:number;noncompliant:number;grace:number;stale:number;platform:string|null;drill:Drill}){
+  const inspect=(group:Device[],title:string,detail:string)=>onInspect({label:title,detail,deviceIds:group.map(d=>d.id)});
+  const inspectCategory=(group:Device[],title:string,selector:(d:Device)=>string)=>(label:string)=>inspect(group.filter(d=>selector(d)===label),title+' · '+label,'Matching devices in the selected scope');
   const [versionSorts,setVersionSorts]=useState<Record<string,VersionSort>>({});
   const sortFor=(platform:string)=>versionSorts[platform]??defaultVersionSort;
   const sortControl=(platform:string)=><VersionSortControl sort={sortFor(platform)} onChange={value=>setVersionSorts(state=>({...state,[platform]:value}))}/>;
@@ -186,6 +184,10 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
   const macosVersions=countValues(macos.map(d=>clean(d.osVersion)));
   const linuxVersions=countValues(linux.map(d=>clean(d.osVersion)));
   const macPosition=versionPositionRows(macosVersions);
+  const macKnown=macosVersions.filter(([label])=>!/^unknown$/i.test(label)).sort((a,b)=>compareVersionValues(a[0],b[0],'desc'));
+  const macPositionFor=(d:Device)=>{const label=clean(d.osVersion);return /^unknown$/i.test(label)?'Unknown':label===macKnown[0]?.[0]?'Newest observed version':label===macKnown[1]?.[0]?'Second newest observed':'Older versions'};
+  const osGroups:Record<string,Device[]>={'Windows':windows,'Android':android,'iOS / iPadOS':apple,'macOS':macos,'Linux':linux,'Other / Unknown':devices.filter(d=>!['windows','android','applemobile','macos','linux'].includes(platformKey(d.platform)))};
+
 
   const windowsSkus=countValues(windows.map(sku));
   const windowsArch=countValues(windows.map(architecture));
@@ -233,11 +235,11 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
     ['Linux',versionCount(linuxVersions)]
   ];
   const osAttention:[number,string,string,(()=>void)|undefined][]=[
-    [windowsBehind,'Windows behind known build','warn',undefined],
-    [windowsEditionReview,'Windows edition review','neutral',undefined],
-    [androidOldPatch,'Android patch older than 90 days','warn',undefined],
-    [androidUnknownPatch,'Android patch date unknown','neutral',undefined],
-    [Math.max(0,total-knownPlatforms),'Unknown operating system','warn',undefined]
+    [windowsBehind,'Windows behind known build','warn',()=>inspect(windows.filter(d=>getWindowsIntelligence(d.osVersion)?.updateHealth==='behind'),'Windows behind known build','Reported reference signal')],
+    [windowsEditionReview,'Windows edition review','neutral',()=>inspect(windows.filter(d=>getWindowsIntelligence(d.osVersion)?.updateHealth==='edition-review'),'Windows edition review','Reported reference signal')],
+    [androidOldPatch,'Android patch older than 90 days','warn',()=>inspect(android.filter(d=>(daysOld(patchLevel(d))??0)>90),'Android patch older than 90 days','Reported reference signal')],
+    [androidUnknownPatch,'Android patch date unknown','neutral',()=>inspect(android.filter(d=>daysOld(patchLevel(d))===null),'Android patch date unknown','Reported reference signal')],
+    [Math.max(0,total-knownPlatforms),'Unknown operating system','warn',()=>inspect(osGroups['Other / Unknown'],'Unknown operating system','Reported operating system')]
   ];
 
   return <>
@@ -271,7 +273,7 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
 
     <DashboardSection icon="lifecycle" title="Operating Systems" subtitle="Operating system distribution, versions and reference signals.">
       <div className="dashboardMainGrid osOverviewGrid">
-        <Card title="OS breakdown" icon="os" subtitle="Devices by operating system"><div className="hardwareDonutLayout"><Donut total={total} items={osBreakdown} center={fmt(total)} label="devices"/><Distribution rows={osBreakdown} total={total} legend iconFor={platformRowIcon}/></div></Card>
+        <Card title="OS breakdown" icon="os" subtitle="Devices by operating system"><div className="hardwareDonutLayout"><Donut total={total} items={osBreakdown} center={fmt(total)} label="devices"/><Distribution rows={osBreakdown} total={total} legend iconFor={platformRowIcon} onClick={label=>inspect(osGroups[label],'OS breakdown · '+label,'Devices by operating system')}/></div></Card>
         <Card title="Version fragmentation" icon="versions" subtitle="Distinct versions per platform"><MetricList rows={versionSpread} iconFor={platformRowIcon}/></Card>
         <Card title="OS reference signals" icon="signals" subtitle="Patch and build observations"><SignalList rows={osAttention}/><p className="dashboardListNote">Windows reference: {windowsReferenceDate}. Observations are not a vulnerability assessment.</p></Card>
       </div>
@@ -286,16 +288,16 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
         {hasKnownRows(windowsJoin)&&<PlatformCard className="windowsCompositionCard windowsJoinTypeCard" platform="windows" title="Windows join type" icon="join" subtitle="Microsoft Entra join states"><Distribution rows={windowsJoin} total={windows.length} onClick={label=>onInspect({label:'Windows join type · '+label,detail:'Reported windows join type',deviceIds:windows.filter(d=>(joinType)(d)===label).map(d=>d.id)})}/></PlatformCard>}
         {hasKnownRows(windowsManaged)&&windowsManaged.length>1&&<PlatformCard className="windowsCompositionCard windowsManagedByCard" platform="windows" title="Managed by" icon="management" subtitle="Reported management agent"><Distribution rows={windowsManaged} total={windows.length} onClick={label=>onInspect({label:'Windows managed by · '+label,detail:'Reported windows managed by',deviceIds:windows.filter(d=>(managedBy)(d)===label).map(d=>d.id)})}/></PlatformCard>}
         {biosDevices.length>0&&<PlatformCard platform="windows" title="BIOS inventory" icon="architecture" subtitle="BIOS versions per reported model"><MetricList rows={biosVersionSpread}/><p className="dashboardListNote">{fmt(biosDevices.length)} of {fmt(windows.length)} Windows devices report BIOS information. Version diversity is not a firmware compliance assessment.</p></PlatformCard>}
-        {hasKnownRows(windowsStorage)&&<PlatformCard className="windowsCompositionCard windowsStorageCard storageAvailabilityCard" platform="windows" title="Storage availability" icon="storage" subtitle="Free share of reported capacity"><Distribution rows={windowsStorage} total={windows.length} colorFor={storageTone}/></PlatformCard>}
+        {hasKnownRows(windowsStorage)&&<PlatformCard className="windowsCompositionCard windowsStorageCard storageAvailabilityCard" platform="windows" title="Storage availability" icon="storage" subtitle="Free share of reported capacity"><Distribution rows={windowsStorage} total={windows.length} colorFor={storageTone} onClick={inspectCategory(windows,'Windows storage availability',storageAvailability)}/></PlatformCard>}
       </div>
     </DashboardSection>}
 
     {android.length>0&&<DashboardSection icon="lifecycle" title="Android" subtitle={`${fmt(android.length)} Android devices · versions, patches and management.`} className="platformCategory platformCategory-android osVersionSortEnhanced reactVersionSort" aside={sortControl('android')}>
       <div className="extendedInsightGrid twoInsightGrid">
-        <PlatformCard className="osVersionCard" platform="android" title="Android versions" icon="android" subtitle={`${fmt(android.length)} devices · ${androidVersions.length} version${androidVersions.length===1?'':'s'}`}><Distribution rows={sortVersionRows(androidVersions,sortFor('android'))} total={android.length} itemsLabel="versions" onClick={label=>drill('osVersion','OS version',label)}/></PlatformCard>
+        <PlatformCard className="osVersionCard" platform="android" title="Android versions" icon="android" subtitle={`${fmt(android.length)} devices · ${androidVersions.length} version${androidVersions.length===1?'':'s'}`}><Distribution rows={sortVersionRows(androidVersions,sortFor('android'))} total={android.length} itemsLabel="versions" onClick={inspectCategory(android,'Android version',d=>clean(d.osVersion))}/></PlatformCard>
         {hasKnownRows(androidPatchFreshness)&&<PlatformCard platform="android" title="Security patch freshness" icon="lifecycle" subtitle="Age of reported patch level"><Distribution rows={androidPatchFreshness} total={android.length} showZero colorFor={label=>label==='Unknown'?chartColors.neutral:label==='> 90 days'?chartColors.bad:label==='61–90 days'?chartColors.warn:chartColors.good} onClick={label=>{const group=android.filter(d=>{const age=daysOld(patchLevel(d));return label==='Unknown'?age===null:age!==null&&(label==='≤ 30 days'?age<=30:label==='31–60 days'?age>30&&age<=60:label==='61–90 days'?age>60&&age<=90:age>90)});onInspect({label:'Android security patch · '+label,detail:'Reported patch age',deviceIds:group.map(d=>d.id)})}}/></PlatformCard>}
         {hasKnownRows(androidCellular)&&<PlatformCard platform="android" title="Cellular capability" icon="cellular" subtitle="Reported cellular support"><Distribution rows={androidCellular} total={android.length} onClick={label=>onInspect({label:'Android cellular capability · '+label,detail:'Reported device state',deviceIds:android.filter(d=>cellularCapability(d)===label).map(d=>d.id)})}/></PlatformCard>}
-        {hasKnownRows(androidModes)&&<PlatformCard platform="android" title="Android management type" icon="management" subtitle="Reported management modes"><Distribution rows={androidModes} total={android.length}/></PlatformCard>}
+        {hasKnownRows(androidModes)&&<PlatformCard platform="android" title="Android management type" icon="management" subtitle="Reported management modes"><Distribution rows={androidModes} total={android.length} onClick={inspectCategory(android,'Android management type',androidMode)}/></PlatformCard>}
       </div>
     </DashboardSection>}
 
@@ -305,23 +307,23 @@ export default function DashboardSections({devices,allDevices,total,compliance,c
         {hasKnownRows(appleFamilies)&&<PlatformCard platform="applemobile" title="Device family" icon="devices" subtitle="iPhone and iPad distribution"><Distribution rows={appleFamilies} total={apple.length} iconFor={appleFamilyRowIcon} onClick={label=>drill('appleDeviceFamily','Device family',label)}/></PlatformCard>}
         {hasKnownRows(appleCellular)&&<PlatformCard platform="applemobile" title="Cellular capability" icon="cellular" subtitle="Reported cellular support"><Distribution rows={appleCellular} total={apple.length} onClick={label=>onInspect({label:'Apple cellular capability · '+label,detail:'Reported device state',deviceIds:apple.filter(d=>cellularCapability(d)===label).map(d=>d.id)})}/></PlatformCard>}
         {hasKnownRows(appleSupervision)&&<PlatformCard platform="applemobile" title="Supervision" icon="compliance" subtitle="Reported Intune supervision"><Distribution rows={appleSupervision} total={apple.length} onClick={label=>onInspect({label:'Apple supervision · '+label,detail:'Reported device state',deviceIds:apple.filter(d=>supervision(d)===label).map(d=>d.id)})}/></PlatformCard>}
-        {hasKnownRows(appleStorage)&&<PlatformCard className="storageAvailabilityCard" platform="applemobile" title="Storage availability" icon="storage" subtitle="Free share of reported capacity"><Distribution rows={appleStorage} total={apple.length} colorFor={storageTone}/></PlatformCard>}
+        {hasKnownRows(appleStorage)&&<PlatformCard className="storageAvailabilityCard" platform="applemobile" title="Storage availability" icon="storage" subtitle="Free share of reported capacity"><Distribution rows={appleStorage} total={apple.length} colorFor={storageTone} onClick={inspectCategory(apple,'Apple storage availability',storageAvailability)}/></PlatformCard>}
       </div>
     </DashboardSection>}
 
     {macos.length>0&&<DashboardSection icon="lifecycle" title="macOS" subtitle={`${fmt(macos.length)} macOS devices · versions and architecture.`} className="platformCategory platformCategory-macos osVersionSortEnhanced reactVersionSort" aside={sortControl('macos')}>
       <div className="extendedInsightGrid twoInsightGrid">
-        <PlatformCard className="osVersionCard" platform="macos" title="macOS versions" icon="macos" subtitle={`${fmt(macos.length)} devices · ${macosVersions.length} version${macosVersions.length===1?'':'s'}`}><Distribution rows={sortVersionRows(macosVersions,sortFor('macos'))} total={macos.length} itemsLabel="versions" onClick={label=>drill('osVersion','OS version',label)}/></PlatformCard>
-        <PlatformCard platform="macos" title="Version position" icon="versions" subtitle="Compared with newest observed"><Distribution rows={macPosition} total={macos.length}/></PlatformCard>
-        {hasKnownRows(macArch)&&<PlatformCard platform="macos" title="Architecture" icon="architecture" subtitle="Apple Silicon and Intel"><Distribution rows={macArch} total={macos.length}/></PlatformCard>}
+        <PlatformCard className="osVersionCard" platform="macos" title="macOS versions" icon="macos" subtitle={`${fmt(macos.length)} devices · ${macosVersions.length} version${macosVersions.length===1?'':'s'}`}><Distribution rows={sortVersionRows(macosVersions,sortFor('macos'))} total={macos.length} itemsLabel="versions" onClick={inspectCategory(macos,'macOS version',d=>clean(d.osVersion))}/></PlatformCard>
+        <PlatformCard platform="macos" title="Version position" icon="versions" subtitle="Compared with newest observed"><Distribution rows={macPosition} total={macos.length} onClick={inspectCategory(macos,'macOS version position',macPositionFor)}/></PlatformCard>
+        {hasKnownRows(macArch)&&<PlatformCard platform="macos" title="Architecture" icon="architecture" subtitle="Apple Silicon and Intel"><Distribution rows={macArch} total={macos.length} onClick={inspectCategory(macos,'macOS architecture',macArchitecture)}/></PlatformCard>}
       </div>
     </DashboardSection>}
 
     {linux.length>0&&<DashboardSection icon="lifecycle" title="Linux" subtitle={`${fmt(linux.length)} Linux devices · versions, architecture and management.`} className="platformCategory platformCategory-linux osVersionSortEnhanced reactVersionSort" aside={sortControl('linux')}>
       <div className="extendedInsightGrid twoInsightGrid">
-        <PlatformCard className="osVersionCard" platform="linux" title="Linux versions" icon="linux" subtitle={`${fmt(linux.length)} devices · ${linuxVersions.length} version${linuxVersions.length===1?'':'s'}`}><Distribution rows={sortVersionRows(linuxVersions,sortFor('linux'))} total={linux.length} itemsLabel="versions" onClick={label=>drill('osVersion','OS version',label)}/></PlatformCard>
-        {hasKnownRows(linuxArch)&&<PlatformCard platform="linux" title="Architecture" icon="architecture" subtitle="Reported processor architecture"><Distribution rows={linuxArch} total={linux.length}/></PlatformCard>}
-        {hasKnownRows(linuxJoin)&&<PlatformCard platform="linux" title="Join state" icon="join" subtitle="Reported Microsoft Entra state"><Distribution rows={linuxJoin} total={linux.length}/></PlatformCard>}
+        <PlatformCard className="osVersionCard" platform="linux" title="Linux versions" icon="linux" subtitle={`${fmt(linux.length)} devices · ${linuxVersions.length} version${linuxVersions.length===1?'':'s'}`}><Distribution rows={sortVersionRows(linuxVersions,sortFor('linux'))} total={linux.length} itemsLabel="versions" onClick={inspectCategory(linux,'Linux version',d=>clean(d.osVersion))}/></PlatformCard>
+        {hasKnownRows(linuxArch)&&<PlatformCard platform="linux" title="Architecture" icon="architecture" subtitle="Reported processor architecture"><Distribution rows={linuxArch} total={linux.length} onClick={inspectCategory(linux,'Linux architecture',architecture)}/></PlatformCard>}
+        {hasKnownRows(linuxJoin)&&<PlatformCard platform="linux" title="Join state" icon="join" subtitle="Reported Microsoft Entra state"><Distribution rows={linuxJoin} total={linux.length} onClick={inspectCategory(linux,'Linux join state',joinType)}/></PlatformCard>}
       </div>
     </DashboardSection>}
   </>;

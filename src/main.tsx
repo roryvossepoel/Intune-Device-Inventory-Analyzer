@@ -28,26 +28,19 @@ import './percentage-polish';
 import './landing-story.css';
 import './faq.css';
 import './homepage-polish.css';
-import './device-header-simplify.css';
-import './device-table-layout.css';
 import './search-polish.css';
 import './active-filter-state.css';
 import './device-ux-polish.css';
-import './hardware-explorer-filters.css';
-import './hardware-filter-context';
 import './device-detail-v2.css';
 import './platform-intelligence-v2.css';
-import './sticky-device-header.css';
 import './reorderable-columns.css';
 import './slider-scale.css';
 import './column-resize-v2.css';
 import './windows-lifecycle.css';
-import './sticky-device-header';
 import './column-resize-v2';
 import './inventory-activity-polish';
 import './health-security-final-polish.css';
 import './header-reference.css';
-import './device-filter-collapse-fix.css';
 import './header-reference';
 import './dashboard-unity-polish.css';
 import './mobile-hardware-icon-fix.css';
@@ -75,6 +68,7 @@ import './os-version-sort';
 import './import-progress.css';
 import './import-progress-stability.css';
 import './import-progress-runtime';
+import './explorer-polish.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
