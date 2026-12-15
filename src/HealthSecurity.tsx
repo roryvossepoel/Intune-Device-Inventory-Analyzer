@@ -25,7 +25,7 @@ function Card({title,subtitle,icon,children}:{title:string;subtitle:string;icon:
 function StatusRows({rows,total,detail,onInspect,bars=false}:{rows:Segment[];total:number;detail:string;onInspect:Inspect;bars?:boolean}){
   return <div className={'healthStatusRows'+(bars?' withBars':'')}>{rows.map(row=>{
     const n=row.deviceIds.length;
-    return <button type="button" className="healthStatusRow" disabled={!n} key={row.label} onClick={()=>onInspect({label:row.label,detail,deviceIds:row.deviceIds})} aria-label={row.label+': '+fmt(n)+' devices ('+rate(n,total)+')'}><span className="healthStatusDot" style={{background:colors[row.tone]}} aria-hidden="true"/><span className="healthStatusLabel">{row.label}</span><strong>{fmt(n)}</strong><span className="healthStatusPercent">{rate(n,total)}</span>{bars&&<span className="healthStatusTrack" aria-hidden="true"><span style={{width:width(n,total)+'%',background:colors[row.tone]}}/></span>}</button>;
+    return <button type="button" className="healthStatusRow" disabled={!n} key={row.label} onClick={()=>onInspect({label:row.label,detail,deviceIds:row.deviceIds})} aria-label={row.label+': '+fmt(n)+' devices ('+rate(n,total)+')'}>{!bars&&<span className="healthStatusDot" style={{background:colors[row.tone]}} aria-hidden="true"/>}<span className="healthStatusLabel">{row.label}</span><strong>{fmt(n)}</strong><span className="healthStatusPercent">{rate(n,total)}</span>{bars&&<span className="healthStatusTrack" aria-hidden="true"><span style={{width:width(n,total)+'%',background:colors[row.tone]}}/></span>}</button>;
   })}</div>;
 }
 
