@@ -4,10 +4,10 @@
 .inventoryDashboard .dashboardCategory :is(.fleetInsightGrid,.inventoryActivityGrid,.usersOwnershipGrid,.osOverviewGrid,.windowsSummaryGrid),
 .inventoryDashboard :is(.platformCategory-macos,.platformCategory-linux) .twoInsightGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .inventoryDashboard .dashboardCategory :is(.fleetInsightGrid,.inventoryActivityGrid,.usersOwnershipGrid,.osOverviewGrid,.windowsSummaryGrid,.twoInsightGrid)>.standardInsightCard{grid-column:auto!important;min-height:0!important;height:auto!important;align-self:start!important}
-.inventoryDashboard .dashboardCategory .standardInsightCard .unifiedDistribution{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;margin:0!important;padding:0!important;width:100%!important}
+.inventoryDashboard .dashboardCategory .standardInsightCard .unifiedDistribution{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:var(--dash-content-row-gap)!important;margin:0!important;padding:0!important;width:100%!important}
 .inventoryDashboard .dashboardCategory .standardInsightCard .unifiedDistribution>:is(div,button){
   display:grid!important;grid-template-columns:minmax(0,1fr) max-content minmax(52px,auto)!important;grid-template-rows:auto 9px!important;gap:8px 12px!important;
-  align-items:center!important;text-align:left!important;width:100%!important;min-height:0!important;padding:10px 12px!important;
+  align-items:center!important;text-align:left!important;width:100%!important;min-height:0!important;padding:var(--dash-content-row-inset)!important;
   border:1px solid #e1e9f2!important;background:linear-gradient(180deg,#fff,#f8fbff)!important;border-radius:10px!important;
 }
 .inventoryDashboard .dashboardCategory .standardInsightCard .unifiedDistribution .distributionDot{display:none!important}
@@ -19,7 +19,7 @@
 .inventoryDashboard .dashboardCategory .standardInsightCard:not(.windowsCompositionCard) :is(.hardwareDonutLayout,.usersDonutLayout){display:grid!important;grid-template-columns:minmax(0,1fr)!important;justify-items:center!important;align-items:center!important;gap:18px!important;width:100%!important}
 .inventoryDashboard .dashboardCategory .standardInsightCard:not(.windowsCompositionCard) :is(.hardwareDonutLayout,.usersDonutLayout) .donut{width:146px!important;height:146px!important;max-width:100%!important;flex:none!important;margin:0 auto!important}
 .inventoryDashboard .dashboardCategory .standardInsightCard:not(.windowsCompositionCard) :is(.hardwareDonutLayout,.usersDonutLayout) .unifiedDistribution{max-width:none!important}
-.inventoryDashboard .dashboardCategory .standardInsightCard:not(.windowsCompositionCard) :is(.hardwareDonutLayout,.usersDonutLayout) .unifiedDistribution>:is(div,button){grid-template-columns:9px minmax(0,1fr) max-content minmax(44px,auto)!important;grid-template-rows:auto!important;gap:8px!important;padding:8px!important}
+.inventoryDashboard .dashboardCategory .standardInsightCard:not(.windowsCompositionCard) :is(.hardwareDonutLayout,.usersDonutLayout) .unifiedDistribution>:is(div,button){grid-template-columns:9px minmax(0,1fr) max-content minmax(44px,auto)!important;grid-template-rows:auto!important;gap:8px!important;padding:var(--dash-legend-row-inset)!important}
 .inventoryDashboard .dashboardCategory .standardInsightCard:not(.windowsCompositionCard) :is(.hardwareDonutLayout,.usersDonutLayout) .unifiedDistribution .distributionDot{display:block!important;grid-column:1!important;grid-row:1!important;width:9px!important;height:9px!important;border-radius:50%!important}
 .inventoryDashboard .dashboardCategory .standardInsightCard:not(.windowsCompositionCard) :is(.hardwareDonutLayout,.usersDonutLayout) .unifiedDistribution .truncate{grid-column:2!important}
 .inventoryDashboard .dashboardCategory .standardInsightCard:not(.windowsCompositionCard) :is(.hardwareDonutLayout,.usersDonutLayout) .unifiedDistribution strong{grid-column:3!important}
