@@ -221,10 +221,7 @@ function bindWindowsDrillThrough(){
   bindWindowsCardDrill('.windowsOwnershipCard','Windows ownership');
   bindWindowsCardDrill('.windowsJoinTypeCard','Windows join type');
   bindWindowsCardDrill('.windowsManagedByCard','Windows managed by');
-  document.querySelectorAll<HTMLElement>('.platformCategory-windows .windowsLifecycleTable tbody tr').forEach(row=>{
-    const value=row.querySelector<HTMLElement>('td strong')?.textContent?.trim()||'';
-    makeDrillRow(row,'Windows release',value);
-  });
+
 }
 
 function conciseWindowsSummaryLabel(card:HTMLElement,label:string){
