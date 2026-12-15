@@ -154,3 +154,17 @@
   .inventoryDashboard .dashboardCategory .standardInsightCard:not(.windowsCompositionCard) :is(.hardwareDonutLayout,.usersDonutLayout) .donut{width:160px!important;height:160px!important}
  }
 }
+
+/* One card-to-card spacing token, including the boundary between sibling grids. */
+.inventoryDashboard{--dashboard-card-gap:20px}
+.inventoryDashboard .healthKpis,
+.inventoryDashboard .healthOverview,
+.inventoryDashboard .healthOverviewGrid,
+.inventoryDashboard .dashboardCategoryContent,
+.inventoryDashboard .dashboardCategory :is(.extendedInsightGrid,.osOverviewGrid,.twoInsightGrid,.fleetInsightGrid,.inventoryActivityGrid,.usersOwnershipGrid,.windowsSummaryGrid){
+  gap:var(--dashboard-card-gap)!important;
+  row-gap:var(--dashboard-card-gap)!important;
+  column-gap:var(--dashboard-card-gap)!important
+}
+@media(min-width:1600px){.inventoryDashboard{--dashboard-card-gap:24px}}
+@media(max-width:760px){.inventoryDashboard{--dashboard-card-gap:16px}.inventoryDashboard .healthKpis{gap:12px!important}}
