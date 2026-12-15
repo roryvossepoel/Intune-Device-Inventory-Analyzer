@@ -70,10 +70,10 @@
 @media(min-width:961px){
  .topbar,.topbar.publicTopbar,.topbar:not(.publicTopbar){height:82px!important}
  .topbar .topbarInner,.topbar.publicTopbar .topbarInner,.topbar:not(.publicTopbar) .topbarInner{height:78px!important;width:min(1400px,calc(100% - 84px))!important;max-width:1400px!important;display:grid!important;grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr)!important;align-items:center!important;gap:18px!important}
- .topbar .brand,.topbar.publicTopbar .brand,.topbar:not(.publicTopbar) .brand{gap:11px!important;min-width:0!important;width:max-content!important}
+ .topbar .brand,.topbar.publicTopbar .brand,.topbar:not(.publicTopbar) .brand{gap:11px!important;min-width:0!important;width:max-content!important;max-width:100%!important}
  .topbar .brandMark{width:35px!important;height:35px!important;flex:0 0 35px!important;background-size:35px 35px!important;border-radius:9px!important}
- .topbar .brand>span:last-child{display:flex!important;align-items:baseline!important;gap:5px!important;white-space:nowrap!important}
- .topbar .brand strong,.topbar .brand small{font-size:clamp(18px,1.58vw,21.6px)!important;font-weight:750!important;line-height:1.65!important;letter-spacing:-.04em!important}
+ .topbar .brand>span:last-child{display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;gap:0 5px!important;min-width:0!important;white-space:normal!important}
+ .topbar .brand strong,.topbar .brand small{font-size:clamp(18px,1.58vw,21.6px)!important;font-weight:750!important;line-height:1.22!important;letter-spacing:-.04em!important;white-space:nowrap!important}
  .topbar .mainNav,.topbar.publicTopbar .mainNav,.topbar:not(.publicTopbar) .mainNav{height:auto!important;align-items:center!important;gap:clamp(18px,1.8vw,28px)!important;justify-self:center!important;flex:none!important;margin:0!important}
  .topbar .mainNav button,.topbar.publicTopbar .mainNav button,.topbar:not(.publicTopbar) .mainNav button,.topbar .mainNav button:first-child,.topbar .mainNav button.active{display:inline-flex!important;align-items:center!important;justify-content:center!important;height:44px!important;min-height:44px!important;font-size:16.32px!important;line-height:24px!important;padding:0 12px!important;border-radius:8px!important;white-space:nowrap;font-weight:700!important;letter-spacing:-.012em!important;color:#20364e!important;text-decoration:none!important}
  .topbar .mainNav button.active:after,.topbar .mainNav button:before{content:none!important;display:none!important}
@@ -110,8 +110,7 @@
 .productHomeV3 .homeHeroCopy{display:grid;gap:22px;align-content:center}
 .productHomeV3 .homeEyebrow{display:inline-flex;align-items:center;gap:12px;width:fit-content;max-width:100%;padding:8px 14px;border:1px solid #dce8f3;border-radius:999px;background:#f9fcff;color:#245bab;font-size:14px;line-height:1.35;font-weight:800;letter-spacing:.085em;text-transform:uppercase}
 .productHomeV3 .homeEyebrow i{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#22b7ca;box-shadow:0 0 0 4px rgba(34,183,202,.13)}
-.productHomeV3 .homeHeroCopy>p{font-size:19px;max-width:650px}
-.productHomeV3 .homeHeroCopy>p strong{font-weight:650;color:#18324f}
+.productHomeV3 .homeHeroCopy>p{font-size:19px;max-width:650px;font-weight:400;color:#526b85}
 .productHomeV3 .homeActions{display:flex;flex-wrap:wrap;gap:12px}
 .productHomeV3 button{font-family:inherit;font-size:15px;line-height:1.35;font-weight:650;cursor:pointer}
 .productHomeV3 .homeAction{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 19px;border-radius:10px;border:1px solid #bed3ed;background:#fff;color:#245bab;font-size:16px;font-weight:650}

@@ -23,7 +23,7 @@ export default function LandingContent({onOpenExport=()=>document.querySelector<
      <div className="homeHeroCopy">
        <span className="homeEyebrow"><i aria-hidden="true"/>From Intune inventory to insight</span>
        <h1>Your Intune inventory. <em>From data<br/>to decisions.</em></h1>
-       <p>Analyze native Microsoft Intune CSV or ZIP exports to explore device health, security, hardware and lifecycle. <strong>Your inventory stays in your browser.</strong> No device or user data is uploaded.</p>
+       <p>Analyze native Microsoft Intune CSV or ZIP exports to explore device health, security, hardware and lifecycle. Your inventory stays in your browser. No device or user data is uploaded.</p>
        <div className="homeActions" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(busy)return;const input=document.querySelector<HTMLInputElement>('input[type="file"]'),file=e.dataTransfer.files[0];if(input&&file){const transfer=new DataTransfer();transfer.items.add(file);input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}))}}}>
          <button type="button" className="homeAction primary" onClick={onOpenExport} disabled={busy}>Open Intune export</button>
          <button type="button" className="homeAction" onClick={onOpenDemo} disabled={busy}>Explore demo inventory</button>
