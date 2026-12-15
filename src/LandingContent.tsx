@@ -30,11 +30,11 @@ export default function LandingContent({onOpenExport=()=>document.querySelector<
          <Metric label="Managed devices" value={fmt(p.total)}/>
          <Metric label="Compliant" value={pct(p.compliancePct)}/>
          <Metric label="Reported encryption" value={pct(p.encryptionPct)}/>
-         <Metric label="No check-in >30 days" value={fmt(p.stale30)}/>
+         <Metric label="Windows devices" value={fmt(p.windowsTotal)}/>
        </div>
        <h3>Windows versions</h3>
        <div className="homeBarList">{p.windowsVersions.slice(0,3).map(item=><div className="homeBar" key={item.label}><div><span>{item.label}</span><strong>{fmt(item.count)}</strong></div><i><b style={{width:Math.min(100,item.percentage)+'%'}}/></i></div>)}</div>
-       <p>{fmt(p.windowsTotal)} Windows devices · top reported versions in the demo</p>
+       <p>{fmt(p.windowsTotal)} Windows devices · three newest reported versions in the demo</p>
      </div>
    </section>
    <section className="homeSection">
