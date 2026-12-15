@@ -99,7 +99,7 @@
  .topbar .topbarInner,.topbar.publicTopbar .topbarInner,.topbar:not(.publicTopbar) .topbarInner{height:68px!important}
 }
 /* Home uses the same readable typography, comfortable spacing and subtle card surfaces. */
-.productHomeV3{max-width:1400px;width:calc(100% - 64px);margin:0 auto;padding:54px 0 64px;display:grid;gap:64px;color:#0b1f44;font-size:16px;line-height:1.6}
+.productHomeV3{--home-section-gap:64px;max-width:1400px;width:calc(100% - 64px);margin:0 auto;padding:54px 0 64px;display:grid;gap:var(--home-section-gap);color:#0b1f44;font-size:16px;line-height:1.6}
 .productHomeV3 h1,.productHomeV3 h2,.productHomeV3 h3,.productHomeV3 p{margin:0}
 .productHomeV3 h1{font-size:clamp(40px,4vw,60px);font-weight:800;line-height:1.05;letter-spacing:-.052em;color:#091d42;text-wrap:normal}
 .productHomeV3 h1 em{display:block;width:fit-content;max-width:100%;font-style:normal;color:#245fd1;background:linear-gradient(145deg,#245fd1 4%,#1a7ec2 40%,#0c899f 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
@@ -154,8 +154,12 @@
 .productHomeV3 .homeSection{display:grid;gap:24px}
 .productHomeV3 .homeSection>header{display:grid;gap:10px;max-width:780px}
 .productHomeV3 .homeFeatureGrid,.productHomeV3 .homeWorkflowGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.productHomeV3 .homeFeatureSection{margin-top:clamp(28px,2.9vw,42px)}
-.productHomeV3 .homeFeatureSection>header{max-width:none}
+/* A quiet full-width surface between the hero and the dark workflow band. */
+.productHomeV3 :is(.homeFeatureSection,.homeWorkflowSection){position:relative;isolation:isolate}
+.productHomeV3 :is(.homeFeatureSection,.homeWorkflowSection)::before{content:"";position:absolute;inset-block:0;left:50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none}
+.productHomeV3 .homeFeatureSection{padding-block:clamp(36px,3.7vw,54px) clamp(44px,4.2vw,64px);margin-bottom:calc(0px - var(--home-section-gap));gap:30px}
+.productHomeV3 .homeFeatureSection::before{background:linear-gradient(180deg,#edf3f8,#eaf1f7)}
+.productHomeV3 .homeFeatureSection>header{max-width:none;text-align:center;justify-self:center}
 .productHomeV3 .homeFeature{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:14px;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
 .productHomeV3 .homeFeatureHead{display:flex;align-items:center;gap:18px}
 .productHomeV3 .homeFeatureHead h3{font-size:19px;font-weight:600;line-height:1.35}
@@ -173,8 +177,8 @@
 .productHomeV3 .homeFeature button:disabled{opacity:.6;cursor:wait}
 @media(prefers-reduced-motion:reduce){.productHomeV3 .homeFeature{transition:none}}
 /* A full-width contrast band without moving the content off the common page grid. */
-.productHomeV3 .homeWorkflowSection{position:relative;isolation:isolate;padding-block:clamp(54px,5.2vw,80px);gap:30px}
-.productHomeV3 .homeWorkflowSection::before{content:"";position:absolute;inset-block:0;left:50%;width:100vw;transform:translateX(-50%);background:linear-gradient(120deg,#102b50 0%,#153950 100%);z-index:-1;pointer-events:none}
+.productHomeV3 .homeWorkflowSection{padding-block:clamp(54px,5.2vw,80px);gap:30px}
+.productHomeV3 .homeWorkflowSection::before{background:linear-gradient(120deg,#102b50 0%,#153950 100%)}
 .productHomeV3 .homeWorkflowSection>header{text-align:center;justify-self:center;gap:12px}
 .productHomeV3 .homeWorkflowSection>header h2{color:#f7fbff;font-weight:650}
 .productHomeV3 .homeWorkflowSection>header p{color:#d2e0ee;font-weight:400}
@@ -189,9 +193,9 @@
 .productHomeV3 .homeState.error{color:#9e2939;border-color:#e7bcc2}
 .productHomeV3 button:focus-visible{outline:2px solid #3978cc;outline-offset:3px}
 @media(max-width:1100px){.productHomeV3 .homeHero{gap:30px;grid-template-columns:minmax(0,1fr)}.productHomeV3 .homePreview{width:calc(100% - 20px);max-width:760px;justify-self:center}.productHomeV3 .homeHeroCopy{max-width:760px}.productHomeV3 h1{font-size:clamp(38px,6vw,60px)}.productHomeV3 .homeWorkflowGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:1000px){.productHomeV3{gap:48px;padding-top:36px}.productHomeV3 .homeWorkflowGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.productHomeV3 .homeFeatureSection{margin-top:22px}.productHomeV3 .homeFeature{padding:22px}.productHomeV3 .homeFeatureHead{gap:16px}}
+@media(max-width:1000px){.productHomeV3{--home-section-gap:48px;padding-top:36px}.productHomeV3 .homeWorkflowGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.productHomeV3 .homeFeatureSection{padding-block:34px 42px;gap:24px}.productHomeV3 .homeFeature{padding:22px}.productHomeV3 .homeFeatureHead{gap:16px}}
 @media(max-width:850px){.productHomeV3 .homeFeatureGrid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.productHomeV3{width:calc(100% - 32px);gap:36px;padding:26px 0 40px}.productHomeV3 .homeFeatureGrid,.productHomeV3 .homeWorkflowGrid{grid-template-columns:minmax(0,1fr);gap:16px}.productHomeV3 :is(.homePreview,.homeFeature,.homeStep,.homePrivacy){padding:18px}.productHomeV3 .homePreview{width:100%;margin:0}.productHomeV3 .homeMetrics{gap:12px}.productHomeV3 .homeMetric+.homeMetric{padding-left:12px}.productHomeV3 .homeMetric strong{font-size:28px}.productHomeV3 h1{font-size:clamp(32px,9vw,44px)}.productHomeV3 .homeEncryption{padding:14px;margin:0}.productHomeV3 .homeLegendRow{gap:5px}.productHomeV3 .homeHeroCopy>p{font-size:17px}.productHomeV3 .homeAction{width:100%}.productHomeV3 .homeFeatureSection{margin-top:12px}.productHomeV3 .homeFeatureHead{gap:14px}.productHomeV3 .homeWorkflowSection{padding-block:42px;gap:24px}.productHomeV3 .homeWorkflowSection>header{gap:10px}}
+@media(max-width:600px){.productHomeV3{--home-section-gap:36px;width:calc(100% - 32px);padding:26px 0 40px}.productHomeV3 .homeFeatureGrid,.productHomeV3 .homeWorkflowGrid{grid-template-columns:minmax(0,1fr);gap:16px}.productHomeV3 :is(.homePreview,.homeFeature,.homeStep,.homePrivacy){padding:18px}.productHomeV3 .homePreview{width:100%;margin:0}.productHomeV3 .homeMetrics{gap:12px}.productHomeV3 .homeMetric+.homeMetric{padding-left:12px}.productHomeV3 .homeMetric strong{font-size:28px}.productHomeV3 h1{font-size:clamp(32px,9vw,44px)}.productHomeV3 .homeEncryption{padding:14px;margin:0}.productHomeV3 .homeLegendRow{gap:5px}.productHomeV3 .homeHeroCopy>p{font-size:17px}.productHomeV3 .homeAction{width:100%}.productHomeV3 .homeFeatureSection{padding-block:26px 36px;gap:22px}.productHomeV3 .homeFeatureHead{gap:14px}.productHomeV3 .homeWorkflowSection{padding-block:42px;gap:24px}.productHomeV3 .homeWorkflowSection>header{gap:10px}}
 /* Report controls are functional, not a second dashboard. */
 .reportBuilder.managementBuilder{display:grid;gap:24px}
 .managementBuilder .managementControls{padding:24px;border:1px solid #cddbea;border-radius:16px;background:linear-gradient(160deg,#fff,#f8fbff);display:grid;gap:20px}

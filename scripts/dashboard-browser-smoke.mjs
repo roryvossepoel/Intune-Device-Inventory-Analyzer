@@ -92,11 +92,18 @@ try {
       const positions=cards.map(card=>({top:card.getBoundingClientRect().top,bottom:card.getBoundingClientRect().bottom,action:card.querySelector('.homeFeatureFooter').getBoundingClientRect().top}));
       const hero=section.previousElementSibling;
       const preview=hero.querySelector('.homeEncryption').getBoundingClientRect();
-      return {margin:parseFloat(getComputedStyle(section).marginTop),clearance:section.getBoundingClientRect().top-Math.max(preview.bottom,hero.getBoundingClientRect().bottom),columns:getComputedStyle(section.querySelector('.homeFeatureGrid')).gridTemplateColumns.split(' ').length,colors:iconColors,positions,bodySize:parseFloat(getComputedStyle(first.querySelector('p')).fontSize),titleWeight:getComputedStyle(first.querySelector('h3')).fontWeight,overflow:cards.some(card=>card.scrollWidth>card.clientWidth+2)};
+      const sectionRect=section.getBoundingClientRect();
+      const heading=section.querySelector('h2'),headingRect=heading.getBoundingClientRect();
+      const band=getComputedStyle(section,'::before');
+      const heroBottom=Math.max(preview.bottom,hero.getBoundingClientRect().bottom);
+      return {clearance:headingRect.top-heroBottom,heroBandGap:sectionRect.top-heroBottom,headingCenter:Math.abs((headingRect.left+headingRect.right)/2-(sectionRect.left+sectionRect.right)/2),headingAlign:getComputedStyle(heading).textAlign,background:band.backgroundImage,backgroundWidth:parseFloat(band.width),viewport:innerWidth,sectionGap:section.nextElementSibling.getBoundingClientRect().top-sectionRect.bottom,columns:getComputedStyle(section.querySelector('.homeFeatureGrid')).gridTemplateColumns.split(' ').length,colors:iconColors,positions,bodySize:parseFloat(getComputedStyle(first.querySelector('p')).fontSize),titleWeight:getComputedStyle(first.querySelector('h3')).fontWeight,overflow:cards.some(card=>card.scrollWidth>card.clientWidth+2)};
     });
     assert.ok(!featureLayout.overflow&&featureLayout.bodySize>=14&&featureLayout.titleWeight==='600','Readable, calm feature cards: '+JSON.stringify(featureLayout));
     assert.equal(new Set(featureLayout.colors).size,1,'Uniform feature icon palette');
-    assert.ok(featureLayout.margin>=(width<=600?12:width<=1000?22:28)&&featureLayout.clearance>=(width<=600?44:width<=1000?65:85),'Extra space between hero and feature section: '+JSON.stringify(featureLayout));
+    assert.ok(featureLayout.clearance>=(width<=600?60:width<=1000?80:100)&&featureLayout.heroBandGap>=30,'Generous space between hero and feature heading: '+JSON.stringify(featureLayout));
+    assert.ok(featureLayout.headingAlign==='center'&&featureLayout.headingCenter<1.5,'Centered feature heading: '+JSON.stringify(featureLayout));
+    assert.match(featureLayout.background,/linear-gradient.*rgb\(237, 243, 248\)/,'Subtle blue-gray feature band');
+    assert.ok(Math.abs(featureLayout.backgroundWidth-featureLayout.viewport)<2&&Math.abs(featureLayout.sectionGap)<1.5,'Screen-wide feature band meets the dark workflow directly: '+JSON.stringify(featureLayout));
     if(width>850){
       assert.equal(featureLayout.columns,3);
       assert.ok(featureLayout.positions.every(p=>Math.abs(p.top-featureLayout.positions[0].top)<1&&Math.abs(p.bottom-featureLayout.positions[0].bottom)<1&&Math.abs(p.action-featureLayout.positions[0].action)<1),'Equal height cards and aligned actions');
