@@ -209,6 +209,8 @@ Parse dates into a consistent internal ISO representation. Never discard the ori
 ### Device Intelligence
 `versionDisplay`, `manufacturerDisplay`, `modelDisplay`, lifecycle and update status are enrichment fields. They must never overwrite the raw Intune values.
 
+The Analyzer repository is the sole maintained source of its reference data. Windows builds and servicing dates live in `src/generated/windows-builds.json`; platform lifecycle rules live in `src/lifecycleRisk.ts`; model translations live in `src/data/device-models.json`; the synthetic scenarios live in `src/demoData.ts`. Review changes directly against official vendor release, lifecycle, security and hardware documentation. Record the source, verified date and reason for each change; keep standard, Hotpatch, out-of-band and optional updates separate. Do not fetch a separate reference database at build or runtime. Review changes in a tested pull request to preview before publishing the same reviewed snapshot to production. Never use real inventory data in updates or tests.
+
 ## Privacy
 
 Intune exports can contain device identifiers, serial numbers, user identities, network identifiers and potentially telephone/cellular identifiers. Therefore:
