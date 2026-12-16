@@ -158,8 +158,12 @@ try {
     const section=document.getElementById('dashboard-fleet-hardware');
     const active=nav.querySelector('[aria-current="location"]');
     const actions=[...document.querySelectorAll('.inventorySessionActions button')].map(button=>{const style=getComputedStyle(button);return [style.backgroundColor,style.borderColor,style.color,style.minHeight]});
-    return {contextBorder:getComputedStyle(context).borderBottomWidth,sectionBorder:getComputedStyle(section).borderTopWidth,paddingTop:getComputedStyle(nav).paddingTop,activeHeight:active.getBoundingClientRect().height,actions};
+    return {pageSurface:getComputedStyle(document.querySelector('.app')).backgroundColor,contextSurface:getComputedStyle(context).backgroundColor,workspaceBackground:getComputedStyle(context.parentElement,'::after').content,workspaceOverlay:getComputedStyle(context.parentElement,'::before').content,contextBorder:getComputedStyle(context).borderBottomWidth,sectionBorder:getComputedStyle(section).borderTopWidth,paddingTop:getComputedStyle(nav).paddingTop,activeHeight:active.getBoundingClientRect().height,actions};
   });
+  assert.equal(jumpGeometry.pageSurface,'rgb(238, 243, 248)','Calm continuous dashboard canvas');
+  assert.equal(jumpGeometry.contextSurface,jumpGeometry.pageSurface,'Sticky context blends into the same page surface');
+  assert.equal(jumpGeometry.workspaceBackground,'none','No separate gradient behind the dashboard controls');
+  assert.equal(jumpGeometry.workspaceOverlay,'none','No decorative overlay producing a visible seam');
   assert.equal(jumpGeometry.contextBorder,'1px','One separator on the sticky dashboard context');
   assert.equal(jumpGeometry.sectionBorder,'0px','No duplicate full-width separator above the selected category');
   assert.equal(jumpGeometry.paddingTop,'14px');

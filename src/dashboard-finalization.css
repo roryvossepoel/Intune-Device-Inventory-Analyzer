@@ -255,7 +255,12 @@
 
 /* Dashboard categories share a continuous background; whitespace and heading accents separate sections. */
 .app:has(.dashboardWorkspace){
-  background:#f4f7fb!important;
+  --dashboard-page-surface:#f4f7fb;
+  background:var(--dashboard-page-surface)!important;
+}
+/* A single blue-gray canvas under both the dashboard and its sticky controls. */
+.app:has(.dashboardOverviewWorkspace){
+  --dashboard-page-surface:#eef3f8;
 }
 .dashboardWorkspace,
 .inventoryDashboard,
