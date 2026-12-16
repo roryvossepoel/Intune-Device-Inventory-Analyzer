@@ -628,6 +628,9 @@ B-later,Windows,10.0.26100.10001,Dell,Latitude 7450
   const invalidChooserPromise=page.waitForEvent('filechooser');
   await page.locator('.idaHeaderOpen').click();
   await (await invalidChooserPromise).setFiles({name:'invalid.csv',mimeType:'text/csv',buffer:Buffer.from('Name,Price\nExample,15')});
+  const failedImport=page.getByRole('dialog',{name:'Processing inventory export'});
+  await failedImport.getByText(/does not look like a device inventory/).waitFor();
+  await failedImport.getByRole('button',{name:'Close',exact:true}).click();
   await page.getByRole('alert').getByText(/does not look like a device inventory/).waitFor();
   assert.ok(await page.locator('.inventorySession').getByText('revision-order.csv',{exact:true}).isVisible(),'Invalid replacement leaves previous inventory intact');
   await page.getByRole('button',{name:'Dismiss',exact:true}).click();
