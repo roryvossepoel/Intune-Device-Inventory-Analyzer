@@ -13,7 +13,7 @@ const groups: FaqGroup[] = [
   ] },
   { id: 'privacy', title: 'Privacy & data', entries: [
     { q: 'Is my Intune inventory uploaded or stored?', answer: <>No. Device and user data from your export is read and analyzed locally in your browser. The Analyzer does not send the inventory to a server or persist it in browser storage.</> },
-    { q: 'What happens when I reload or close the page?', answer: <>The loaded inventory is held in memory. Returning to the homepage retains the inventory while the tab remains open. Clear inventory ends the local session; reloading or closing the page also removes it from the Analyzer. Your original export and any files you downloaded remain on your device.</> },
+    { q: 'What happens when I reload or close the page?', answer: <>The loaded inventory is held in memory. Returning to the homepage retains the inventory while the tab remains open. For an imported export, Clear inventory ends the local session. Reloading or closing the page removes any loaded inventory from the Analyzer. Your original export and any files you downloaded remain on your device.</> },
     { q: 'Are downloaded reports and CSV files private too?', answer: <>Files are generated locally, but they can contain information from your inventory. Store and share them according to your organization's data protection requirements. The Analyzer cannot control what happens to files once downloaded.</> },
   ] },
   { id: 'dashboard', title: 'Understanding the dashboard', entries: [

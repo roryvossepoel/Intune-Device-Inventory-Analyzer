@@ -172,7 +172,7 @@ try {
   assert.equal(jumpGeometry.sectionBorder,'0px','No duplicate full-width separator above the selected category');
   assert.equal(jumpGeometry.paddingTop,'18px');
   assert.ok(jumpGeometry.activeHeight>=40,'Dashboard category controls have comfortable height');
-  assert.deepEqual(jumpGeometry.actions[0],jumpGeometry.actions[1],'Inventory management actions use the same visual treatment');
+  assert.equal(jumpGeometry.actions.length,1,'Demo session only offers Open your own export');
   await page.waitForFunction(()=>{
     const section=document.getElementById('dashboard-fleet-hardware');
     const context=document.querySelector('.dashboardContext');
@@ -325,6 +325,7 @@ try {
   assert.equal(await page.locator('.inventorySession').getAttribute('data-mode'),'demo');
   assert.equal(await page.locator('.inventorySessionIdentity').textContent(),demoSessionText,'FAQ retains the same loaded demo inventory and registration count');
   assert.match(demoSessionText,/registrations · Fictional demo data/);
+  assert.equal(await page.locator('.inventorySession').getByRole('button',{name:'Clear inventory',exact:true}).count(),0,'FAQ does not offer Clear inventory for demo data');
   for(const width of [1280,1024,1021]){
     await page.setViewportSize({width,height:960});
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
@@ -693,6 +694,7 @@ try {
 
   // Import synthetic revisions that cross the four-/five-digit boundary. Test
   // both the enriched OS column and the original Intune export field.
+  assert.equal(await page.locator('.inventorySession').getByRole('button',{name:'Clear inventory',exact:true}).count(),0,'Demo reports have no Clear inventory button');
   await page.getByRole('button',{name:'Open your own export',exact:true}).click();
   const picker=page.getByRole('dialog',{name:'Open new export'});
   await picker.waitFor();
@@ -717,6 +719,10 @@ B-later,Windows,10.0.26100.10001,Dell,Latitude 7450
   assert.equal(await page.locator('.inventorySessionIdentity').textContent(),importedSessionText,'FAQ retains the actual local export, never falls back to demo');
   assert.match(importedSessionText,/3 registrations · Loaded locally/);
   assert.ok(await page.locator('.inventorySession').getByRole('button',{name:'Open new export',exact:true}).isVisible());
+  assert.ok(await page.locator('.inventorySession').getByRole('button',{name:'Clear inventory',exact:true}).isVisible(),'Local import can still be cleared from FAQ');
+  const importedActions=await page.locator('.inventorySessionActions button').evaluateAll(buttons=>buttons.map(button=>{const style=getComputedStyle(button);return [style.backgroundColor,style.borderColor,style.color,style.minHeight]}));
+  assert.equal(importedActions.length,2);
+  assert.deepEqual(importedActions[0],importedActions[1],'Local file management actions use the same visual treatment');
   await page.locator('.topbar .brand').click();
   await page.getByRole('button',{name:'Resume inventory',exact:true}).click();
   assert.ok(await page.locator('.inventorySession').getByText('revision-order.csv',{exact:true}).isVisible(),'Imported inventory retained when navigating home');
