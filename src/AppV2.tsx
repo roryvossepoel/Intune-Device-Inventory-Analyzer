@@ -149,7 +149,7 @@ export default function AppV2(){
   const overviewDescription=`Health, composition, lifecycle and management insights across ${formatNumber(base.length)} devices in the selected scope.`;
   const pageTitle=view==='overview'?overviewTitle:view==='devices'?'Device Explorer':view==='reports'?'Reports':'FAQ';
   const pageDescription=view==='overview'?overviewDescription:view==='devices'?'Search and inspect every device in the imported inventory.':'Create a management assessment with key figures, conclusions and recommended priorities.';
-  const sessionBar=data&&<div className={`inventorySession ${demoMode?'demoBanner':''}`} data-mode={demoMode?'demo':'import'}><div className="inventorySessionIdentity"><span className="inventorySessionDot" aria-hidden="true"/><div><strong>{demoMode?'Demo inventory':data.sourceFileName}</strong><span>{demoMode?'Fictional data for exploration':`${formatNumber(data.devices.length)} registrations · Local export`}</span></div></div><div className="inventorySessionActions"><button type="button" disabled={busy} onClick={showPicker}>{demoMode?'Open your own export':'Open new export'}</button><button type="button" className="inventorySessionClear" disabled={busy} onClick={()=>setInventoryDialog('clear')}>Clear inventory</button></div></div>;
+  const sessionBar=data&&<div className={`inventorySession ${demoMode?'demoBanner':''}`} data-mode={demoMode?'demo':'import'}><div className="inventorySessionIdentity"><span className="inventorySessionDot" aria-hidden="true"/><div><strong>{demoMode?'Demo inventory':data.sourceFileName}</strong><span>{formatNumber(data.devices.length)+' registrations · '+(demoMode?'Fictional demo data':'Loaded locally')}</span></div></div><div className="inventorySessionActions"><button type="button" disabled={busy} onClick={showPicker}>{demoMode?'Open your own export':'Open new export'}</button><button type="button" className="inventorySessionClear" disabled={busy} onClick={()=>setInventoryDialog('clear')}>Clear inventory</button></div></div>;
 
   const scopeBar=data&&<section className="inventoryScopeBar" aria-label="Inventory scope">
         <DashboardPlatformFilter platforms={platforms} selected={platformsSelected} onChange={values=>{setPlatformsSelected(values);clearExplorerSelection()}}/>
@@ -217,7 +217,7 @@ function DashboardJumpNav({devices}:{devices:Device[]}){
       workspace.style.setProperty('--dashboard-header-offset',(header?.offsetHeight??82)+'px');
       const style=getComputedStyle(context);
       // The sticky stack can change height when filters or horizontal navigation wrap.
-      offset=Math.ceil(style.position==='sticky'?(Number.parseFloat(style.top)||0)+context.offsetHeight+32:(header?.offsetHeight??82)+18);
+      offset=Math.ceil(style.position==='sticky'?(Number.parseFloat(style.top)||0)+context.offsetHeight+18:(header?.offsetHeight??82)+18);
       workspace.style.setProperty('--dashboard-anchor-offset',offset+'px');
     };
     const update=()=>{raf=0;const top=offset+3;let current=titles[0];for(const title of titles){const el=document.getElementById(dashboardAnchor(title));if(el&&el.getBoundingClientRect().top<=top)current=title}setActive(current)};

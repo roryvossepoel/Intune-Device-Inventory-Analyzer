@@ -180,8 +180,8 @@ try {
     const header=document.querySelector('.topbar');
     return Math.abs(context.getBoundingClientRect().top-header.getBoundingClientRect().bottom)<=2
       &&scope.getBoundingClientRect().top-header.getBoundingClientRect().bottom>=15
-      &&section.getBoundingClientRect().top-context.getBoundingClientRect().bottom>=30
-      &&section.getBoundingClientRect().top-context.getBoundingClientRect().bottom<=34;
+      &&section.getBoundingClientRect().top-context.getBoundingClientRect().bottom>=16
+      &&section.getBoundingClientRect().top-context.getBoundingClientRect().bottom<=20;
   });
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Full-bleed sticky surface does not introduce page overflow');
 
@@ -285,6 +285,7 @@ try {
   await page.locator('.mainNav').getByRole('button',{name:'FAQ',exact:true}).click();
   assert.equal(await page.locator('.mainNav button[aria-current="page"]').innerText(),'FAQ');
   assert.ok(await page.getByRole('heading',{name:'Frequently asked questions',exact:true}).isVisible());
+  assert.equal(await page.locator('.inventorySession').count(),0,'FAQ does not create an inventory when none is loaded');
   assert.equal(await page.locator('.faqPage details').count(),0,'FAQ answers are not collapsed');
   const faqArticles=page.locator('.faqEntry');
   const faqArticleCount=await faqArticles.count();
@@ -319,7 +320,11 @@ try {
   assert.equal(status.textDecoration,'none');
   assert.equal(await page.locator('.idaHeaderOpen').count(),0,'Demo dashboard should have only the banner import action');
   assert.ok(await page.getByRole('button',{name:'Open your own export',exact:true}).isVisible());
+  const demoSessionText=await page.locator('.inventorySessionIdentity').textContent();
   await page.locator('.mainNav').getByRole('button',{name:'FAQ',exact:true}).click();
+  assert.equal(await page.locator('.inventorySession').getAttribute('data-mode'),'demo');
+  assert.equal(await page.locator('.inventorySessionIdentity').textContent(),demoSessionText,'FAQ retains the same loaded demo inventory and registration count');
+  assert.match(demoSessionText,/registrations · Fictional demo data/);
   for(const width of [1280,1024,1021]){
     await page.setViewportSize({width,height:960});
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
@@ -706,6 +711,12 @@ B-later,Windows,10.0.26100.10001,Dell,Latitude 7450
   await page.waitForFunction(()=>document.querySelector('.mainNav button[aria-current="page"]')?.textContent==='Dashboard');
   assert.equal(await page.locator('.demoBanner').count(),0);
   assert.ok(await page.locator('.inventorySession').getByText('revision-order.csv',{exact:true}).isVisible());
+  const importedSessionText=await page.locator('.inventorySessionIdentity').textContent();
+  await page.locator('.mainNav').getByRole('button',{name:'FAQ',exact:true}).click();
+  assert.equal(await page.locator('.inventorySession').getAttribute('data-mode'),'import');
+  assert.equal(await page.locator('.inventorySessionIdentity').textContent(),importedSessionText,'FAQ retains the actual local export, never falls back to demo');
+  assert.match(importedSessionText,/3 registrations · Loaded locally/);
+  assert.ok(await page.locator('.inventorySession').getByRole('button',{name:'Open new export',exact:true}).isVisible());
   await page.locator('.topbar .brand').click();
   await page.getByRole('button',{name:'Resume inventory',exact:true}).click();
   assert.ok(await page.locator('.inventorySession').getByText('revision-order.csv',{exact:true}).isVisible(),'Imported inventory retained when navigating home');

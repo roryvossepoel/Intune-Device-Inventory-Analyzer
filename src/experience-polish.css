@@ -308,7 +308,7 @@
  .dashboardContext::after{top:100%;height:18px;background:linear-gradient(to bottom,var(--dashboard-page-surface),transparent)}
  .dashboardContext .inventoryScopeBar{margin-bottom:0!important}
  .dashboardContext .dashboardJumpNav{margin-bottom:0;padding-top:18px;padding-bottom:16px}
- .inventoryDashboard :is(.dashboardCategory,.healthKpis){scroll-margin-top:var(--dashboard-anchor-offset,284px)}
+ .inventoryDashboard :is(.dashboardCategory,.healthKpis){scroll-margin-top:var(--dashboard-anchor-offset,270px)}
 }
 @media print{.dashboardContext,.inventoryContext,.inventorySession,.inventoryImportError{display:none!important}}
 @media(min-width:1101px){
