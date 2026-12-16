@@ -13,7 +13,7 @@ try {
     await new Promise(resolve=>setTimeout(resolve,200));
   }
   browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{})});
-  const page=await browser.newPage({viewport:{width:1440,height:1000}});
+  const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
   page.setDefaultTimeout(45000);
   const errors=[];
   page.on('pageerror',error=>{errors.push(error.message);console.error(error)});
@@ -144,14 +144,88 @@ try {
   await page.getByRole('combobox',{name:'Activity',exact:true}).selectOption('active');
   await page.locator('.topbar .brand').click();
   await hero.waitFor();
+  assert.deepEqual(await hero.locator('.homeActions button').allTextContents(),['Resume inventory','Open new export']);
+  assert.equal(await hero.locator('.homeActions .primary').innerText(),'Resume inventory');
   await page.getByRole('button',{name:'Resume inventory',exact:true}).click();
   assert.equal(await page.getByRole('combobox',{name:'Activity',exact:true}).inputValue(),'active','Homepage navigation preserves loaded inventory and scope');
   await page.getByRole('combobox',{name:'Activity',exact:true}).selectOption('all');
   await page.getByRole('navigation',{name:'Dashboard sections'}).getByRole('link',{name:'Fleet & Hardware',exact:true}).click();
   assert.equal(await page.evaluate(()=>document.activeElement?.id),'dashboard-fleet-hardware');
+  assert.equal(await page.getByRole('navigation',{name:'Dashboard sections'}).getByRole('link',{name:'Fleet & Hardware',exact:true}).getAttribute('aria-current'),'location');
+  const jumpGeometry=await page.evaluate(()=>{
+    const context=document.querySelector('.dashboardContext');
+    const nav=context.querySelector('.dashboardJumpNav');
+    const section=document.getElementById('dashboard-fleet-hardware');
+    const active=nav.querySelector('[aria-current="location"]');
+    const actions=[...document.querySelectorAll('.inventorySessionActions button')].map(button=>{const style=getComputedStyle(button);return [style.backgroundColor,style.borderColor,style.color,style.minHeight]});
+    return {pageSurface:getComputedStyle(document.querySelector('.app')).backgroundColor,contextSurface:getComputedStyle(context).backgroundColor,workspaceBackground:getComputedStyle(context.parentElement,'::after').content,workspaceOverlay:getComputedStyle(context.parentElement,'::before').content,contextBorder:getComputedStyle(context).borderBottomWidth,contextPadding:getComputedStyle(context).paddingTop,bleedInset:Number.parseFloat(getComputedStyle(context,'::before').left),fade:getComputedStyle(context,'::after').backgroundImage,fadeHeight:getComputedStyle(context,'::after').height,sectionBorder:getComputedStyle(section).borderTopWidth,paddingTop:getComputedStyle(nav).paddingTop,activeHeight:active.getBoundingClientRect().height,actions};
+  });
+  assert.equal(jumpGeometry.pageSurface,'rgb(238, 243, 248)','Calm continuous dashboard canvas');
+  assert.equal(jumpGeometry.contextSurface,jumpGeometry.pageSurface,'Sticky context blends into the same page surface');
+  assert.equal(jumpGeometry.workspaceBackground,'none','No separate gradient behind the dashboard controls');
+  assert.equal(jumpGeometry.workspaceOverlay,'none','No decorative overlay producing a visible seam');
+  assert.equal(jumpGeometry.contextBorder,'0px','No hard separator on the sticky dashboard context');
+  assert.equal(jumpGeometry.contextPadding,'16px','Comfortable clearance below the main header');
+  assert.ok(jumpGeometry.bleedInset<0,'Sticky surface extends into both viewport gutters');
+  assert.match(jumpGeometry.fade,/linear-gradient/,'Bottom edge blends into scrolling content');
+  assert.equal(jumpGeometry.fadeHeight,'18px');
+  assert.equal(jumpGeometry.sectionBorder,'0px','No duplicate full-width separator above the selected category');
+  assert.equal(jumpGeometry.paddingTop,'18px');
+  assert.ok(jumpGeometry.activeHeight>=40,'Dashboard category controls have comfortable height');
+  assert.equal(jumpGeometry.actions.length,1,'Demo session only offers Open your own export');
+  await page.waitForFunction(()=>{
+    const section=document.getElementById('dashboard-fleet-hardware');
+    const context=document.querySelector('.dashboardContext');
+    const scope=context.querySelector('.inventoryScopeBar');
+    const header=document.querySelector('.topbar');
+    return Math.abs(context.getBoundingClientRect().top-header.getBoundingClientRect().bottom)<=2
+      &&scope.getBoundingClientRect().top-header.getBoundingClientRect().bottom>=15
+      &&section.getBoundingClientRect().top-context.getBoundingClientRect().bottom>=16
+      &&section.getBoundingClientRect().top-context.getBoundingClientRect().bottom<=20;
+  });
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Full-bleed sticky surface does not introduce page overflow');
+
   await page.reload();
   await hero.waitFor();
   // Each product card has one calm, fixed surface. Pointer hover must not repaint or move it.
+  // Test entrance motion in an independent normal-motion context; keep layout assertions deterministic.
+  const motionPage=await browser.newPage({viewport:{width:1440,height:580},reducedMotion:'no-preference'});
+  await motionPage.goto(url);
+  const motionCards=motionPage.locator('.homeFeature');
+  await motionPage.locator('.homeFeature.idaRevealPending').first().waitFor({state:'attached'});
+  assert.equal(await motionPage.locator('.homeHeroCopy').evaluate(el=>getComputedStyle(el).opacity),'1','Hero is immediately visible');
+  assert.equal(await motionCards.nth(1).evaluate(el=>getComputedStyle(el).getPropertyValue('--ida-reveal-delay').trim()),'60ms');
+  assert.equal(await motionPage.locator('.homeStep.idaRevealPending').count(),4,'Workflow waits for its own viewport entrance');
+  await motionCards.first().scrollIntoViewIfNeeded();
+  await motionPage.waitForFunction(()=>[...document.querySelectorAll('.homeFeature')].every(el=>el.classList.contains('idaRevealVisible')&&getComputedStyle(el).opacity==='1'));
+  assert.equal(await motionPage.locator('.homeReportPreview.idaRevealPending').count(),1,'Report waits for its own viewport entrance');
+  await motionPage.locator('.homeStep').first().scrollIntoViewIfNeeded();
+  await motionPage.waitForFunction(()=>[...document.querySelectorAll('.homeStep')].every(el=>el.classList.contains('idaRevealVisible')&&getComputedStyle(el).opacity==='1'));
+  await motionCards.first().scrollIntoViewIfNeeded();
+  assert.equal(await motionCards.first().evaluate(el=>getComputedStyle(el).opacity),'1','Reveal does not replay when scrolling back');
+  await motionPage.emulateMedia({reducedMotion:'reduce'});
+  await motionPage.waitForFunction(()=>!document.querySelector('.idaRevealPending,.idaRevealVisible'));
+  assert.equal(await motionPage.locator('.homeReportCopy').evaluate(el=>getComputedStyle(el).opacity),'1','Reduced motion exposes unrevealed content immediately');
+  // Dashboard entrance reveals are per card, never applied to primary controls or KPIs.
+  await motionPage.setViewportSize({width:1440,height:900});
+  await motionPage.emulateMedia({reducedMotion:'no-preference'});
+  await motionPage.getByRole('button',{name:'Explore demo inventory',exact:true}).click();
+  const motionDashboard=motionPage.locator('.inventoryDashboard');
+  await motionDashboard.waitFor();
+  await motionDashboard.locator('.standardInsightCard.idaRevealPending').first().waitFor({state:'attached'});
+  assert.equal(await motionDashboard.locator('.healthKpis .idaRevealPending,.healthKpis.idaRevealPending').count(),0);
+  assert.equal(await motionPage.locator('.dashboardContext .idaRevealPending').count(),0);
+  const targetCard=motionDashboard.locator('#dashboard-fleet-hardware .standardInsightCard').first();
+  assert.ok(await targetCard.evaluate(el=>el.classList.contains('idaRevealPending')));
+  await motionPage.getByRole('navigation',{name:'Dashboard sections'}).getByRole('link',{name:'Fleet & Hardware',exact:true}).click();
+  await motionPage.waitForFunction(()=>{const el=document.querySelector('#dashboard-fleet-hardware .standardInsightCard');return el?.classList.contains('idaRevealVisible')&&getComputedStyle(el).opacity==='1'});
+  await motionPage.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+  await motionPage.getByRole('navigation',{name:'Dashboard sections'}).getByRole('link',{name:'Fleet & Hardware',exact:true}).click();
+  assert.equal(await targetCard.evaluate(el=>getComputedStyle(el).opacity),'1','Dashboard cards do not replay');
+  await motionPage.emulateMedia({reducedMotion:'reduce'});
+  await motionPage.waitForFunction(()=>!document.querySelector('.inventoryDashboard .idaRevealPending,.inventoryDashboard .idaRevealVisible'));
+  assert.ok(await motionDashboard.locator('.standardInsightCard').last().evaluate(el=>getComputedStyle(el).opacity==='1'),'Reduced motion shows all dashboard cards immediately');
+  await motionPage.close();
   const featureCards=features.locator('.homeFeature');
   const readFeatureAppearance=card=>card.evaluate(el=>{
     const pick=target=>{const s=getComputedStyle(target);return {background:s.backgroundImage,backgroundColor:s.backgroundColor,border:s.borderColor,shadow:s.boxShadow,transform:s.transform,color:s.color,decoration:s.textDecorationLine,opacity:s.opacity,transition:s.transitionProperty}};
@@ -211,6 +285,7 @@ try {
   await page.locator('.mainNav').getByRole('button',{name:'FAQ',exact:true}).click();
   assert.equal(await page.locator('.mainNav button[aria-current="page"]').innerText(),'FAQ');
   assert.ok(await page.getByRole('heading',{name:'Frequently asked questions',exact:true}).isVisible());
+  assert.equal(await page.locator('.inventorySession').count(),0,'FAQ does not create an inventory when none is loaded');
   assert.equal(await page.locator('.faqPage details').count(),0,'FAQ answers are not collapsed');
   const faqArticles=page.locator('.faqEntry');
   const faqArticleCount=await faqArticles.count();
@@ -245,19 +320,25 @@ try {
   assert.equal(status.textDecoration,'none');
   assert.equal(await page.locator('.idaHeaderOpen').count(),0,'Demo dashboard should have only the banner import action');
   assert.ok(await page.getByRole('button',{name:'Open your own export',exact:true}).isVisible());
+  const demoSessionText=await page.locator('.inventorySessionIdentity').textContent();
   await page.locator('.mainNav').getByRole('button',{name:'FAQ',exact:true}).click();
+  assert.equal(await page.locator('.inventorySession').getAttribute('data-mode'),'demo');
+  assert.equal(await page.locator('.inventorySessionIdentity').textContent(),demoSessionText,'FAQ retains the same loaded demo inventory and registration count');
+  assert.match(demoSessionText,/registrations · Fictional demo data/);
+  assert.equal(await page.locator('.inventorySession').getByRole('button',{name:'Clear inventory',exact:true}).count(),0,'FAQ does not offer Clear inventory for demo data');
   for(const width of [1280,1024,1021]){
     await page.setViewportSize({width,height:960});
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     const compact=await page.locator('.topbar').evaluate(el=>{
       const r=selector=>el.querySelector(selector).getBoundingClientRect();
-      return {brandRight:r('.brand').right,navLeft:r('.mainNav').left,navRight:r('.mainNav').right,utilityLeft:r('.idaHeaderRight').left,openRight:r('.idaHeaderOpen').right,openWidth:r('.idaHeaderOpen').width,viewport:innerWidth};
+      return {brandRight:r('.brand').right,navLeft:r('.mainNav').left,navRight:r('.mainNav').right,utilityLeft:r('.idaHeaderRight').left,utilityRight:r('.idaHeaderRight').right,viewport:innerWidth};
     });
-    assert.ok(compact.brandRight<=compact.navLeft+1&&compact.navRight<=compact.utilityLeft+1&&compact.openWidth>0&&compact.openRight<=compact.viewport+1,'Header with additional import action fits at '+width+': '+JSON.stringify(compact));
+    assert.ok(compact.brandRight<=compact.navLeft+1&&compact.navRight<=compact.utilityLeft+1&&compact.utilityRight<=compact.viewport+1,'Stable header fits at '+width+': '+JSON.stringify(compact));
   }
   await page.setViewportSize({width:1020,height:960});
   await page.getByRole('button',{name:'Open navigation menu'}).click();
-  assert.ok(await page.locator('.idaMobileMenuPanel').getByRole('button',{name:'Open export',exact:true}).isVisible(),'Mobile menu retains import when the desktop header cannot fit');
+  assert.equal(await page.locator('.idaMobileOpenExport').count(),0,'Inventory actions never change the mobile navigation');
+  assert.ok(await page.locator('.inventorySession').getByRole('button',{name:'Open your own export',exact:true}).count());
   await page.getByRole('button',{name:'Close navigation menu'}).click();
   await page.setViewportSize({width:1440,height:1000});
   await page.locator('.mainNav').getByRole('button',{name:'Dashboard',exact:true}).click();
@@ -267,13 +348,15 @@ try {
     const icon=card.querySelector('.healthIcon');
     const cardRect=card.getBoundingClientRect(),iconRect=icon.getBoundingClientRect();
     const cardStyle=getComputedStyle(card),iconStyle=getComputedStyle(icon);
-    return {tone:card.className.split(' ').at(-1),centered:Math.abs((cardRect.top+cardRect.height/2)-(iconRect.top+iconRect.height/2))<1.5,border:cardStyle.borderTopColor,iconColor:iconStyle.color,iconBg:iconStyle.backgroundImage,overflow:card.scrollWidth>card.clientWidth+2};
+    return {tone:card.className.split(' ').at(-1),centered:Math.abs((cardRect.top+cardRect.height/2)-(iconRect.top+iconRect.height/2))<1.5,border:cardStyle.borderTopColor,cardBg:cardStyle.backgroundImage,iconColor:iconStyle.color,iconBg:iconStyle.backgroundImage,overflow:card.scrollWidth>card.clientWidth+2};
   }));
-  const assertKpiGeometry=styles=>{assert.equal(styles.length,4);assert.ok(styles.every(s=>s.centered&&!s.overflow&&s.iconBg.startsWith('linear-gradient')))};
+  const kpiBackgroundEnds={blue:'rgb(223, 237, 255)',warn:'rgb(255, 239, 206)',good:'rgb(221, 242, 231)',bad:'rgb(251, 224, 230)',neutral:'rgb(231, 237, 244)'};
+  const assertKpiGeometry=styles=>{assert.equal(styles.length,4);assert.ok(styles.every(s=>s.centered&&!s.overflow&&s.iconBg.startsWith('linear-gradient')&&s.cardBg.startsWith('linear-gradient')&&s.cardBg.includes(kpiBackgroundEnds[s.tone])))};
   const normalKpis=await kpiStyle();
   assertKpiGeometry(normalKpis);
   assert.deepEqual(normalKpis.map(s=>s.tone),['blue','warn','warn','warn']);
   assert.notEqual(normalKpis[0].border,normalKpis[1].border);
+  assert.notEqual(normalKpis[0].cardBg,normalKpis[1].cardBg);
   const scopeActivity=page.getByRole('combobox',{name:'Activity',exact:true});
   await scopeActivity.selectOption('active');
   await page.waitForFunction(()=>document.querySelector('.healthKpis>.healthKpi:last-child')?.classList.contains('good'));
@@ -283,12 +366,15 @@ try {
   assert.notEqual(activeKpis[3].iconColor,normalKpis[3].iconColor);
   assert.notEqual(activeKpis[3].iconBg,normalKpis[3].iconBg);
   assert.equal(activeKpis[0].border,normalKpis[0].border);
+  assert.equal(activeKpis[0].cardBg,normalKpis[0].cardBg);
+  assert.notEqual(activeKpis[3].cardBg,normalKpis[3].cardBg);
   await scopeActivity.selectOption('unknown');
   await page.waitForFunction(()=>document.querySelector('.healthKpis>.healthKpi:last-child')?.classList.contains('neutral'));
   const unknownKpis=await kpiStyle();
   assertKpiGeometry(unknownKpis);
   assert.notEqual(unknownKpis[3].border,activeKpis[3].border);
   assert.notEqual(unknownKpis[3].iconBg,activeKpis[3].iconBg);
+  assert.notEqual(unknownKpis[3].cardBg,activeKpis[3].cardBg);
   await scopeActivity.selectOption('all');
   await iphone.waitFor();
   await page.waitForFunction(()=>document.querySelector('.healthKpis>.healthKpi:last-child')?.classList.contains('warn'));
@@ -608,8 +694,13 @@ try {
 
   // Import synthetic revisions that cross the four-/five-digit boundary. Test
   // both the enriched OS column and the original Intune export field.
-  const chooserPromise=page.waitForEvent('filechooser');
+  assert.equal(await page.locator('.inventorySession').getByRole('button',{name:'Clear inventory',exact:true}).count(),0,'Demo reports have no Clear inventory button');
   await page.getByRole('button',{name:'Open your own export',exact:true}).click();
+  const picker=page.getByRole('dialog',{name:'Open new export'});
+  await picker.waitFor();
+  assert.ok(await picker.getByText('Private by design',{exact:true}).isVisible());
+  const chooserPromise=page.waitForEvent('filechooser');
+  await picker.getByRole('button',{name:'Browse files',exact:true}).click();
   const chooser=await chooserPromise;
   await chooser.setFiles({
     name:'revision-order.csv',mimeType:'text/csv',
@@ -622,23 +713,36 @@ B-later,Windows,10.0.26100.10001,Dell,Latitude 7450
   await page.waitForFunction(()=>document.querySelector('.mainNav button[aria-current="page"]')?.textContent==='Dashboard');
   assert.equal(await page.locator('.demoBanner').count(),0);
   assert.ok(await page.locator('.inventorySession').getByText('revision-order.csv',{exact:true}).isVisible());
+  const importedSessionText=await page.locator('.inventorySessionIdentity').textContent();
+  await page.locator('.mainNav').getByRole('button',{name:'FAQ',exact:true}).click();
+  assert.equal(await page.locator('.inventorySession').getAttribute('data-mode'),'import');
+  assert.equal(await page.locator('.inventorySessionIdentity').textContent(),importedSessionText,'FAQ retains the actual local export, never falls back to demo');
+  assert.match(importedSessionText,/3 registrations · Loaded locally/);
+  assert.ok(await page.locator('.inventorySession').getByRole('button',{name:'Open new export',exact:true}).isVisible());
+  assert.ok(await page.locator('.inventorySession').getByRole('button',{name:'Clear inventory',exact:true}).isVisible(),'Local import can still be cleared from FAQ');
+  const importedActions=await page.locator('.inventorySessionActions button').evaluateAll(buttons=>buttons.map(button=>{const style=getComputedStyle(button);return [style.backgroundColor,style.borderColor,style.color,style.minHeight]}));
+  assert.equal(importedActions.length,2);
+  assert.deepEqual(importedActions[0],importedActions[1],'Local file management actions use the same visual treatment');
   await page.locator('.topbar .brand').click();
   await page.getByRole('button',{name:'Resume inventory',exact:true}).click();
   assert.ok(await page.locator('.inventorySession').getByText('revision-order.csv',{exact:true}).isVisible(),'Imported inventory retained when navigating home');
+  await page.locator('.inventorySession').getByRole('button',{name:'Open new export',exact:true}).click();
+  await picker.waitFor();
   const invalidChooserPromise=page.waitForEvent('filechooser');
-  await page.locator('.idaHeaderOpen').click();
+  await picker.getByRole('button',{name:'Browse files',exact:true}).click();
   await (await invalidChooserPromise).setFiles({name:'invalid.csv',mimeType:'text/csv',buffer:Buffer.from('Name,Price\nExample,15')});
-  const failedImport=page.getByRole('dialog',{name:'Processing inventory export'});
+  const failedImport=page.getByRole('dialog',{name:'Could not process this export'});
   await failedImport.getByText(/does not look like a device inventory/).waitFor();
   await failedImport.getByRole('button',{name:'Close',exact:true}).click();
   await page.getByRole('alert').getByText(/does not look like a device inventory/).waitFor();
   assert.ok(await page.locator('.inventorySession').getByText('revision-order.csv',{exact:true}).isVisible(),'Invalid replacement leaves previous inventory intact');
   await page.getByRole('button',{name:'Dismiss',exact:true}).click();
 
-  assert.ok(await page.locator('.idaHeaderOpen').isVisible(),'Imported inventory must retain the header action to replace its export');
+  assert.equal(await page.locator('.idaHeaderOpen').count(),0,'Header remains independent of imported inventory');
+  assert.ok(await page.locator('.inventorySession').getByRole('button',{name:'Open new export'}).isVisible());
   await page.setViewportSize({width:390,height:844});
   await page.getByRole('button',{name:'Open navigation menu',exact:true}).click();
-  assert.ok(await page.locator('.idaMobileOpenExport').isVisible());
+  assert.equal(await page.locator('.idaMobileOpenExport').count(),0);
   await page.getByRole('button',{name:'Close navigation menu',exact:true}).click();
   await page.setViewportSize({width:1440,height:1000});
   await page.locator('.mainNav').getByRole('button',{name:'Device Explorer',exact:true}).click();
@@ -661,6 +765,14 @@ B-later,Windows,10.0.26100.10001,Dell,Latitude 7450
   assert.deepEqual(await names(),asc);
   await rawHeader.click();
   assert.deepEqual(await names(),[...asc].reverse());
+  await page.locator('.inventorySession').getByRole('button',{name:'Clear inventory',exact:true}).click();
+  await page.getByRole('dialog',{name:'Clear inventory?'}).getByRole('button',{name:'Cancel',exact:true}).click();
+  assert.ok(await page.locator('.inventorySession').getByText('revision-order.csv',{exact:true}).isVisible());
+  await page.locator('.inventorySession').getByRole('button',{name:'Clear inventory',exact:true}).click();
+  await page.getByRole('dialog',{name:'Clear inventory?'}).getByRole('button',{name:'Clear inventory',exact:true}).click();
+  await hero.waitFor();
+  assert.deepEqual(await hero.locator('.homeActions button').allTextContents(),['Open Intune export','Explore demo inventory']);
+  assert.equal(await page.locator('.inventorySession').count(),0);
   assert.deepEqual(errors,[]);
   console.log('Dashboard browser checks: chart types, icons, five-row limits, expand/collapse, sort, mobile reflow and exact drill-through passed.');
 } finally {

@@ -45,10 +45,35 @@ try {
   ]);
   const zip=new JSZip();zip.file('inventory.csv',csv);
   const buffer=await zip.generateAsync({type:'nodebuffer',compression:'DEFLATE'});
-  const chooserPromise=page.waitForEvent('filechooser');
-  await page.getByRole('button',{name:'Open Intune export',exact:true}).click();
-  await (await chooserPromise).setFiles({name:'security-synthetic.zip',mimeType:'application/zip',buffer});
+  // Every entry point must open the privacy dialog, not the native picker.
+  const start=page.getByRole('button',{name:'Open Intune export',exact:true});
+  let chooserOpened=false;page.on('filechooser',()=>{chooserOpened=true});
+  await start.click();
+  const picker=page.getByRole('dialog',{name:'Open Intune export'});
+  await picker.waitFor();
+  assert.ok(await picker.getByText('Private by design',{exact:true}).isVisible());
+  assert.equal(chooserOpened,false);
+  for(const width of [1440,390]){
+    await page.setViewportSize({width,height:width===390?680:1000});
+    const fit=await picker.evaluate(node=>({overflow:node.scrollWidth>node.clientWidth+2,panel:node.querySelector('.importProgressPanel').getBoundingClientRect().width,viewport:innerWidth}));
+    assert.ok(!fit.overflow&&fit.panel<=fit.viewport,'Import dialog fits the viewport');
+  }
+  await page.keyboard.press('Escape');
+  await picker.waitFor({state:'hidden'});
+  await page.waitForFunction(()=>document.querySelector('.homeActions .primary')===document.activeElement);
+  assert.equal(await start.evaluate(el=>document.activeElement===el),true,'Escape restores focus');
+  await page.setViewportSize({width:1440,height:1000});
+  await start.click();
+  await picker.waitFor();
+  const makeDrop=async files=>{const transfer=await page.evaluateHandle(files=>{const dt=new DataTransfer();for(const f of files)dt.items.add(new File([new Uint8Array(f.bytes)],f.name,{type:f.type}));return dt},files);await picker.locator('.inventoryDropZone').dispatchEvent('drop',{dataTransfer:transfer});await transfer.dispose()};
+  await makeDrop([{name:'not-inventory.txt',type:'text/plain',bytes:[1]}]);
+  assert.ok(await picker.getByRole('alert').getByText('Choose a CSV or ZIP file exported from Intune.').isVisible());
+  await makeDrop([{name:'one.csv',type:'text/csv',bytes:[1]},{name:'two.csv',type:'text/csv',bytes:[1]}]);
+  assert.ok(await picker.getByRole('alert').getByText('Choose one Intune inventory CSV or ZIP file.').isVisible());
+  await makeDrop([{name:'security-synthetic.zip',type:'application/zip',bytes:[...buffer]}]);
   await page.locator('.inventorySession').getByText('security-synthetic.zip',{exact:true}).waitFor();
+  const ready=page.getByRole('dialog',{name:'Inventory ready'});
+  await ready.getByRole('button',{name:'Open dashboard',exact:true}).click();
   await page.locator('.importProgressBackdrop').waitFor({state:'hidden'});
   await page.locator('.mainNav').getByRole('button',{name:'Device Explorer',exact:true}).click();
   await page.locator('.smartTable tbody .deviceNameText strong').filter({hasText:marker}).waitFor();
@@ -76,6 +101,11 @@ try {
   assert.equal(requests.length,initialRequests,`Unexpected network activity after import: ${requests.slice(initialRequests).join(', ')}`);
   assert.deepEqual(external,[]);
   assert.deepEqual(errors,[]);
+  await page.locator('.inventorySession').getByRole('button',{name:'Clear inventory',exact:true}).click();
+  await page.getByRole('dialog',{name:'Clear inventory?'}).getByRole('button',{name:'Clear inventory',exact:true}).click();
+  assert.equal(await page.getByRole('button',{name:'Resume inventory',exact:true}).count(),0);
+  assert.equal(await page.locator('.inventorySession').count(),0);
+  assert.equal(requests.length,initialRequests,'Clearing inventory performs no network request');
   // Deliberate, harmless same-origin fetch: CSP must block the connection.
   const blocked=await page.evaluate(async()=>{try{await fetch('/security-csp-probe');return false}catch{return true}});
   assert.equal(blocked,true);

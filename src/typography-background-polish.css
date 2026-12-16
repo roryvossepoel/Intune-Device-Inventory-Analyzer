@@ -18,7 +18,7 @@ body{
   isolation:isolate;
   background:transparent!important;
 }
-.workspace.dashboardWorkspace:after{
+.workspace.dashboardWorkspace:not(.dashboardOverviewWorkspace):after{
   content:"";
   position:absolute;
   z-index:-2;
@@ -32,7 +32,7 @@ body{
     radial-gradient(circle at 88% 2%,rgba(39,112,204,.055),transparent 23%),
     linear-gradient(180deg,#f2f7fc 0,#f6f9fc 370px,#eef4f9 100%);
 }
-.workspace.dashboardWorkspace:before{
+.workspace.dashboardWorkspace:not(.dashboardOverviewWorkspace):before{
   content:"";
   position:absolute;
   z-index:-1;

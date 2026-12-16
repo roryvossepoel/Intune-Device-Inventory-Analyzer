@@ -1,10 +1,13 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { importInventory } from './importer';
+import type { ImportProgressHandler } from './importer';
+import InventoryImportDialog from './InventoryImportDialog';
 import { createDemoInventory } from './demoData';
 import SmartTable from './SmartTable';
 import DashboardSections from './DashboardSections';
 import { dashboardAnchor } from './DashboardSection';
+import { useDashboardReveal } from './homepage-scroll-reveal';
 import { InsightGlyph, deviceTypeGlyph, platformGlyph } from './InsightCardHeader';
 import type { HealthSelection } from './HealthSecurity';
 import DashboardPlatformFilter from './DashboardPlatformFilter';
@@ -51,14 +54,18 @@ export default function AppV2(){
   const [hardwareFilters,setHardwareFilters]=useState<HardwareExplorerFilterState>(()=>emptyHardwareExplorerFilters());
   const [selected,setSelected]=useState<Device|null>(null);
   const [demoMode,setDemoMode]=useState(false);
-  const input=useRef<HTMLInputElement>(null);
+  const [inventoryDialog,setInventoryDialog]=useState<'open'|'clear'|null>(null);
+  const showPicker=()=>{if(!busy){setError(null);setInventoryDialog('open')}};
 
-  async function open(file?:File){
-    if(!file)return;
+  async function open(file:File,onProgress:ImportProgressHandler){
     setBusy(true);setError(null);
-    try{setData(await importInventory(file));setAssessmentTime(Date.now());setActivity('all');setFindingId(null);setHealthSelection(null);setSelected(null);setDemoMode(false);setView('overview');setPlatformsSelected([]);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters());setQuery('')}
-    catch(error){setError(error instanceof Error?error.message:'The export could not be read.')}
+    try{const result=await importInventory(file,onProgress);setData(result);setAssessmentTime(Date.now());setActivity('all');setFindingId(null);setHealthSelection(null);setSelected(null);setDemoMode(false);setView('overview');setPlatformsSelected([]);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters());setQuery('');window.scrollTo({top:0,behavior:'instant'});return result}
+    catch(error){setError(error instanceof Error?error.message:'The export could not be read.');throw error}
     finally{setBusy(false)}
+  }
+
+  function clearInventory(){
+    setData(null);setDemoMode(false);setAssessmentTime(Date.now());setPlatformsSelected([]);setActivity('all');clearExplorerSelection();setSelected(null);setError(null);setInventoryDialog(null);setView('home');window.scrollTo({top:0,behavior:'instant'});
   }
 
   function openDemo(target:View='overview', initialActivity:ActivityScope='all'){
@@ -142,8 +149,7 @@ export default function AppV2(){
   const overviewDescription=`Health, composition, lifecycle and management insights across ${formatNumber(base.length)} devices in the selected scope.`;
   const pageTitle=view==='overview'?overviewTitle:view==='devices'?'Device Explorer':view==='reports'?'Reports':'FAQ';
   const pageDescription=view==='overview'?overviewDescription:view==='devices'?'Search and inspect every device in the imported inventory.':'Create a management assessment with key figures, conclusions and recommended priorities.';
-  // The demo banner already provides the import action on every inventory page.
-  const showHeaderOpen=Boolean(data&&view!=='home'&&(!demoMode||view==='faq'));
+  const sessionBar=data&&<div className={`inventorySession ${demoMode?'demoBanner':''}`} data-mode={demoMode?'demo':'import'}><div className="inventorySessionIdentity"><span className="inventorySessionDot" aria-hidden="true"/><div><strong>{demoMode?'Demo inventory':data.sourceFileName}</strong><span>{formatNumber(data.devices.length)+' registrations · '+(demoMode?'Fictional demo data':'Loaded locally')}</span></div></div><div className="inventorySessionActions"><button type="button" disabled={busy} onClick={showPicker}>{demoMode?'Open your own export':'Open new export'}</button>{!demoMode&&<button type="button" className="inventorySessionClear" disabled={busy} onClick={()=>setInventoryDialog('clear')}>Clear inventory</button>}</div></div>;
 
   const scopeBar=data&&<section className="inventoryScopeBar" aria-label="Inventory scope">
         <DashboardPlatformFilter platforms={platforms} selected={platformsSelected} onChange={values=>{setPlatformsSelected(values);clearExplorerSelection()}}/>
@@ -152,7 +158,7 @@ export default function AppV2(){
         {(platformsSelected.length>0||activity!=='all')&&<button type="button" className="inventoryScopeReset" onClick={()=>{setPlatformsSelected([]);setActivity('all');clearExplorerSelection()}}>Reset scope</button>}
       </section>;
 
-  return <div className="app">
+  return <div className="app" onDragOver={event=>{if(event.dataTransfer.types.includes('Files'))event.preventDefault()}} onDrop={event=>{if(event.dataTransfer.types.includes('Files'))event.preventDefault()}}>
     <header className={`topbar ${!data||view==='home'||view==='faq'?'publicTopbar':''}`}><div className="topbarInner">
       <button className="brand" onClick={goHome}><span className="brandMark">ID</span><span><strong>Intune Device Inventory</strong><small>Analyzer</small></span></button>
       <nav className={`mainNav ${!data||view==='home'?'publicNav':''}`} aria-label="Main navigation">{nav.map(([id,label])=><button key={id} className={view===id&&(data||id==='faq')?'active':''} aria-current={view===id&&(data||id==='faq')?'page':undefined} onClick={()=>navigate(id)}>{label}</button>)}</nav>
@@ -161,16 +167,14 @@ export default function AppV2(){
           <ShareMenu iconOnly/>
           <a className="idaGithubButton" href="https://github.com/roryvossepoel/Intune-Device-Inventory-Analyzer" target="_blank" rel="noreferrer" aria-label="Open GitHub repository" title="GitHub"><GithubIcon/></a>
         </div>
-        {showHeaderOpen&&<button className="primarySmall idaHeaderOpen" disabled={busy} onClick={()=>input.current?.click()}>Open export</button>}
       </div>
-      <MobileNavigation activeView={view==='faq'?'faq':data?view:'home'} onNavigate={navigate} onOpenExport={showHeaderOpen?()=>input.current?.click():undefined}/>
-      <input ref={input} hidden type="file" accept=".zip,.csv" onChange={event=>{const file=event.target.files?.[0];event.target.value='';if(!busy)void open(file)}}/>
+      <MobileNavigation activeView={view==='faq'?'faq':data?view:'home'} onNavigate={navigate}/>
     </div></header>
 
-    {view==='faq'?<>{error&&<div className="workspace"><div className="inventoryImportError" role="alert"><span>{error}</span><button type="button" onClick={()=>setError(null)}>Dismiss</button></div></div>}<FaqPage/></>:view==='home'||!data?<main className="landing landingPro">
-      <LandingContent onOpenExport={()=>input.current?.click()} onOpenDemo={()=>navigate('overview')} onOpenDevices={()=>navigate('devices')} onOpenReports={()=>navigate('reports')} hasInventory={Boolean(data)} busy={busy} error={error}/>
+    {view==='faq'?<>{data&&<div className="workspace faqSessionWorkspace">{sessionBar}</div>}{error&&<div className="workspace"><div className="inventoryImportError" role="alert"><span>{error}</span><button type="button" onClick={()=>setError(null)}>Dismiss</button></div></div>}<FaqPage/></>:view==='home'||!data?<main className="landing landingPro">
+      <LandingContent onOpenExport={showPicker} onOpenDemo={()=>navigate('overview')} onOpenDevices={()=>navigate('devices')} onOpenReports={()=>navigate('reports')} hasInventory={Boolean(data)} busy={busy} error={error}/>
     </main>:<main className={`workspace dashboardWorkspace ${view==='overview'?'dashboardOverviewWorkspace':''}`}>
-      <div className={`inventorySession ${demoMode?'demoBanner':''}`} data-mode={demoMode?'demo':'import'}><div><span className="inventorySessionDot" aria-hidden="true"/><strong>{demoMode?'Demo inventory':data.sourceFileName}</strong><span>{demoMode?'Fictional data for exploration':`${formatNumber(data.devices.length)} registrations · Local export`}</span></div>{demoMode&&<button type="button" disabled={busy} onClick={()=>input.current?.click()}>Open your own export</button>}</div>
+      {sessionBar}
       {error&&<div className="inventoryImportError" role="alert"><span>{error}</span><button type="button" onClick={()=>setError(null)}>Dismiss</button></div>}
       <section className="pageHead dashboardHead"><div><h1>{pageTitle}</h1><p>{pageDescription}</p></div></section>
       {view==='overview'?<div className="dashboardContext">{scopeBar}<DashboardJumpNav devices={base}/></div>:scopeBar}
@@ -188,17 +192,50 @@ export default function AppV2(){
       </div>
       <div className="productFooterBottom"><span>© 2026 Intune Device Inventory Analyzer · Open source · Provided as-is · Not affiliated with Microsoft</span><span><b>v0.1.0</b></span></div>
     </div></footer>
-    {selected&&<DeviceDetailPanel device={selected} onClose={()=>setSelected(null)}/>} 
+    {selected&&<DeviceDetailPanel device={selected} onClose={()=>setSelected(null)}/>}
+    {inventoryDialog&&<InventoryImportDialog mode={inventoryDialog} replacing={Boolean(data)} onImport={open} onClose={()=>setInventoryDialog(null)} onClear={clearInventory}/>}
   </div>;
 }
 
 function DashboardJumpNav({devices}:{devices:Device[]}){
   const present=new Set(devices.map(d=>platformKey(d.platform)));
-  const sections=['Overview','Health & Security','Inventory & Activity','Fleet & Hardware','Users & Ownership','Operating Systems',...(['windows','android','applemobile','macos','linux'].filter(p=>present.has(p)).map(p=>p==='applemobile'?'iOS / iPadOS':platformLabel[p]))];
-  return <nav className="dashboardJumpNav" aria-label="Dashboard sections">{sections.map(title=><a key={title} href={'#'+dashboardAnchor(title)} onClick={event=>{const section=document.getElementById(dashboardAnchor(title));if(section){event.preventDefault();section.scrollIntoView({block:'start'});section.focus({preventScroll:true})}}}>{title}</a>)}</nav>
+  const main=['Overview','Health & Security','Inventory & Activity','Fleet & Hardware','Users & Ownership','Operating Systems'];
+  const platformTitles=['windows','android','applemobile','macos','linux'].filter(p=>present.has(p)).map(p=>p==='applemobile'?'iOS / iPadOS':platformLabel[p]);
+  const sections=[...main,...platformTitles];
+  const [active,setActive]=useState('Overview');
+  const navRef=useRef<HTMLElement>(null);
+  const sectionKey=sections.join('|');
+  useEffect(()=>{
+    const titles=sectionKey.split('|');
+    const context=navRef.current?.closest<HTMLElement>('.dashboardContext');
+    const workspace=context?.parentElement;
+    const header=document.querySelector<HTMLElement>('.topbar');
+    let raf=0;
+    let offset=100;
+    const measure=()=>{
+      if(!context||!workspace)return;
+      workspace.style.setProperty('--dashboard-header-offset',(header?.offsetHeight??82)+'px');
+      const style=getComputedStyle(context);
+      // The sticky stack can change height when filters or horizontal navigation wrap.
+      offset=Math.ceil(style.position==='sticky'?(Number.parseFloat(style.top)||0)+context.offsetHeight+18:(header?.offsetHeight??82)+18);
+      workspace.style.setProperty('--dashboard-anchor-offset',offset+'px');
+    };
+    const update=()=>{raf=0;const top=offset+3;let current=titles[0];for(const title of titles){const el=document.getElementById(dashboardAnchor(title));if(el&&el.getBoundingClientRect().top<=top)current=title}setActive(current)};
+    const schedule=()=>{if(!raf)raf=requestAnimationFrame(update)};
+    const resize=()=>{measure();schedule()};
+    const observer=typeof ResizeObserver==='undefined'?null:new ResizeObserver(resize);
+    if(context)observer?.observe(context);
+    if(header)observer?.observe(header);
+    window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',resize);resize();
+    return()=>{observer?.disconnect();workspace?.style.removeProperty('--dashboard-anchor-offset');workspace?.style.removeProperty('--dashboard-header-offset');window.removeEventListener('scroll',schedule);window.removeEventListener('resize',resize);if(raf)cancelAnimationFrame(raf)};
+  },[sectionKey]);
+  const link=(title:string)=><a key={title} aria-current={active===title?'location':undefined} href={'#'+dashboardAnchor(title)} onClick={event=>{const section=document.getElementById(dashboardAnchor(title));if(section){event.preventDefault();setActive(title);section.scrollIntoView({block:'start'});section.focus({preventScroll:true})}}}>{title}</a>;
+  return <nav ref={navRef} className="dashboardJumpNav" aria-label="Dashboard sections"><div className="dashboardJumpGroup">{main.map(link)}</div>{platformTitles.length>0&&<div className="dashboardJumpGroup platformJumpGroup">{platformTitles.map(link)}</div>}</nav>;
 }
 
 function Overview({devices,summary,assessmentTime,compliance,activePlatform,drill,onFinding,onInspect}:{onInspect:(selection:HealthSelection)=>void;devices:Device[];assessmentTime:number;summary:InventorySummary;compliance:[string,number][];activePlatform:string|null;drill:(field:NonNullable<Filter>['field'],label:string,value:string)=>void;onFinding:(id:FindingId)=>void}){
+  const dashboardRef=useRef<HTMLDivElement>(null);
+  useDashboardReveal(dashboardRef);
   const {total,compliant,noncompliant,grace,activity,complianceByActivity,encryption}=summary;
   const percent=(n:number,d:number)=>d?new Intl.NumberFormat(undefined,{style:'percent',minimumFractionDigits:1,maximumFractionDigits:1}).format(n/d):'—';
   const findings=summary.findings.filter(f=>f.deviceIds.length>0);
@@ -208,7 +245,7 @@ function Overview({devices,summary,assessmentTime,compliance,activePlatform,dril
     {title:'Inventory hygiene',icon:'inventory',ids:['inactive-90','duplicate-serial','unknown-checkin']}
   ];
   const visibleGroups=groups.map(group=>({...group,items:group.ids.flatMap(id=>findings.filter(f=>f.id===id))})).filter(group=>group.items.length);
-  return <div className="inventoryDashboard">
+  return <div className="inventoryDashboard" ref={dashboardRef}>
     <section className="healthKpis" id={dashboardAnchor('Overview')} tabIndex={-1}>
       <HealthKpi onClick={()=>onInspect({label:'Managed devices',detail:'All devices in the selected scope',deviceIds:devices.map(d=>d.id)})} icon="devices" label="Managed devices" value={formatNumber(total)} note={formatNumber(activity.active)+' checked in within 30 days'} tone="blue"/>
       <HealthKpi onClick={()=>onInspect({label:'Compliance',detail:'Reported compliant devices',deviceIds:devices.filter(d=>complianceKey(d)==='compliant').map(d=>d.id)})} icon="compliance" label="Compliance" value={percent(compliant,total)} note={percent(complianceByActivity.active.compliant,activity.active)+' of active devices'} tone={!total?'neutral':compliant/total>=.9?'good':compliant/total>=.75?'warn':'bad'}/>
