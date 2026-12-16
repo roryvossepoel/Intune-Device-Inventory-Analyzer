@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 const SHARE_TITLE='Intune Device Inventory Analyzer';
-const SHARE_TEXT='Turn a Microsoft Intune device inventory export into clear, local-first dashboards, device exploration and management-ready stories.';
+const SHARE_TEXT='Analyze Microsoft Intune device inventory CSV or ZIP exports to explore compliance, security, lifecycle and reports. All data stays in your browser.';
 
 function ShareIcon(){return <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>}
 function LinkIcon(){return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>}
