@@ -144,10 +144,17 @@ try {
   await page.getByRole('combobox',{name:'Activity',exact:true}).selectOption('active');
   await page.locator('.topbar .brand').click();
   await hero.waitFor();
-  assert.deepEqual(await hero.locator('.homeActions button').allTextContents(),['Resume inventory','Open new export']);
-  assert.equal(await hero.locator('.homeActions .primary').innerText(),'Resume inventory');
-  await page.getByRole('button',{name:'Resume inventory',exact:true}).click();
-  assert.equal(await page.getByRole('combobox',{name:'Activity',exact:true}).inputValue(),'active','Homepage navigation preserves loaded inventory and scope');
+  assert.deepEqual(await hero.locator('.homeActions button').allTextContents(),['Open Intune export','Explore demo inventory'],'Demo data must not appear as a personal inventory');
+  assert.equal(await hero.locator('.homeActions .primary').innerText(),'Open Intune export');
+  assert.ok(await deviceStory.getByRole('button',{name:'Explore sample report',exact:true}).count());
+  await hero.getByRole('button',{name:'Open Intune export',exact:true}).click();
+  const demoPicker=page.getByRole('dialog',{name:'Open Intune export',exact:true});
+  await demoPicker.waitFor();
+  assert.equal(await demoPicker.locator('.inventoryReplaceNote').count(),0,'Opening the first real export is not a replacement');
+  await demoPicker.getByRole('button',{name:'Close',exact:true}).click();
+  await hero.getByRole('button',{name:'Explore demo inventory',exact:true}).click();
+  assert.equal(await page.locator('.inventorySession').getAttribute('data-mode'),'demo');
+  assert.equal(await page.getByRole('combobox',{name:'Activity',exact:true}).inputValue(),'active','Homepage navigation preserves demo inventory and scope');
   await page.getByRole('combobox',{name:'Activity',exact:true}).selectOption('all');
   await page.getByRole('navigation',{name:'Dashboard sections'}).getByRole('link',{name:'Fleet & Hardware',exact:true}).click();
   assert.equal(await page.evaluate(()=>document.activeElement?.id),'dashboard-fleet-hardware');
@@ -696,11 +703,11 @@ try {
   // both the enriched OS column and the original Intune export field.
   assert.equal(await page.locator('.inventorySession').getByRole('button',{name:'Clear inventory',exact:true}).count(),0,'Demo reports have no Clear inventory button');
   await page.getByRole('button',{name:'Open your own export',exact:true}).click();
-  const picker=page.getByRole('dialog',{name:'Open new export'});
-  await picker.waitFor();
-  assert.ok(await picker.getByText('Private by design',{exact:true}).isVisible());
+  const firstImportPicker=page.getByRole('dialog',{name:'Open Intune export',exact:true});
+  await firstImportPicker.waitFor();
+  assert.ok(await firstImportPicker.getByText('Private by design',{exact:true}).isVisible());
   const chooserPromise=page.waitForEvent('filechooser');
-  await picker.getByRole('button',{name:'Browse files',exact:true}).click();
+  await firstImportPicker.getByRole('button',{name:'Browse files',exact:true}).click();
   const chooser=await chooserPromise;
   await chooser.setFiles({
     name:'revision-order.csv',mimeType:'text/csv',
@@ -724,9 +731,14 @@ B-later,Windows,10.0.26100.10001,Dell,Latitude 7450
   assert.equal(importedActions.length,2);
   assert.deepEqual(importedActions[0],importedActions[1],'Local file management actions use the same visual treatment');
   await page.locator('.topbar .brand').click();
+  await hero.waitFor();
+  assert.deepEqual(await hero.locator('.homeActions button').allTextContents(),['Resume inventory','Open new export'],'Imported data retains its session actions');
+  assert.equal(await hero.locator('.homeActions .primary').innerText(),'Resume inventory');
+  assert.ok(await deviceStory.getByRole('button',{name:'Open reports',exact:true}).count());
   await page.getByRole('button',{name:'Resume inventory',exact:true}).click();
   assert.ok(await page.locator('.inventorySession').getByText('revision-order.csv',{exact:true}).isVisible(),'Imported inventory retained when navigating home');
   await page.locator('.inventorySession').getByRole('button',{name:'Open new export',exact:true}).click();
+  const picker=page.getByRole('dialog',{name:'Open new export',exact:true});
   await picker.waitFor();
   const invalidChooserPromise=page.waitForEvent('filechooser');
   await picker.getByRole('button',{name:'Browse files',exact:true}).click();

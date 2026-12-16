@@ -172,7 +172,7 @@ export default function AppV2(){
     </div></header>
 
     {view==='faq'?<>{data&&<div className="workspace faqSessionWorkspace">{sessionBar}</div>}{error&&<div className="workspace"><div className="inventoryImportError" role="alert"><span>{error}</span><button type="button" onClick={()=>setError(null)}>Dismiss</button></div></div>}<FaqPage/></>:view==='home'||!data?<main className="landing landingPro">
-      <LandingContent onOpenExport={showPicker} onOpenDemo={()=>navigate('overview')} onOpenDevices={()=>navigate('devices')} onOpenReports={()=>navigate('reports')} hasInventory={Boolean(data)} busy={busy} error={error}/>
+      <LandingContent onOpenExport={showPicker} onOpenDemo={()=>navigate('overview')} onOpenDevices={()=>navigate('devices')} onOpenReports={()=>navigate('reports')} hasImportedInventory={Boolean(data)&&!demoMode} busy={busy} error={error}/>
     </main>:<main className={`workspace dashboardWorkspace ${view==='overview'?'dashboardOverviewWorkspace':''}`}>
       {sessionBar}
       {error&&<div className="inventoryImportError" role="alert"><span>{error}</span><button type="button" onClick={()=>setError(null)}>Dismiss</button></div>}
@@ -193,7 +193,7 @@ export default function AppV2(){
       <div className="productFooterBottom"><span>© 2026 Intune Device Inventory Analyzer · Open source · Provided as-is · Not affiliated with Microsoft</span><span><b>v0.1.0</b></span></div>
     </div></footer>
     {selected&&<DeviceDetailPanel device={selected} onClose={()=>setSelected(null)}/>}
-    {inventoryDialog&&<InventoryImportDialog mode={inventoryDialog} replacing={Boolean(data)} onImport={open} onClose={()=>setInventoryDialog(null)} onClear={clearInventory}/>}
+    {inventoryDialog&&<InventoryImportDialog mode={inventoryDialog} replacing={Boolean(data)&&!demoMode} onImport={open} onClose={()=>setInventoryDialog(null)} onClear={clearInventory}/>}
   </div>;
 }
 

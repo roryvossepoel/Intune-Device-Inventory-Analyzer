@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { useHomepageReveal } from './homepage-scroll-reveal';
 import { demoPreviewStats } from './demoData';
 
-type Props={onOpenExport?:()=>void;onOpenDemo?:()=>void;onOpenDevices?:()=>void;onOpenReports?:()=>void;hasInventory?:boolean;busy?:boolean;error?:string|null};
+type Props={onOpenExport?:()=>void;onOpenDemo?:()=>void;onOpenDevices?:()=>void;onOpenReports?:()=>void;hasImportedInventory?:boolean;busy?:boolean;error?:string|null};
 const fmt=(n:number)=>n.toLocaleString('en-US');
 const pct=(n:number)=>n.toFixed(1)+'%';
 const steps=[
@@ -11,7 +11,7 @@ const steps=[
   ['Explore','Review inventory insights and investigate the devices behind the numbers.'],
   ['Report','Create a management assessment and save it as HTML or PDF.']
 ];
-export default function LandingContent({onOpenExport=()=>document.querySelector<HTMLButtonElement>('.landingPrimary')?.click(),onOpenDemo=()=>document.querySelector<HTMLButtonElement>('.mainNav button')?.click(),onOpenDevices=()=>document.querySelectorAll<HTMLButtonElement>('.mainNav button')[1]?.click(),onOpenReports=()=>document.querySelectorAll<HTMLButtonElement>('.mainNav button')[2]?.click(),hasInventory=false,busy=false,error=null}:Props={}){
+export default function LandingContent({onOpenExport=()=>document.querySelector<HTMLButtonElement>('.landingPrimary')?.click(),onOpenDemo=()=>document.querySelector<HTMLButtonElement>('.mainNav button')?.click(),onOpenDevices=()=>document.querySelectorAll<HTMLButtonElement>('.mainNav button')[1]?.click(),onOpenReports=()=>document.querySelectorAll<HTMLButtonElement>('.mainNav button')[2]?.click(),hasImportedInventory=false,busy=false,error=null}:Props={}){
  const rootRef=useRef<HTMLDivElement>(null);
  useHomepageReveal(rootRef);
  const p=demoPreviewStats;
@@ -29,8 +29,8 @@ export default function LandingContent({onOpenExport=()=>document.querySelector<
        <h1>Your Intune inventory. <em>From data<br/>to decisions.</em></h1>
        <p>Analyze native Microsoft Intune CSV or ZIP exports to explore device health, security, hardware and lifecycle. Your inventory stays in your browser. No device or user data is uploaded.</p>
        <div className="homeActions">
-         <button type="button" className="homeAction primary" onClick={hasInventory?onOpenDemo:onOpenExport} disabled={busy}>{hasInventory?'Resume inventory':'Open Intune export'}</button>
-         <button type="button" className="homeAction" onClick={hasInventory?onOpenExport:onOpenDemo} disabled={busy}>{hasInventory?'Open new export':'Explore demo inventory'}</button>
+         <button type="button" className="homeAction primary" onClick={hasImportedInventory?onOpenDemo:onOpenExport} disabled={busy}>{hasImportedInventory?'Resume inventory':'Open Intune export'}</button>
+         <button type="button" className="homeAction" onClick={hasImportedInventory?onOpenExport:onOpenDemo} disabled={busy}>{hasImportedInventory?'Open new export':'Explore demo inventory'}</button>
        </div>
        {busy&&<div className="homeState" role="status">Reading and normalizing inventory…</div>}
        {error&&<div className="homeState error" role="alert">{error}</div>}
@@ -80,7 +80,7 @@ export default function LandingContent({onOpenExport=()=>document.querySelector<
          <li>Summarize priority findings and recommended actions.</li>
          <li>Download as HTML or print to PDF without including individual device records.</li>
        </ul>
-       <button type="button" className="homeReportOpen" onClick={onOpenReports} disabled={busy}>{hasInventory?'Open reports':'Explore sample report'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+       <button type="button" className="homeReportOpen" onClick={onOpenReports} disabled={busy}>{hasImportedInventory?'Open reports':'Explore sample report'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
      </div>
      <section className="homeReportPreview" aria-labelledby="home-report-preview-heading">
        <header><span>Management report</span><span>Demo inventory</span></header>
