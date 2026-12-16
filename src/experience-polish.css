@@ -228,37 +228,30 @@
 @media(min-width:1600px){.inventoryDashboard{--dashboard-card-gap:24px}}
 @media(max-width:760px){.inventoryDashboard{--dashboard-card-gap:16px}.inventoryDashboard .healthKpis{gap:12px!important}}
 
-/* From a finding to real demo devices: one readable, quiet illustration. */
-.productHomeV3 .homeDeviceSection{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:center;gap:clamp(28px,4vw,60px);padding-block:8px;min-width:0}
-.productHomeV3 .homeDeviceCopy{display:grid;gap:20px;align-content:center;min-width:0}
-.productHomeV3 .homeDeviceCopy>p{color:#526b85;font-size:17px}
-.productHomeV3 .homeDeviceQuestions{display:grid;gap:0;list-style:none;padding:0;margin:0;color:#253f5e;font-size:16px;line-height:1.55}
-.productHomeV3 .homeDeviceQuestions li{display:flex;align-items:baseline;gap:13px;padding:13px 0;border-bottom:1px solid #dce5ee}
-.productHomeV3 .homeDeviceQuestions li:last-child{border-bottom:0}
-.productHomeV3 .homeDeviceQuestions li::before{content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#2866ad;align-self:flex-start;margin-top:8px}
-.productHomeV3 .homeDevicePreview{min-width:0;display:grid;gap:18px;border:1px solid #cddbea;border-radius:16px;padding:24px;background:linear-gradient(160deg,#fff,#f8fbff);box-shadow:0 12px 36px rgba(24,58,99,.07)}
-.productHomeV3 .homeDevicePreview>header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.productHomeV3 .homeDevicePreview>header span{font-size:14px;color:#526b85}
-.productHomeV3 .homeDeviceFinding{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px;background:#edf4fb;border:1px solid #d9e6f3;border-radius:10px}
-.productHomeV3 .homeDeviceFinding>div{display:grid;gap:3px;min-width:0}
-.productHomeV3 .homeDeviceFinding>div:last-child{text-align:right;margin-left:auto}
-.productHomeV3 .homeDeviceFinding strong{font-weight:650;font-size:16px;color:#173b67;line-height:1.25}
-.productHomeV3 .homeDeviceFinding>div:last-child strong{font-size:26px;font-variant-numeric:tabular-nums}
-.productHomeV3 .homeDeviceFinding span{font-size:14px;color:#526b85;line-height:1.4}
-.productHomeV3 .homeDeviceTable{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left;background:transparent;font-size:14px}
-.productHomeV3 .homeDeviceTable :is(th,td){padding:12px 0;border:0;border-bottom:1px solid #e0e8f1;background:transparent;vertical-align:middle;font-size:14px;line-height:1.5;text-align:left;white-space:normal;overflow-wrap:anywhere;position:static}
-.productHomeV3 .homeDeviceTable th{font-weight:600;color:#526b85;padding-top:0;text-transform:none;letter-spacing:0}
-.productHomeV3 .homeDeviceTable td strong,.productHomeV3 .homeDeviceTable td span{display:block;font-size:14px;line-height:1.5}
-.productHomeV3 .homeDeviceTable td strong{font-weight:600;color:#152e50}
-.productHomeV3 .homeDeviceTable td span{color:#526b85;margin-top:2px}
-.productHomeV3 .homeDeviceTable :is(th,td):last-child{width:126px;text-align:right;padding-left:9px;font-variant-numeric:tabular-nums}
-.productHomeV3 .homeDevicePreviewFooter{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
-.productHomeV3 .homeDevicePreviewFooter>span{font-size:14px;color:#526b85}
-.productHomeV3 .homeDeviceOpen,.productHomeV3 .homeDeviceOpen:hover{display:inline-flex;align-items:center;gap:8px;padding:6px 0;border:0;background:transparent;box-shadow:none;transform:none;color:#245bab;font-weight:600;font-size:15px;text-align:left;cursor:pointer}
-.productHomeV3 .homeDeviceOpen:disabled{opacity:.55;cursor:not-allowed}
-.productHomeV3 .homeDeviceOpen svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:1000px){.productHomeV3 .homeDeviceSection{grid-template-columns:minmax(0,1fr);gap:30px}.productHomeV3 .homeDeviceCopy{gap:16px}}
-@media(max-width:600px){.productHomeV3 .homeDeviceSection{gap:22px;padding-block:0}.productHomeV3 .homeDevicePreview{padding:18px;gap:16px}.productHomeV3 .homeDeviceTable :is(th,td):last-child{width:93px}.productHomeV3 .homeDeviceFinding>div:last-child{text-align:left;margin-left:0}.productHomeV3 .homeDeviceCopy>p{font-size:16px}}
+/* An editorial report excerpt, rather than a second dashboard. */
+.productHomeV3 .homeReportSection{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:center;gap:clamp(28px,4vw,60px);padding-block:8px;min-width:0}
+.productHomeV3 .homeReportCopy{display:grid;gap:20px;align-content:center;min-width:0}
+.productHomeV3 .homeReportCopy>p{color:#526b85;font-size:17px}
+.productHomeV3 .homeReportBenefits{display:grid;list-style:none;padding:0;margin:0;color:#253f5e;font-size:16px;line-height:1.55}
+.productHomeV3 .homeReportBenefits li{display:flex;align-items:baseline;gap:13px;padding:12px 0;border-bottom:1px solid #dce5ee}
+.productHomeV3 .homeReportBenefits li:last-child{border-bottom:0}
+.productHomeV3 .homeReportBenefits li::before{content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#2866ad;align-self:flex-start;margin-top:8px}
+.productHomeV3 .homeReportPreview{min-width:0;display:grid;gap:14px;border:1px solid #cddbea;border-radius:16px;padding:clamp(22px,3vw,34px);background:linear-gradient(160deg,#fff,#fbfdff);box-shadow:0 12px 36px rgba(24,58,99,.07)}
+.productHomeV3 .homeReportPreview>header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;color:#526b85}
+.productHomeV3 .homeReportPreview>header span:first-child{color:#245bab;font-weight:600}
+.productHomeV3 .homeReportPreview>h3{font-size:clamp(21px,2.1vw,28px);line-height:1.25;color:#0b1f44;font-weight:650;margin:0}
+.productHomeV3 .homeReportMeta{font-size:14px;color:#526b85;border-bottom:2px solid #3269c9;padding-bottom:14px}
+.productHomeV3 .homeReportPreview h4{font-size:16px;font-weight:650;color:#152e50;margin:0 0 6px}
+.productHomeV3 .homeReportPreview p{font-size:14px;line-height:1.55;color:#526b85;margin:0}
+.productHomeV3 .homeReportPriorities>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid #e0e8f1;padding:9px 0;font-size:14px;color:#253f5e}
+.productHomeV3 .homeReportPriorities strong{font-weight:650;color:#142d50;font-variant-numeric:tabular-nums;white-space:nowrap}
+.productHomeV3 .homeReportFocus{border-left:3px solid #6596d5;background:#f1f6fc;padding:12px 14px}
+.productHomeV3 .homeReportFocus strong{font-size:14px;font-weight:650;color:#18324f}
+.productHomeV3 .homeReportOpen,.productHomeV3 .homeReportOpen:hover{justify-self:start;display:inline-flex;align-items:center;gap:10px;padding:6px 0;border:0;background:transparent;box-shadow:none;transform:none;color:#245bab;font-weight:600;font-size:16px;text-align:left;cursor:pointer}
+.productHomeV3 .homeReportOpen:disabled{opacity:.55;cursor:not-allowed}
+.productHomeV3 .homeReportOpen svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:1000px){.productHomeV3 .homeReportSection{grid-template-columns:minmax(0,1fr);gap:30px}.productHomeV3 .homeReportCopy{gap:16px}}
+@media(max-width:600px){.productHomeV3 .homeReportSection{gap:22px;padding-block:0}.productHomeV3 .homeReportPreview{padding:18px;gap:14px}.productHomeV3 .homeReportCopy>p{font-size:16px}}
 /* Shared footer: a compact, legible product and navigation summary. */
 .siteFooter.productFooter{position:relative;margin-top:0!important;background:linear-gradient(115deg,#102b50,#153950)!important;border-top:1px solid #456b89!important;box-shadow:inset 0 1px 0 #b9dfff14}
 .siteFooter.productFooter::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#3b82c4,#31a9be,#3b82c4,transparent)}
@@ -280,3 +273,33 @@
 .siteFooter.productFooter :is(a,button):focus-visible{outline:2px solid #a9ddff;outline-offset:4px;border-radius:3px}
 @media(max-width:1000px){.siteFooter.productFooter .productFooterGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 34px}}
 @media(max-width:600px){.siteFooter.productFooter .productFooterInner{width:calc(100% - 32px);padding-top:28px}.siteFooter.productFooter .productFooterGrid{grid-template-columns:minmax(0,1fr);gap:24px;padding-bottom:24px}}
+
+/* Inventory context: a neutral local session, not a warning banner. */
+.workspace .inventorySession{display:flex!important;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;min-height:44px;padding:10px 16px!important;margin:0 0 16px!important;border:1px solid #d5e4f1!important;border-radius:10px!important;background:linear-gradient(110deg,#edf5fd,#f6faff)!important;color:#27476b!important;box-shadow:none!important;font-size:14px!important}
+.workspace .inventorySession::before,.workspace .inventorySession::after{display:none!important;content:none!important}
+.workspace .inventorySession>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.workspace .inventorySession strong{display:inline!important;color:#163d67!important;font-weight:600!important;font-size:14px!important;overflow-wrap:anywhere;white-space:normal!important}
+.workspace .inventorySession span{display:inline!important;color:#526b85!important;font-size:14px!important;background:none!important;padding:0!important;font-weight:400!important}
+.workspace .inventorySession .inventorySessionDot{display:inline-block!important;width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#428ed1!important;box-shadow:0 0 0 4px #dcecfb}
+.workspace .inventorySession button{background:transparent!important;box-shadow:none!important;border:0!important;min-height:30px;color:#245bab!important;font-size:14px!important;font-weight:600!important;padding:4px 0!important}
+.workspace .inventoryImportError{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;margin-bottom:16px;border:1px solid #e6b5b5;border-radius:10px;background:#fff2f2;color:#8e3030;font-size:14px;overflow-wrap:anywhere}
+.workspace .inventoryImportError button{flex:none}
+.dashboardContext{min-width:0}
+.dashboardJumpNav{display:flex;align-items:center;gap:4px;overflow-x:auto;max-width:100%;padding:8px 0 10px;margin-bottom:14px;scrollbar-width:thin}
+.dashboardJumpNav a{display:inline-flex;align-items:center;flex:none;min-height:34px;padding:6px 10px;border-radius:7px;font-size:14px;font-weight:500;line-height:1.3;color:#345a84;text-decoration:none;white-space:nowrap}
+.dashboardJumpNav a:hover,.dashboardJumpNav a:focus-visible{background:#e5effb;color:#245bab;text-decoration:none}
+.inventoryDashboard :is(.dashboardCategory,.healthKpis){scroll-margin-top:100px}
+.inventoryDashboard :is(.dashboardCategory,.healthKpis):focus{outline:none}
+@media(min-width:1021px) and (min-height:670px){
+ .dashboardContext{position:sticky;top:82px;z-index:8;background:#f3f7fa;padding-top:6px;border-bottom:1px solid #e1e9f1;margin-bottom:16px}
+ .dashboardContext .inventoryScopeBar{margin-bottom:0!important}
+ .dashboardContext .dashboardJumpNav{margin-bottom:0}
+ .inventoryDashboard :is(.dashboardCategory,.healthKpis){scroll-margin-top:230px}
+}
+@media print{.dashboardContext,.inventoryContext,.inventorySession,.inventoryImportError{display:none!important}}
+@media(min-width:1101px){
+ .inventoryDashboard .dashboardCategory .windowsSummaryGrid:has(>.standardInsightCard:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .inventoryDashboard .dashboardCategory .windowsSummaryGrid:has(>.standardInsightCard:nth-child(5):last-child){grid-template-columns:repeat(6,minmax(0,1fr))!important}
+ .inventoryDashboard .dashboardCategory .windowsSummaryGrid:has(>.standardInsightCard:nth-child(5):last-child)>.standardInsightCard{grid-column:span 2!important}
+ .inventoryDashboard .dashboardCategory .windowsSummaryGrid:has(>.standardInsightCard:nth-child(5):last-child)>.standardInsightCard:nth-child(n+4){grid-column:span 3!important}
+}

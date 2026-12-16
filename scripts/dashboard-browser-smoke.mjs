@@ -49,14 +49,12 @@ try {
   assert.equal(await workflow.getByRole('heading',{level:2}).innerText(),'From export to insight.');
   assert.deepEqual(await workflow.locator('ol>li h3').allTextContents(),['Export','Open locally','Explore','Report']);
   assert.equal(await workflow.locator('button').count(),0,'Workflow describes steps without duplicate actions');
-  const deviceStory=page.locator('.homeDeviceSection');
-  assert.equal(await deviceStory.getByRole('heading',{level:2}).innerText(),'Behind every number is a device.');
-  assert.equal(await deviceStory.locator('.homeDeviceQuestions li').count(),4);
-  const sampleNames=await deviceStory.locator('.homeDeviceTable tbody td:first-child strong').allTextContents();
-  assert.equal(sampleNames.length,3);
-  assert.equal(new Set(sampleNames).size,3);
-  const inactiveCount=Number((await deviceStory.locator('.homeDeviceFinding>div:last-child strong').innerText()).replace(/[^0-9]/g,''));
-  assert.ok(inactiveCount>0);
+  const deviceStory=page.locator('.homeReportSection');
+  assert.equal(await deviceStory.getByRole('heading',{level:2}).innerText(),'A report worth sharing.');
+  assert.equal(await deviceStory.locator('.homeReportBenefits li').count(),3);
+  assert.equal(await deviceStory.getByRole('heading',{name:'Endpoint Inventory Assessment'}).count(),1);
+  const previewCounts=await deviceStory.locator('.homeReportPriorities>div strong').allTextContents();
+  assert.ok(previewCounts.every(count=>Number(count.replace(/[^0-9]/g,''))>0));
   const footer=page.locator('.productFooter');
   assert.deepEqual(await footer.locator('h3').allTextContents(),['Explore','Project','Private by design']);
   assert.deepEqual(await footer.locator('.productFooterGrid button').allTextContents(),['Dashboard','Device Explorer','Reports','FAQ']);
@@ -130,23 +128,27 @@ try {
     assert.match(workflowLayout.cardBackground,/rgb\(255, 255, 255\)/,'White workflow cards');
     assert.equal(workflowLayout.columns,width>1100?4:width>600?2:1);
     assert.ok(workflowLayout.padding>=(width<=600?42:54),'Generous inset in contrast band');
-    const deviceLayout=await deviceStory.evaluate(section=>({columns:getComputedStyle(section).gridTemplateColumns.split(' ').length,overflow:[section,...section.querySelectorAll('.homeDevicePreview,.homeDeviceTable,.homeDeviceQuestions')].some(el=>el.scrollWidth>el.clientWidth+2),minText:Math.min(...[...section.querySelectorAll('p,li,td,th,span,button')].map(el=>parseFloat(getComputedStyle(el).fontSize)))}));
+    const deviceLayout=await deviceStory.evaluate(section=>({columns:getComputedStyle(section).gridTemplateColumns.split(' ').length,overflow:[section,...section.querySelectorAll('.homeReportPreview,.homeReportPriorities,.homeReportBenefits')].some(el=>el.scrollWidth>el.clientWidth+2),minText:Math.min(...[...section.querySelectorAll('p,li,td,th,span,button')].map(el=>parseFloat(getComputedStyle(el).fontSize)))}));
     assert.equal(deviceLayout.columns,width>1000?2:1);
-    assert.ok(!deviceLayout.overflow&&deviceLayout.minText>=14,'Readable demo device illustration: '+JSON.stringify(deviceLayout));
+    assert.ok(!deviceLayout.overflow&&deviceLayout.minText>=14,'Readable demo report illustration: '+JSON.stringify(deviceLayout));
     const footerLayout=await footer.evaluate(root=>({columns:getComputedStyle(root.querySelector('.productFooterGrid')).gridTemplateColumns.split(' ').length,overflow:[root,...root.querySelectorAll('.productFooterGrid>section')].some(el=>el.scrollWidth>el.clientWidth+2),minText:Math.min(...[...root.querySelectorAll('strong,p,h3,a,button,.productFooterBottom span,.productFooterBottom b')].map(el=>parseFloat(getComputedStyle(el).fontSize)))}));
     assert.equal(footerLayout.columns,width>1000?4:width>600?2:1);
     assert.ok(!footerLayout.overflow&&footerLayout.minText>=14,'Readable responsive footer: '+JSON.stringify(footerLayout));
 
   }
   await page.setViewportSize({width:1440,height:1000});
-  await deviceStory.getByRole('button',{name:'Explore inactive devices',exact:true}).click();
-  assert.equal(await page.locator('.mainNav button[aria-current="page"]').innerText(),'Device Explorer');
-  assert.equal(await page.getByRole('combobox',{name:'Activity',exact:true}).inputValue(),'inactive');
-  assert.equal(Number((await page.locator('.inventoryScopeCount strong').innerText()).split(' of ')[0].replace(/[^0-9]/g,'')),inactiveCount,'Landing illustration matches the real inactive demo scope');
-  for(const name of sampleNames){
-    await page.getByPlaceholder('Search…',{exact:true}).fill(name);
-    await page.locator('.deviceNameCell').getByText(name,{exact:true}).first().waitFor();
-  }
+  await deviceStory.getByRole('button',{name:'Explore sample report',exact:true}).click();
+  assert.equal(await page.locator('.mainNav button[aria-current="page"]').innerText(),'Reports');
+  assert.equal(await page.locator('.managementDocument .managementHighlights>div').count(),4);
+  assert.ok(await page.locator('.managementDocument').getByRole('heading',{name:'Priority findings'}).isVisible());
+  await page.getByRole('combobox',{name:'Activity',exact:true}).selectOption('active');
+  await page.locator('.topbar .brand').click();
+  await hero.waitFor();
+  await page.getByRole('button',{name:'Resume inventory',exact:true}).click();
+  assert.equal(await page.getByRole('combobox',{name:'Activity',exact:true}).inputValue(),'active','Homepage navigation preserves loaded inventory and scope');
+  await page.getByRole('combobox',{name:'Activity',exact:true}).selectOption('all');
+  await page.getByRole('navigation',{name:'Dashboard sections'}).getByRole('link',{name:'Fleet & Hardware',exact:true}).click();
+  assert.equal(await page.evaluate(()=>document.activeElement?.id),'dashboard-fleet-hardware');
   await page.reload();
   await hero.waitFor();
   // Each product card has one calm, fixed surface. Pointer hover must not repaint or move it.
@@ -614,6 +616,10 @@ B-later,Windows,10.0.26100.10001,Dell,Latitude 7450
   });
   await page.waitForFunction(()=>document.querySelector('.mainNav button[aria-current="page"]')?.textContent==='Dashboard');
   assert.equal(await page.locator('.demoBanner').count(),0);
+  assert.ok(await page.locator('.inventorySession').getByText('revision-order.csv',{exact:true}).isVisible());
+  await page.locator('.topbar .brand').click();
+  await page.getByRole('button',{name:'Resume inventory',exact:true}).click();
+  assert.ok(await page.locator('.inventorySession').getByText('revision-order.csv',{exact:true}).isVisible(),'Imported inventory retained when navigating home');
   assert.ok(await page.locator('.idaHeaderOpen').isVisible(),'Imported inventory must retain the header action to replace its export');
   await page.setViewportSize({width:390,height:844});
   await page.getByRole('button',{name:'Open navigation menu',exact:true}).click();

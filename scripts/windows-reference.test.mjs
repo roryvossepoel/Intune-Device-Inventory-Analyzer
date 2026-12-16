@@ -525,3 +525,21 @@ test('fleet composition uses selected registrations, groups Apple platforms and 
     assert.ok(!html.includes('private-fleet-')&&!html.includes('Unclassified confidential model'));
   } finally {await vite.close()}
 });
+
+test('CSV import rejects unrelated and malformed files; exported formula-like cells are escaped', async () => {
+  const vite=await createServer({server:{middlewareMode:true,ws:false},appType:'custom'});
+  try {
+    const {importInventory}=await vite.ssrLoadModule('/src/importer.ts');
+    const {csvCell}=await vite.ssrLoadModule('/src/csvExport.ts');
+    await assert.rejects(importInventory(new File(['Name,Price\nExample,15'],'not-inventory.csv')),/does not look like a device inventory/);
+    await assert.rejects(importInventory(new File(['Device name,OS\nExample,Windows,extra'],'malformed.csv')),/Could not read the inventory CSV/);
+    const empty=await importInventory(new File(['Device name,OS\n'],'empty.csv'));
+    assert.equal(empty.devices.length,0);
+    const valid=await importInventory(new File(['Device name,OS\nExample,Windows'],'valid.csv'));
+    assert.equal(valid.devices.length,1);
+    assert.equal(csvCell('A "quote"'),'"A ""quote"""');
+    assert.equal(csvCell('=1+1'),'"\'=1+1"');
+    assert.equal(csvCell('  @SUM(1,2)'),'"\'  @SUM(1,2)"');
+    assert.equal(csvCell(-12),'"-12"');
+  } finally {await vite.close()}
+});

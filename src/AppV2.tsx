@@ -4,6 +4,7 @@ import { importInventory } from './importer';
 import { createDemoInventory } from './demoData';
 import SmartTable from './SmartTable';
 import DashboardSections from './DashboardSections';
+import { dashboardAnchor } from './DashboardSection';
 import { InsightGlyph, deviceTypeGlyph, platformGlyph } from './InsightCardHeader';
 import type { HealthSelection } from './HealthSecurity';
 import DashboardPlatformFilter from './DashboardPlatformFilter';
@@ -32,14 +33,14 @@ const intelligencePlatform=(value:string)=>platformKey(value) as 'windows'|'andr
 const displayOsVersion=(device:Device)=>describeOsVersion(intelligencePlatform(device.platform),device.osVersion)||(device.osVersion||'');
 const countBy=(devices:Device[],selector:(device:Device)=>string)=>Object.entries(devices.reduce<Record<string,number>>((acc,device)=>{const value=selector(device);acc[value]=(acc[value]??0)+1;return acc},{})).sort((a,b)=>b[1]-a[1]) as [string,number][];
 
-type View='overview'|'devices'|'reports'|'faq';
+type View='home'|'overview'|'devices'|'reports'|'faq';
 type Filter={field:'compliance'|'osVersion'|'manufacturer'|'model'|'user'|'encryption'|'checkInAge'|'enrollmentAge'|'inventoryQuality'|'deviceType'|'appleDeviceFamily'|'cellularCapability'|'windowsRelease'|'primaryUser'|'userDensity'|'ownership';label:string;value:string}|null;
 
 export default function AppV2(){
   const [data,setData]=useState<ImportResult|null>(null);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState<string|null>(null);
-  const [view,setView]=useState<View>('overview');
+  const [view,setView]=useState<View>('home');
   const [query,setQuery]=useState('');
   const [platformsSelected,setPlatformsSelected]=useState<string[]>([]);
   const [filter,setFilter]=useState<Filter>(null);
@@ -72,8 +73,7 @@ export default function AppV2(){
   }
 
   function goHome(){
-    if(data){navigate('overview');return}
-    setView('overview');setQuery('');window.scrollTo({top:0,behavior:'instant'});
+    setView('home');setSelected(null);setError(null);window.scrollTo({top:0,behavior:'instant'});
   }
 
   function clearExplorerSelection(){setFilter(null);setFindingId(null);setHealthSelection(null);setHardwareFilters(emptyHardwareExplorerFilters());setQuery('')}
@@ -143,36 +143,39 @@ export default function AppV2(){
   const pageTitle=view==='overview'?overviewTitle:view==='devices'?'Device Explorer':view==='reports'?'Reports':'FAQ';
   const pageDescription=view==='overview'?overviewDescription:view==='devices'?'Search and inspect every device in the imported inventory.':'Create a management assessment with key figures, conclusions and recommended priorities.';
   // The demo banner already provides the import action on every inventory page.
-  const showHeaderOpen=Boolean(data&&(!demoMode||view==='faq'));
+  const showHeaderOpen=Boolean(data&&view!=='home'&&(!demoMode||view==='faq'));
+
+  const scopeBar=data&&<section className="inventoryScopeBar" aria-label="Inventory scope">
+        <DashboardPlatformFilter platforms={platforms} selected={platformsSelected} onChange={values=>{setPlatformsSelected(values);clearExplorerSelection()}}/>
+        <label className="inventoryActivityControl"><select aria-label="Activity" value={activity} onChange={event=>{setActivity(event.target.value as ActivityScope);clearExplorerSelection()}}><option value="all">All activity states</option><option value="active">Checked in within 30 days</option><option value="inactive">Last check-in over 30 days ago</option><option value="unknown">Unknown last check-in</option></select></label>
+        <div className="inventoryScopeCount"><strong>{formatNumber(base.length)} of {formatNumber(data.devices.length)} devices</strong><small>Assessment: {new Date(assessmentTime).toLocaleDateString()}</small></div>
+        {(platformsSelected.length>0||activity!=='all')&&<button type="button" className="inventoryScopeReset" onClick={()=>{setPlatformsSelected([]);setActivity('all');clearExplorerSelection()}}>Reset scope</button>}
+      </section>;
 
   return <div className="app">
-    <header className={`topbar ${!data||view==='faq'?'publicTopbar':''}`}><div className="topbarInner">
+    <header className={`topbar ${!data||view==='home'||view==='faq'?'publicTopbar':''}`}><div className="topbarInner">
       <button className="brand" onClick={goHome}><span className="brandMark">ID</span><span><strong>Intune Device Inventory</strong><small>Analyzer</small></span></button>
-      <nav className={`mainNav ${!data?'publicNav':''}`} aria-label="Main navigation">{nav.map(([id,label])=><button key={id} className={view===id&&(data||id==='faq')?'active':''} aria-current={view===id&&(data||id==='faq')?'page':undefined} onClick={()=>navigate(id)}>{label}</button>)}</nav>
+      <nav className={`mainNav ${!data||view==='home'?'publicNav':''}`} aria-label="Main navigation">{nav.map(([id,label])=><button key={id} className={view===id&&(data||id==='faq')?'active':''} aria-current={view===id&&(data||id==='faq')?'page':undefined} onClick={()=>navigate(id)}>{label}</button>)}</nav>
       <div className="idaHeaderRight">
         <div className="idaHeaderUtilities">
           <ShareMenu iconOnly/>
           <a className="idaGithubButton" href="https://github.com/roryvossepoel/Intune-Device-Inventory-Analyzer" target="_blank" rel="noreferrer" aria-label="Open GitHub repository" title="GitHub"><GithubIcon/></a>
         </div>
-        {showHeaderOpen&&<button className="primarySmall idaHeaderOpen" onClick={()=>input.current?.click()}>Open export</button>}
+        {showHeaderOpen&&<button className="primarySmall idaHeaderOpen" disabled={busy} onClick={()=>input.current?.click()}>Open export</button>}
       </div>
       <MobileNavigation activeView={view==='faq'?'faq':data?view:'home'} onNavigate={navigate} onOpenExport={showHeaderOpen?()=>input.current?.click():undefined}/>
-      <input ref={input} hidden type="file" accept=".zip,.csv" onChange={event=>open(event.target.files?.[0])}/>
+      <input ref={input} hidden type="file" accept=".zip,.csv" onChange={event=>{const file=event.target.files?.[0];event.target.value='';if(!busy)void open(file)}}/>
     </div></header>
 
-    {view==='faq'?<FaqPage/>:!data?<main className="landing landingPro">
-      <LandingContent onOpenExport={()=>input.current?.click()} onOpenDemo={()=>openDemo('overview')} onOpenDevices={()=>openDemo('devices')} onOpenReports={()=>openDemo('reports')} onOpenInactiveDemo={()=>openDemo('devices','inactive')} busy={busy} error={error}/>
-    </main>:<main className="workspace dashboardWorkspace">
-      {demoMode&&<div className="demoBanner"><span>Demo inventory</span><strong>You're exploring fictional data.</strong><button onClick={()=>input.current?.click()}>Open your own export</button></div>}
-      <section className="pageHead dashboardHead"><div><h1>{pageTitle}</h1><p>{pageDescription}</p></div>{view==='devices'&&<Search value={query} setValue={setQuery}/>}</section>
-      <section className="inventoryScopeBar" aria-label="Inventory scope">
-        <DashboardPlatformFilter platforms={platforms} selected={platformsSelected} onChange={values=>{setPlatformsSelected(values);clearExplorerSelection()}}/>
-        <label className="inventoryActivityControl"><select aria-label="Activity" value={activity} onChange={event=>{setActivity(event.target.value as ActivityScope);clearExplorerSelection()}}><option value="all">All activity states</option><option value="active">Checked in within 30 days</option><option value="inactive">Last check-in over 30 days ago</option><option value="unknown">Unknown last check-in</option></select></label>
-        <div className="inventoryScopeCount"><strong>{formatNumber(base.length)} of {formatNumber(data.devices.length)} devices</strong><small>Assessment: {new Date(assessmentTime).toLocaleDateString()}</small></div>
-        {(platformsSelected.length>0||activity!=='all')&&<button type="button" className="inventoryScopeReset" onClick={()=>{setPlatformsSelected([]);setActivity('all');clearExplorerSelection()}}>Reset scope</button>}
-      </section>
+    {view==='faq'?<FaqPage/>:view==='home'||!data?<main className="landing landingPro">
+      <LandingContent onOpenExport={()=>input.current?.click()} onOpenDemo={()=>navigate('overview')} onOpenDevices={()=>navigate('devices')} onOpenReports={()=>navigate('reports')} hasInventory={Boolean(data)} busy={busy} error={error}/>
+    </main>:<main className={`workspace dashboardWorkspace ${view==='overview'?'dashboardOverviewWorkspace':''}`}>
+      <div className={`inventorySession ${demoMode?'demoBanner':''}`} data-mode={demoMode?'demo':'import'}><div><span className="inventorySessionDot" aria-hidden="true"/><strong>{demoMode?'Demo inventory':data.sourceFileName}</strong><span>{demoMode?'Fictional data for exploration':`${formatNumber(data.devices.length)} registrations · Local export`}</span></div>{demoMode&&<button type="button" disabled={busy} onClick={()=>input.current?.click()}>Open your own export</button>}</div>
+      {error&&<div className="inventoryImportError" role="alert"><span>{error}</span><button type="button" onClick={()=>setError(null)}>Dismiss</button></div>}
+      <section className="pageHead dashboardHead"><div><h1>{pageTitle}</h1><p>{pageDescription}</p></div></section>
+      {view==='overview'?<div className="dashboardContext">{scopeBar}<DashboardJumpNav devices={base}/></div>:scopeBar}
       {view==='overview'&&<Overview devices={base} assessmentTime={assessmentTime} summary={summary} compliance={compliance} activePlatform={activePlatform} drill={drill} onFinding={openFinding} onInspect={inspectHealth}/>}
-      {view==='devices'&&<DataCard title="Device inventory" subtitle=""><SmartTable rows={deviceRows} contextRows={base} assessmentTime={assessmentTime} columns={deviceColumns} rowKey={device=>device.id} exportName="intune-devices" onRowClick={setSelected} initialFilters={deviceInitialFilters} onClearFilters={clearExplorerSelection} searchQuery={query} onClearSearch={()=>setQuery('')} scopePlatforms={platformsSelected} hardwareFilters={hardwareFilters} onHardwareFiltersChange={setHardwareFilters} selection={finding} onClearSelection={()=>{setFindingId(null);setHealthSelection(null)}}/></DataCard>}
+      {view==='devices'&&<DataCard title="Device inventory" subtitle=""><SmartTable rows={deviceRows} contextRows={base} assessmentTime={assessmentTime} columns={deviceColumns} rowKey={device=>device.id} exportName="intune-devices" onRowClick={setSelected} initialFilters={deviceInitialFilters} onClearFilters={clearExplorerSelection} searchControl={<Search value={query} setValue={setQuery}/>} searchQuery={query} onClearSearch={()=>setQuery('')} scopePlatforms={platformsSelected} hardwareFilters={hardwareFilters} onHardwareFiltersChange={setHardwareFilters} selection={finding} onClearSelection={()=>{setFindingId(null);setHealthSelection(null)}}/></DataCard>}
       {view==='reports'&&<ReportsPage devices={base} summary={summary} assessmentTime={assessmentTime} scopeLabel={`${platformsSelected.length?platformsSelected.map(p=>platformLabel[p]||p).join(', '):'All platforms'} · ${activity==='active'?'Recently active (≤30 days)':activity==='inactive'?'Inactive (>30 days)':activity==='unknown'?'Unknown check-in':'All activity states'}`} demoMode={demoMode}/>}
     </main>}
 
@@ -189,6 +192,12 @@ export default function AppV2(){
   </div>;
 }
 
+function DashboardJumpNav({devices}:{devices:Device[]}){
+  const present=new Set(devices.map(d=>platformKey(d.platform)));
+  const sections=['Overview','Health & Security','Inventory & Activity','Fleet & Hardware','Users & Ownership','Operating Systems',...(['windows','android','applemobile','macos','linux'].filter(p=>present.has(p)).map(p=>p==='applemobile'?'iOS / iPadOS':platformLabel[p]))];
+  return <nav className="dashboardJumpNav" aria-label="Dashboard sections">{sections.map(title=><a key={title} href={'#'+dashboardAnchor(title)} onClick={event=>{const section=document.getElementById(dashboardAnchor(title));if(section){event.preventDefault();section.scrollIntoView({block:'start'});section.focus({preventScroll:true})}}}>{title}</a>)}</nav>
+}
+
 function Overview({devices,summary,assessmentTime,compliance,activePlatform,drill,onFinding,onInspect}:{onInspect:(selection:HealthSelection)=>void;devices:Device[];assessmentTime:number;summary:InventorySummary;compliance:[string,number][];activePlatform:string|null;drill:(field:NonNullable<Filter>['field'],label:string,value:string)=>void;onFinding:(id:FindingId)=>void}){
   const {total,compliant,noncompliant,grace,activity,complianceByActivity,encryption}=summary;
   const percent=(n:number,d:number)=>d?new Intl.NumberFormat(undefined,{style:'percent',minimumFractionDigits:1,maximumFractionDigits:1}).format(n/d):'—';
@@ -200,7 +209,7 @@ function Overview({devices,summary,assessmentTime,compliance,activePlatform,dril
   ];
   const visibleGroups=groups.map(group=>({...group,items:group.ids.flatMap(id=>findings.filter(f=>f.id===id))})).filter(group=>group.items.length);
   return <div className="inventoryDashboard">
-    <section className="healthKpis">
+    <section className="healthKpis" id={dashboardAnchor('Overview')} tabIndex={-1}>
       <HealthKpi onClick={()=>onInspect({label:'Managed devices',detail:'All devices in the selected scope',deviceIds:devices.map(d=>d.id)})} icon="devices" label="Managed devices" value={formatNumber(total)} note={formatNumber(activity.active)+' checked in within 30 days'} tone="blue"/>
       <HealthKpi onClick={()=>onInspect({label:'Compliance',detail:'Reported compliant devices',deviceIds:devices.filter(d=>complianceKey(d)==='compliant').map(d=>d.id)})} icon="compliance" label="Compliance" value={percent(compliant,total)} note={percent(complianceByActivity.active.compliant,activity.active)+' of active devices'} tone={!total?'neutral':compliant/total>=.9?'good':compliant/total>=.75?'warn':'bad'}/>
       <HealthKpi onClick={()=>onInspect({label:'Reported encryption',detail:'Reported encrypted devices',deviceIds:devices.filter(d=>reportedEncryption(d)===true).map(d=>d.id)})} icon="encryption" label="Reported encryption" value={percent(encryption.encrypted,total)} note={formatNumber(encryption.notEncrypted)+' not encrypted · '+formatNumber(encryption.unknown)+' unknown'} tone={encryption.notEncrypted?'warn':encryption.unknown||!total?'neutral':'good'}/>
@@ -249,5 +258,5 @@ function DeviceTypeIcon({device}:{device:Device}){
 }
 
 function GithubIcon(){return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.02c-3.22.7-3.9-1.37-3.9-1.37-.52-1.34-1.29-1.69-1.29-1.69-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.2 1.77 1.2 1.04 1.78 2.72 1.27 3.38.97.1-.75.4-1.27.73-1.56-2.57-.29-5.27-1.29-5.27-5.72 0-1.27.45-2.3 1.19-3.11-.12-.29-.52-1.47.11-3.07 0 0 .97-.31 3.16 1.19a10.96 10.96 0 0 1 5.76 0c2.19-1.5 3.16-1.19 3.16-1.19.63 1.6.23 2.78.11 3.07.74.81 1.19 1.84 1.19 3.11 0 4.44-2.71 5.42-5.29 5.71.42.36.79 1.07.79 2.16v3.2c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>}
-function Search({value,setValue}:{value:string;setValue:(value:string)=>void}){return <div className="search"><span className="searchIcon" aria-hidden="true">⌕</span><input value={value} onChange={event=>setValue(event.target.value)} placeholder="Search…"/>{value&&<button type="button" className="searchClear" onClick={()=>setValue('')} aria-label="Clear search"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m4.5 4.5 7 7M11.5 4.5l-7 7"/></svg></button>}</div>}
+function Search({value,setValue}:{value:string;setValue:(value:string)=>void}){return <div className="search"><span className="searchIcon" aria-hidden="true">⌕</span><input value={value} onChange={event=>setValue(event.target.value)} placeholder="Search…" aria-label="Search devices"/>{value&&<button type="button" className="searchClear" onClick={()=>setValue('')} aria-label="Clear search"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m4.5 4.5 7 7M11.5 4.5l-7 7"/></svg></button>}</div>}
 function DataCard({title,subtitle,children}:{title:string;subtitle:string;children:React.ReactNode}){return <section className="dataCard deviceExplorerCard"><div className="dataHead"><div><h2>{title}</h2><p>{subtitle}</p></div></div>{children}</section>}

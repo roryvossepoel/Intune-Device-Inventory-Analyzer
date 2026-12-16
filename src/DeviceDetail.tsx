@@ -39,10 +39,10 @@ export default function DeviceDetail({device,onClose}:{device:Device;onClose:()=
   const osDisplay=describeOsVersion(p as 'windows'|'android'|'applemobile'|'macos'|'linux'|'unknown',device.osVersion)||device.osVersion||'—';
   const encryption=encryptionLabel(device);
   const windows=p==='windows'?getWindowsIntelligence(device.osVersion):null;
-  const securityPatch=rawValue(device,[/^Security patch level$/i]);
-  const supervised=rawValue(device,[/^Supervised$/i]);
+  const securityPatch=p==='android'?rawValue(device,[/^Security patch level$/i]):null;
+  const supervised=p==='applemobile'?rawValue(device,[/^Supervised$/i]):null;
   const sku=rawValue(device,[/^SkuFamily$/i,/^OS SKU$/i,/^SKU$/i]);
-  const architecture=rawValue(device,[/^ProcessorArchitecture$/i,/^Architecture$/i]);
+  const architecture=['windows','macos','linux'].includes(p)?rawValue(device,[/^ProcessorArchitecture$/i,/^Architecture$/i]):null;
   const joinType=rawValue(device,[/^JoinType$/i,/^Join type$/i]);
   const certExpiry=rawValue(device,[/^Management certificate expiration date$/i]);
 

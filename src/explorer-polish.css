@@ -93,3 +93,11 @@
 
 .deviceExplorerCard .explorerNoFacetValues{display:block;padding:9px 10px;color:#60758a;font-size:13px;font-weight:400}
 .deviceExplorerCard .multiFilterMenu label small{font-weight:400;color:#60758a;font-size:12px}
+
+/* Search belongs with the result controls and the filtered export. */
+.deviceExplorerCard .deviceTableToolbar{padding-block:10px;flex-wrap:wrap}
+.deviceExplorerCard .deviceTableToolbar .tableToolbarActions{flex:1}
+.deviceExplorerCard .deviceToolbarSearch{flex:1;min-width:180px;max-width:320px}
+.deviceExplorerCard .deviceToolbarSearch .search{width:100%;min-width:0;margin:0}
+.deviceExplorerCard .deviceToolbarSearch .search input{width:100%;min-height:40px}
+@media(max-width:640px){.deviceExplorerCard .deviceTableToolbar .tableToolbarActions{flex-basis:100%}.deviceExplorerCard .deviceToolbarSearch{flex-basis:100%;max-width:none;min-width:0}}

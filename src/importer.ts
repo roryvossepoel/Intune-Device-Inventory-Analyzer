@@ -114,11 +114,13 @@ async function parseCsv(csv: string, sourceFileName: string, csvFileName: string
       skipEmptyLines: 'greedy',
       transformHeader: header => header.replace(/^\uFEFF/, '').trim(),
       complete: async result => {
-        if (result.errors.length && result.data.length === 0) {
-          reject(new Error(result.errors[0].message));
-          return;
-        }
         const columns = result.meta.fields ?? [];
+        const names=new Set(columns.map(column=>column.trim().toLowerCase()));
+        const hasIdentity=['device id','deviceid','device name','serial number'].some(name=>names.has(name));
+        const hasInventory=['os','operating system','os version','manufacturer','model','compliance','last check-in','managed by','ownership'].some(name=>names.has(name));
+        if(!hasIdentity||!hasInventory){reject(new Error('This CSV does not look like a device inventory export. Include device identity and inventory columns from Intune.'));return;}
+        const parseError=result.errors.find(error=>error.type==='Quotes'||error.type==='FieldMismatch'||error.type==='Delimiter');
+        if(parseError){reject(new Error(`Could not read the inventory CSV${typeof parseError.row==='number'?` (data row ${parseError.row+1})`:''}: ${parseError.message}. Export the inventory again without editing the CSV.`));return;}
         report(onProgress,{stage:'process',label:'Processing device inventory',detail:`Normalizing ${result.data.length.toLocaleString()} inventory rows and ${columns.length.toLocaleString()} columns`,progress:75,fileName:sourceFileName,isZip,deviceCount:result.data.length});
         await allowUiPaint();
         const devices = result.data.map((row, index) => normalizeRow(row, index, sourceFileName));

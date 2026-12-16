@@ -7,12 +7,13 @@ const projectUrl = 'https://github.com/roryvossepoel/Intune-Device-Inventory-Ana
 const groups: FaqGroup[] = [
   { id: 'getting-started', title: 'Getting started', entries: [
     { q: 'What does the Analyzer do?', answer: <>It turns a native Microsoft Intune device inventory export into an interactive dashboard, searchable Device Explorer and management reports. No Microsoft Graph integration, tenant sign-in or separate application backend is required.</> },
+    { q: 'How do I obtain an inventory export?', answer: <>Open the Microsoft Intune admin center, go to the list of managed devices and use its export action. Include the available inventory columns and keep the downloaded CSV or ZIP unchanged. Then open that file in the Analyzer. No tenant connection is needed by the Analyzer itself.</> },
     { q: 'Which files can I open?', answer: <>Use a device inventory export from the Microsoft Intune admin center. Open the CSV directly or the ZIP containing a single CSV. If an archive contains multiple CSV files, extract the device inventory CSV first and open that file instead. Keep the original export columns for the most complete insights.</> },
     { q: 'Can I try the Analyzer without my own inventory?', answer: <>Yes. Choose Explore demo inventory on the homepage to try the dashboard, Device Explorer and reports with synthetic example data. The demo does not represent a real organization.</> },
   ] },
   { id: 'privacy', title: 'Privacy & data', entries: [
     { q: 'Is my Intune inventory uploaded or stored?', answer: <>No. Device and user data from your export is read and analyzed locally in your browser. The Analyzer does not send the inventory to a server or persist it in browser storage.</> },
-    { q: 'What happens when I reload or close the page?', answer: <>The loaded inventory is held in memory. Reloading or closing the page removes it from the Analyzer. Your original export and any files you downloaded remain on your device.</> },
+    { q: 'What happens when I reload or close the page?', answer: <>The loaded inventory is held in memory. Returning to the homepage retains the inventory while the tab remains open. Reloading or closing the page removes it from the Analyzer. Your original export and any files you downloaded remain on your device.</> },
     { q: 'Are downloaded reports and CSV files private too?', answer: <>Files are generated locally, but they can contain information from your inventory. Store and share them according to your organization's data protection requirements. The Analyzer cannot control what happens to files once downloaded.</> },
   ] },
   { id: 'dashboard', title: 'Understanding the dashboard', entries: [
@@ -31,7 +32,7 @@ const groups: FaqGroup[] = [
     { q: 'Does the dashboard show live Intune information?', answer: <>No. Insights reflect the contents of the imported export and the Analyzer's assessment rules and reference data. To review a newer inventory, generate and open a fresh export. Confirm important findings in Intune before taking action.</> },
   ] },
   { id: 'explorer-reports', title: 'Device Explorer & reports', entries: [
-    { q: 'Can I see which devices contribute to a finding?', answer: <>Select a device-count KPI, supported chart row or attention finding to open the corresponding records in Device Explorer. Combine search and filters, inspect the original export fields on a device and download the filtered results as CSV.</> },
+    { q: 'Can I see which devices contribute to a finding?', answer: <>Select a device-count KPI, supported chart row or attention finding to open the corresponding records in Device Explorer. Combine search and filters, inspect the original export fields on a device and download the filtered results as CSV. Exported text that resembles a spreadsheet formula is escaped to prevent accidental formula execution; original inventory fields remain unchanged in the Analyzer.</> },
     { q: 'What do possible duplicate devices mean?', answer: <>Records with a shared serial number can indicate multiple registrations of the same physical device. Treat them as candidates for investigation rather than proof of a duplicate or a recommendation to delete a record.</> },
     { q: 'Can I create a report of my inventory?', answer: <>Open Reports to choose management assessment topics and review the resulting document. Download it as HTML or use Print / Save as PDF in your browser. Reports reflect the inventory and available information, not a live tenant assessment.</> },
   ] },

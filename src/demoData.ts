@@ -180,6 +180,8 @@ export type DemoPreviewStats={
   compliant:number;
   compliancePct:number;
   lifecycleRisk:number;
+  activeNoncompliant:number;
+  activeUnencrypted:number;
   stale30:number;
   stale30Pct:number;
   encrypted:number;
@@ -191,7 +193,7 @@ export type DemoPreviewStats={
 };
 
 export const demoPreviewStats:DemoPreviewStats=(()=>{
-  let compliant=0,stale30=0,encrypted=0,notEncrypted=0,encryptionUnknown=0,lifecycleRisk=0,windowsTotal=0;
+  let compliant=0,activeNoncompliant=0,activeUnencrypted=0,stale30=0,encrypted=0,notEncrypted=0,encryptionUnknown=0,lifecycleRisk=0,windowsTotal=0;
   const windowsVersions=new Map<string,number>();
   const now=Date.now();
   const sixMonths=new Date(now);sixMonths.setMonth(sixMonths.getMonth()+6);
@@ -208,7 +210,9 @@ export const demoPreviewStats:DemoPreviewStats=(()=>{
     else if(encryption.encrypted)encrypted++;
     else notEncrypted++;
     const age=demoCheckInAge(i,t);
-    if(age>30&&!(i>=177&&(i-177)%673===0))stale30++;
+    const knownCheckIn=!(i>=177&&(i-177)%673===0);
+    if(age>30&&knownCheckIn)stale30++;
+    if(age<30&&knownCheckIn){if(compliance.value==='Noncompliant')activeNoncompliant++;if(encryption.reported&&!encryption.encrypted)activeUnencrypted++;}
 
     const version=demoVersion(i,t,age);
     if(isWindows){
@@ -236,6 +240,8 @@ export const demoPreviewStats:DemoPreviewStats=(()=>{
     compliant,
     compliancePct:total?compliant/total*100:0,
     lifecycleRisk,
+    activeNoncompliant,
+    activeUnencrypted,
     stale30,
     stale30Pct:total?stale30/total*100:0,
     encrypted,

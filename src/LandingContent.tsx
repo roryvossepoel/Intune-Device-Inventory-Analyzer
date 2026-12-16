@@ -1,6 +1,6 @@
-import { demoExplorerPreview, demoPreviewStats } from './demoData';
+import { demoPreviewStats } from './demoData';
 
-type Props={onOpenExport?:()=>void;onOpenDemo?:()=>void;onOpenDevices?:()=>void;onOpenReports?:()=>void;onOpenInactiveDemo?:()=>void;busy?:boolean;error?:string|null};
+type Props={onOpenExport?:()=>void;onOpenDemo?:()=>void;onOpenDevices?:()=>void;onOpenReports?:()=>void;hasInventory?:boolean;busy?:boolean;error?:string|null};
 const fmt=(n:number)=>n.toLocaleString('en-US');
 const pct=(n:number)=>n.toFixed(1)+'%';
 const steps=[
@@ -9,7 +9,7 @@ const steps=[
   ['Explore','Review inventory insights and investigate the devices behind the numbers.'],
   ['Report','Create a management assessment and save it as HTML or PDF.']
 ];
-export default function LandingContent({onOpenExport=()=>document.querySelector<HTMLInputElement>('input[type="file"]')?.click(),onOpenDemo=()=>document.querySelector<HTMLButtonElement>('.mainNav button')?.click(),onOpenDevices=()=>document.querySelectorAll<HTMLButtonElement>('.mainNav button')[1]?.click(),onOpenReports=()=>document.querySelectorAll<HTMLButtonElement>('.mainNav button')[2]?.click(),onOpenInactiveDemo,busy=false,error=null}:Props={}){
+export default function LandingContent({onOpenExport=()=>document.querySelector<HTMLInputElement>('input[type="file"]')?.click(),onOpenDemo=()=>document.querySelector<HTMLButtonElement>('.mainNav button')?.click(),onOpenDevices=()=>document.querySelectorAll<HTMLButtonElement>('.mainNav button')[1]?.click(),onOpenReports=()=>document.querySelectorAll<HTMLButtonElement>('.mainNav button')[2]?.click(),hasInventory=false,busy=false,error=null}:Props={}){
  const p=demoPreviewStats;
  const encryption=[
    {label:'Encrypted',count:p.encrypted,color:'#12855c'},
@@ -26,7 +26,7 @@ export default function LandingContent({onOpenExport=()=>document.querySelector<
        <p>Analyze native Microsoft Intune CSV or ZIP exports to explore device health, security, hardware and lifecycle. Your inventory stays in your browser. No device or user data is uploaded.</p>
        <div className="homeActions" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(busy)return;const input=document.querySelector<HTMLInputElement>('input[type="file"]'),file=e.dataTransfer.files[0];if(input&&file){const transfer=new DataTransfer();transfer.items.add(file);input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}))}}}>
          <button type="button" className="homeAction primary" onClick={onOpenExport} disabled={busy}>Open Intune export</button>
-         <button type="button" className="homeAction" onClick={onOpenDemo} disabled={busy}>Explore demo inventory</button>
+         <button type="button" className="homeAction" onClick={onOpenDemo} disabled={busy}>{hasInventory?'Resume inventory':'Explore demo inventory'}</button>
        </div>
        {busy&&<div className="homeState" role="status">Reading and normalizing inventory…</div>}
        {error&&<div className="homeState error" role="alert">{error}</div>}
@@ -67,25 +67,27 @@ export default function LandingContent({onOpenExport=()=>document.querySelector<
      <header><h2 id="home-workflow-heading">From export to insight.</h2><p>No data pipeline or tenant connection required.</p></header>
      <ol className="homeWorkflowGrid">{steps.map(([title,text],i)=><li className="homeStep" key={title}><span>Step {i+1}</span><h3>{title}</h3><p>{text}</p></li>)}</ol>
    </section>
-   <section className="homeDeviceSection" aria-labelledby="home-device-heading">
-     <div className="homeDeviceCopy">
-       <h2 id="home-device-heading">Behind every number is a device.</h2>
-       <p>Start with a finding and drill down to the actual registrations that need a closer look.</p>
-       <ul className="homeDeviceQuestions">
-         <li>Which devices haven't checked in recently?</li>
-         <li>Which active devices are noncompliant or unencrypted?</li>
-         <li>Which Windows devices are approaching end of support?</li>
-         <li>Where are potential duplicate device registrations?</li>
+   <section className="homeReportSection" aria-labelledby="home-report-heading">
+     <div className="homeReportCopy">
+       <h2 id="home-report-heading">A report worth sharing.</h2>
+       <p>Turn inventory findings into a management-ready assessment. Explain where attention is needed, support your conclusions with figures and identify the next steps.</p>
+       <ul className="homeReportBenefits">
+         <li>Choose the inventory scope and assessment topics.</li>
+         <li>Summarize priority findings and recommended actions.</li>
+         <li>Download as HTML or print to PDF without including individual device records.</li>
        </ul>
+       <button type="button" className="homeReportOpen" onClick={onOpenReports} disabled={busy}>{hasInventory?'Open reports':'Explore sample report'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
      </div>
-     <section className="homeDevicePreview" aria-labelledby="home-device-preview-heading">
-       <header><h3 id="home-device-preview-heading">Device Explorer</h3><span>Demo inventory</span></header>
-       <div className="homeDeviceFinding"><div><strong>Inactive devices</strong><span>Last check-in over 30 days ago</span></div><div><strong>{fmt(p.stale30)}</strong><span>matching devices</span></div></div>
-       <table className="homeDeviceTable">
-         <thead><tr><th scope="col">Device</th><th scope="col">Last check-in</th></tr></thead>
-         <tbody>{demoExplorerPreview.map(item=><tr key={item.id}><td><strong>{item.name}</strong><span>{item.platform} · {item.model}</span></td><td>{item.age} days ago</td></tr>)}</tbody>
-       </table>
-       <div className="homeDevicePreviewFooter"><span>Showing {demoExplorerPreview.length} example devices</span>{onOpenInactiveDemo&&<button type="button" className="homeDeviceOpen" onClick={onOpenInactiveDemo} disabled={busy}>Explore inactive devices <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>}</div>
+     <section className="homeReportPreview" aria-labelledby="home-report-preview-heading">
+       <header><span>Management report</span><span>Demo inventory</span></header>
+       <h3 id="home-report-preview-heading">Endpoint Inventory Assessment</h3>
+       <div className="homeReportMeta">All platforms · {fmt(p.total)} registrations</div>
+       <div className="homeReportSummary"><h4>Executive summary</h4><p>Overall compliance is {pct(p.compliancePct)}. Review current protection separately from stale or unreported inventory.</p></div>
+       <div className="homeReportPriorities"><h4>Selected findings</h4>
+         <div><span>Active noncompliant devices</span><strong>{fmt(p.activeNoncompliant)}</strong></div>
+         <div><span>Active devices reporting no encryption</span><strong>{fmt(p.activeUnencrypted)}</strong></div>
+       </div>
+       <div className="homeReportFocus"><strong>Recommended focus</strong><p>Review policy failures and validate reported encryption before taking action.</p></div>
      </section>
    </section>
    <section className="homePrivacy">

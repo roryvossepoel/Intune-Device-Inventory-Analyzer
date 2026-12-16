@@ -50,7 +50,6 @@ import './product-refresh.css';
 import './homepage-final-polish.css';
 import './typography-background-polish.css';
 import './homepage-readable-v2.css';
-import './brand-home';
 import './header-height-polish.css';
 import './homepage-body-polish.css';
 import './homepage-card-variants.css';
