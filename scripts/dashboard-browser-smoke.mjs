@@ -144,11 +144,14 @@ try {
   await page.getByRole('combobox',{name:'Activity',exact:true}).selectOption('active');
   await page.locator('.topbar .brand').click();
   await hero.waitFor();
+  assert.deepEqual(await hero.locator('.homeActions button').allTextContents(),['Resume inventory','Open new export']);
+  assert.equal(await hero.locator('.homeActions .primary').innerText(),'Resume inventory');
   await page.getByRole('button',{name:'Resume inventory',exact:true}).click();
   assert.equal(await page.getByRole('combobox',{name:'Activity',exact:true}).inputValue(),'active','Homepage navigation preserves loaded inventory and scope');
   await page.getByRole('combobox',{name:'Activity',exact:true}).selectOption('all');
   await page.getByRole('navigation',{name:'Dashboard sections'}).getByRole('link',{name:'Fleet & Hardware',exact:true}).click();
   assert.equal(await page.evaluate(()=>document.activeElement?.id),'dashboard-fleet-hardware');
+  assert.equal(await page.getByRole('navigation',{name:'Dashboard sections'}).getByRole('link',{name:'Fleet & Hardware',exact:true}).getAttribute('aria-current'),'location');
   await page.reload();
   await hero.waitFor();
   // Each product card has one calm, fixed surface. Pointer hover must not repaint or move it.
@@ -251,13 +254,14 @@ try {
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     const compact=await page.locator('.topbar').evaluate(el=>{
       const r=selector=>el.querySelector(selector).getBoundingClientRect();
-      return {brandRight:r('.brand').right,navLeft:r('.mainNav').left,navRight:r('.mainNav').right,utilityLeft:r('.idaHeaderRight').left,openRight:r('.idaHeaderOpen').right,openWidth:r('.idaHeaderOpen').width,viewport:innerWidth};
+      return {brandRight:r('.brand').right,navLeft:r('.mainNav').left,navRight:r('.mainNav').right,utilityLeft:r('.idaHeaderRight').left,utilityRight:r('.idaHeaderRight').right,viewport:innerWidth};
     });
-    assert.ok(compact.brandRight<=compact.navLeft+1&&compact.navRight<=compact.utilityLeft+1&&compact.openWidth>0&&compact.openRight<=compact.viewport+1,'Header with additional import action fits at '+width+': '+JSON.stringify(compact));
+    assert.ok(compact.brandRight<=compact.navLeft+1&&compact.navRight<=compact.utilityLeft+1&&compact.utilityRight<=compact.viewport+1,'Stable header fits at '+width+': '+JSON.stringify(compact));
   }
   await page.setViewportSize({width:1020,height:960});
   await page.getByRole('button',{name:'Open navigation menu'}).click();
-  assert.ok(await page.locator('.idaMobileMenuPanel').getByRole('button',{name:'Open export',exact:true}).isVisible(),'Mobile menu retains import when the desktop header cannot fit');
+  assert.equal(await page.locator('.idaMobileOpenExport').count(),0,'Inventory actions never change the mobile navigation');
+  assert.ok(await page.locator('.inventorySession').getByRole('button',{name:'Open your own export',exact:true}).count());
   await page.getByRole('button',{name:'Close navigation menu'}).click();
   await page.setViewportSize({width:1440,height:1000});
   await page.locator('.mainNav').getByRole('button',{name:'Dashboard',exact:true}).click();
@@ -608,8 +612,12 @@ try {
 
   // Import synthetic revisions that cross the four-/five-digit boundary. Test
   // both the enriched OS column and the original Intune export field.
-  const chooserPromise=page.waitForEvent('filechooser');
   await page.getByRole('button',{name:'Open your own export',exact:true}).click();
+  const picker=page.getByRole('dialog',{name:'Open new export'});
+  await picker.waitFor();
+  assert.ok(await picker.getByText('Private by design',{exact:true}).isVisible());
+  const chooserPromise=page.waitForEvent('filechooser');
+  await picker.getByRole('button',{name:'Browse files',exact:true}).click();
   const chooser=await chooserPromise;
   await chooser.setFiles({
     name:'revision-order.csv',mimeType:'text/csv',
@@ -625,20 +633,23 @@ B-later,Windows,10.0.26100.10001,Dell,Latitude 7450
   await page.locator('.topbar .brand').click();
   await page.getByRole('button',{name:'Resume inventory',exact:true}).click();
   assert.ok(await page.locator('.inventorySession').getByText('revision-order.csv',{exact:true}).isVisible(),'Imported inventory retained when navigating home');
+  await page.locator('.inventorySession').getByRole('button',{name:'Open new export',exact:true}).click();
+  await picker.waitFor();
   const invalidChooserPromise=page.waitForEvent('filechooser');
-  await page.locator('.idaHeaderOpen').click();
+  await picker.getByRole('button',{name:'Browse files',exact:true}).click();
   await (await invalidChooserPromise).setFiles({name:'invalid.csv',mimeType:'text/csv',buffer:Buffer.from('Name,Price\nExample,15')});
-  const failedImport=page.getByRole('dialog',{name:'Processing inventory export'});
+  const failedImport=page.getByRole('dialog',{name:'Could not process this export'});
   await failedImport.getByText(/does not look like a device inventory/).waitFor();
   await failedImport.getByRole('button',{name:'Close',exact:true}).click();
   await page.getByRole('alert').getByText(/does not look like a device inventory/).waitFor();
   assert.ok(await page.locator('.inventorySession').getByText('revision-order.csv',{exact:true}).isVisible(),'Invalid replacement leaves previous inventory intact');
   await page.getByRole('button',{name:'Dismiss',exact:true}).click();
 
-  assert.ok(await page.locator('.idaHeaderOpen').isVisible(),'Imported inventory must retain the header action to replace its export');
+  assert.equal(await page.locator('.idaHeaderOpen').count(),0,'Header remains independent of imported inventory');
+  assert.ok(await page.locator('.inventorySession').getByRole('button',{name:'Open new export'}).isVisible());
   await page.setViewportSize({width:390,height:844});
   await page.getByRole('button',{name:'Open navigation menu',exact:true}).click();
-  assert.ok(await page.locator('.idaMobileOpenExport').isVisible());
+  assert.equal(await page.locator('.idaMobileOpenExport').count(),0);
   await page.getByRole('button',{name:'Close navigation menu',exact:true}).click();
   await page.setViewportSize({width:1440,height:1000});
   await page.locator('.mainNav').getByRole('button',{name:'Device Explorer',exact:true}).click();
@@ -661,6 +672,14 @@ B-later,Windows,10.0.26100.10001,Dell,Latitude 7450
   assert.deepEqual(await names(),asc);
   await rawHeader.click();
   assert.deepEqual(await names(),[...asc].reverse());
+  await page.locator('.inventorySession').getByRole('button',{name:'Clear inventory',exact:true}).click();
+  await page.getByRole('dialog',{name:'Clear inventory?'}).getByRole('button',{name:'Cancel',exact:true}).click();
+  assert.ok(await page.locator('.inventorySession').getByText('revision-order.csv',{exact:true}).isVisible());
+  await page.locator('.inventorySession').getByRole('button',{name:'Clear inventory',exact:true}).click();
+  await page.getByRole('dialog',{name:'Clear inventory?'}).getByRole('button',{name:'Clear inventory',exact:true}).click();
+  await hero.waitFor();
+  assert.deepEqual(await hero.locator('.homeActions button').allTextContents(),['Open Intune export','Explore demo inventory']);
+  assert.equal(await page.locator('.inventorySession').count(),0);
   assert.deepEqual(errors,[]);
   console.log('Dashboard browser checks: chart types, icons, five-row limits, expand/collapse, sort, mobile reflow and exact drill-through passed.');
 } finally {

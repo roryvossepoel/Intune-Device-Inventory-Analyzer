@@ -9,7 +9,7 @@ const steps=[
   ['Explore','Review inventory insights and investigate the devices behind the numbers.'],
   ['Report','Create a management assessment and save it as HTML or PDF.']
 ];
-export default function LandingContent({onOpenExport=()=>document.querySelector<HTMLInputElement>('input[type="file"]')?.click(),onOpenDemo=()=>document.querySelector<HTMLButtonElement>('.mainNav button')?.click(),onOpenDevices=()=>document.querySelectorAll<HTMLButtonElement>('.mainNav button')[1]?.click(),onOpenReports=()=>document.querySelectorAll<HTMLButtonElement>('.mainNav button')[2]?.click(),hasInventory=false,busy=false,error=null}:Props={}){
+export default function LandingContent({onOpenExport=()=>document.querySelector<HTMLButtonElement>('.landingPrimary')?.click(),onOpenDemo=()=>document.querySelector<HTMLButtonElement>('.mainNav button')?.click(),onOpenDevices=()=>document.querySelectorAll<HTMLButtonElement>('.mainNav button')[1]?.click(),onOpenReports=()=>document.querySelectorAll<HTMLButtonElement>('.mainNav button')[2]?.click(),hasInventory=false,busy=false,error=null}:Props={}){
  const p=demoPreviewStats;
  const encryption=[
    {label:'Encrypted',count:p.encrypted,color:'#12855c'},
@@ -24,9 +24,9 @@ export default function LandingContent({onOpenExport=()=>document.querySelector<
        <span className="homeEyebrow"><i aria-hidden="true"/>From Intune inventory to insight</span>
        <h1>Your Intune inventory. <em>From data<br/>to decisions.</em></h1>
        <p>Analyze native Microsoft Intune CSV or ZIP exports to explore device health, security, hardware and lifecycle. Your inventory stays in your browser. No device or user data is uploaded.</p>
-       <div className="homeActions" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(busy)return;const input=document.querySelector<HTMLInputElement>('input[type="file"]'),file=e.dataTransfer.files[0];if(input&&file){const transfer=new DataTransfer();transfer.items.add(file);input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}))}}}>
-         <button type="button" className="homeAction primary" onClick={onOpenExport} disabled={busy}>Open Intune export</button>
-         <button type="button" className="homeAction" onClick={onOpenDemo} disabled={busy}>{hasInventory?'Resume inventory':'Explore demo inventory'}</button>
+       <div className="homeActions">
+         <button type="button" className="homeAction primary" onClick={hasInventory?onOpenDemo:onOpenExport} disabled={busy}>{hasInventory?'Resume inventory':'Open Intune export'}</button>
+         <button type="button" className="homeAction" onClick={hasInventory?onOpenExport:onOpenDemo} disabled={busy}>{hasInventory?'Open new export':'Explore demo inventory'}</button>
        </div>
        {busy&&<div className="homeState" role="status">Reading and normalizing inventory…</div>}
        {error&&<div className="homeState error" role="alert">{error}</div>}

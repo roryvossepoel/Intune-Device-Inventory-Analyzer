@@ -11,3 +11,40 @@
 @keyframes importPulse{0%,100%{transform:scale(.85);opacity:.72}50%{transform:scale(1);opacity:1}}
 @media(max-width:620px){.importProgressBackdrop{padding:14px}.importProgressPanel{padding:20px 17px;border-radius:17px}.importProgressHead h2{font-size:20px}.importProgressStep{padding:8px 6px}.importProgressStep small{font-size:10.5px}.importProgressReadyAction{align-items:flex-start;flex-direction:column}.importProgressReadyAction button{width:100%;justify-content:center}}
 @media(prefers-reduced-motion:reduce){.importProgressStep.active .importStepState>i{animation:none}.importProgressTrack i{transition:none}}
+
+/* One native modal for file selection, local processing, and session clearing. */
+dialog.importProgressBackdrop{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;box-sizing:border-box;color:#10284b;overflow-y:auto;overscroll-behavior:contain}
+dialog.importProgressBackdrop:not([open]){display:none}
+dialog.importProgressBackdrop::backdrop{background:transparent}
+.importProgressPanel{box-sizing:border-box;max-height:calc(100dvh - 48px);overflow:auto}
+.importProgressHead{align-items:center;gap:14px}
+.importProgressHead>div{flex:1;min-width:0}
+.importProgressHead p{color:#526b85;max-width:none;white-space:normal;overflow-wrap:anywhere;line-height:1.45;font-size:14px}
+.inventoryDialogClose{align-self:flex-start;border:0;border-radius:8px;width:36px;height:36px;flex:0 0 36px;background:transparent;color:#526b85;display:grid;place-items:center;cursor:pointer}
+.inventoryDialogClose:hover{background:#e5effb;color:#245bab}
+.inventoryDialogClose svg,.inventoryDropIcon svg,.inventoryPrivacyIcon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.inventoryDropZone{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:27px 18px;border:1.5px dashed #91b5dc;border-radius:14px;background:linear-gradient(160deg,#f9fcff,#edf5fd);transition:background .15s,border-color .15s}
+.inventoryDropZone.dragging{background:#e2eefc;border-color:#2467bb;outline:2px solid #a6c8ed;outline-offset:2px}
+.inventoryDropIcon{width:48px;height:48px;display:grid;place-items:center;border:1px solid #d5e5f6;border-radius:13px;background:#fff;color:#2868ae;margin-bottom:3px}
+.inventoryDropZone strong{font-size:17px;font-weight:650;color:#0b1f44}
+.inventoryDropZone>span:not(.inventoryDropIcon){font-size:14px;color:#526b85}
+.inventoryDialogPrimary,.inventoryDialogSecondary{font:inherit;font-size:14px;font-weight:650;min-height:42px;padding:10px 18px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;cursor:pointer;white-space:normal}
+.inventoryDialogPrimary{border:1px solid #215aa2;background:#245bab;color:#fff;box-shadow:0 3px 9px rgba(27,75,137,.12)}
+.inventoryDialogPrimary:hover{background:#194e98}
+.inventoryDropZone .inventoryDialogPrimary{margin-top:5px}
+.inventoryDialogSecondary{background:white;border:1px solid #cddbea;color:#294a6b}
+.inventoryDialogPrimary.danger{background:#a13d47;border-color:#a13d47}
+.inventoryDialogPrimary.danger:hover{background:#85323b}
+.inventoryDialogActions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px;flex-wrap:wrap}
+.inventoryPrivacyCard{display:flex;align-items:flex-start;gap:13px;margin-top:20px;padding:16px;border:1px solid #d7e8e4;border-radius:12px;background:#f0f8f6;color:#285d50}
+.inventoryPrivacyIcon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:9px;background:#e2f1eb;color:#21795f}
+.inventoryPrivacyCard strong{font-size:15px;font-weight:650;color:#245b4e}
+.inventoryPrivacyCard p,.inventoryReplaceNote,.inventoryClearCopy{margin:5px 0 0;font-size:14px;line-height:1.55;color:#425b79}
+.inventoryReplaceNote{margin:0 0 15px}
+.importProgressError{margin-bottom:14px;overflow-wrap:anywhere}
+.importProgressError p{margin-bottom:0}
+.importProgressCurrent span,.importProgressStep small,.importProgressReadyAction small,.importProgressPrivacy{color:#526b85}
+.importProgressCurrent span{overflow-wrap:anywhere}
+.importProgressCurrent:focus{outline:none}
+.inventoryDialogPrimary:focus-visible,.inventoryDialogSecondary:focus-visible,.inventoryDialogClose:focus-visible{outline:3px solid #6198d8;outline-offset:3px}
+@media(max-width:620px){.importProgressPanel{max-height:calc(100dvh - 28px)}.inventoryDropZone{padding:21px 12px}.inventoryDialogActions>button{flex:1}.inventoryPrivacyCard{padding:14px;gap:10px}.inventoryDropZone .inventoryDialogPrimary{width:min(230px,100%)}}

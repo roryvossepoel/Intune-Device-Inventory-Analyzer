@@ -8,8 +8,6 @@ export type ImportProgressStage='read'|'extract'|'parse'|'process'|'build'|'erro
 export type ImportProgress={stage:ImportProgressStage;label:string;detail:string;progress:number;fileName:string;isZip:boolean;deviceCount?:number};
 export type ImportProgressHandler=(progress:ImportProgress)=>void;
 
-export const INVENTORY_IMPORT_PROGRESS_EVENT='intune-inventory-import-progress';
-
 const value = (row: Record<string, string>, ...keys: string[]) => {
   for (const key of keys) {
     const match = Object.keys(row).find(k => k.trim().toLowerCase() === key.toLowerCase());
@@ -20,7 +18,6 @@ const value = (row: Record<string, string>, ...keys: string[]) => {
 
 const report=(handler:ImportProgressHandler|undefined,progress:ImportProgress)=>{
   handler?.(progress);
-  if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent<ImportProgress>(INVENTORY_IMPORT_PROGRESS_EVENT,{detail:progress}));
 };
 const allowUiPaint=()=>new Promise<void>(resolve=>setTimeout(resolve,0));
 export const IMPORT_LIMITS = { fileBytes: 64 * 1024 * 1024, csvBytes: 64 * 1024 * 1024, rows: 100_000, columns: 200, cells: 6_000_000, cellChars: 65_536, archiveEntries: 1000 } as const;
