@@ -6,7 +6,7 @@ This document defines how the Analyzer interprets the native **Devices with inve
 
 The primary input is the ZIP file downloaded from Intune. The Analyzer must decompress and parse it **entirely in the browser**. Device inventory data must never be transmitted to a server.
 
-The reference export used during initial development contains 53 columns. No production data or example rows from that export are stored in this repository.
+The Analyzer recognizes the native inventory export schema. All repository fixtures and demo records are synthetic; no customer inventory files, records, identifying values or statistics are stored in the published source tree.
 
 ## Design principles
 
@@ -211,12 +211,12 @@ Parse dates into a consistent internal ISO representation. Never discard the ori
 
 ## Privacy
 
-The reference export contains device identifiers, serial numbers, user identities, network identifiers and potentially telephone/cellular identifiers. Therefore:
+Intune exports can contain device identifiers, serial numbers, user identities, network identifiers and potentially telephone/cellular identifiers. Therefore:
 
 - reference exports must never be committed;
 - ZIP/CSV parsing happens client-side;
 - reports are generated client-side;
-- Device Intelligence reference data is synchronized during the build and bundled with the application; the production browser does not need to fetch reference data;
+- Device Intelligence reference data is bundled from the reviewed source snapshot; reference updates are tested and committed to the source before deployment. Both preview and production use the same snapshot, and the browser does not need to fetch reference data;
 - the production Content Security Policy prohibits runtime connections (`connect-src 'none'`); no analytics or inventory persistence is implemented.
 
 ### Import safety limits

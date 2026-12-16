@@ -36,11 +36,8 @@ jobs:
       - name: Audit dependencies (block high or critical)
         run: npm audit --audit-level=high
 
-      - name: Sync Device Intelligence
-        env:
-          DEVICE_INTELLIGENCE_TOKEN: ${{ secrets.DEVICE_INTELLIGENCE_TOKEN }}
-        run: node scripts/sync-device-intelligence.mjs
-
+      # Use the reviewed, bundled reference snapshot, exactly as preview does.
+      # Update reference data through a tested source commit, not at deploy time.
       - name: Build
         run: npm run build
 
@@ -55,6 +52,13 @@ jobs:
 
       - name: Dashboard browser smoke tests
         run: node scripts/dashboard-browser-smoke.mjs
+
+      - name: Record published source revision
+        shell: bash
+        run: |
+          SOURCE_SHA="$(git rev-parse HEAD)"
+          echo "Source commit: $SOURCE_SHA" >> "$GITHUB_STEP_SUMMARY"
+          printf '{"sourceCommit":"%s","builtAt":"%s"}\n' "$SOURCE_SHA" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > dist/version.json
 
       - name: Configure Pages
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5

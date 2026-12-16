@@ -30,14 +30,14 @@ test('bounded imports reject malformed archives, unsafe headers and oversized ce
   assert.equal((await importInventory(await zipFile([['unicode.csv',unicode]]))).devices[0].deviceName,'DÉMÖ-设备');
 }));
 
-test('original export shape (7480 synthetic rows and 53 columns) remains supported',async()=>withVite(async vite=>{
+test('large synthetic inventory remains supported',async()=>withVite(async vite=>{
   const {importInventory}=await vite.ssrLoadModule('/src/importer.ts');
-  const columns=['Device name','Device ID','OS','Manufacturer','Model','Primary user UPN',...Array.from({length:47},(_,i)=>`Synthetic attribute ${i}`)];
-  const data=Array.from({length:7480},(_,i)=>[`LAB-${i}`,`id-${i}`,'Windows','Dell','Latitude 7450',`lab-${i}@example.invalid`,...Array(47).fill('synthetic')].join(','));
+  const columns=['Device name','Device ID','OS','Manufacturer','Model','Primary user UPN',...Array.from({length:50},(_,i)=>`Synthetic attribute ${i}`)];
+  const data=Array.from({length:8192},(_,i)=>[`LAB-${i}`,`id-${i}`,'Windows','Dell','Latitude 7450',`lab-${i}@example.invalid`,...Array(50).fill('synthetic')].join(','));
   const result=await importInventory(await zipFile([['inventory.csv',[columns.join(','),...data].join('\n')]]));
-  assert.equal(result.devices.length,7480);
-  assert.equal(result.columns.length,53);
-  assert.equal(result.devices.at(-1).deviceName,'LAB-7479');
+  assert.equal(result.devices.length,8192);
+  assert.equal(result.columns.length,56);
+  assert.equal(result.devices.at(-1).deviceName,'LAB-8191');
 }));
 
 test('CSV escaping and generated HTML do not interpret untrusted values as markup',async()=>withVite(async vite=>{
