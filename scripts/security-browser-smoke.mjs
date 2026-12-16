@@ -8,7 +8,7 @@ import Papa from 'papaparse';
 // Synthetic inventory only; never supply a customer export to this test.
 const url=process.env.SECURITY_PREVIEW_URL||'http://127.0.0.1:4174';
 const origin=new URL(url).origin;
-const server=process.env.SECURITY_PREVIEW_URL?null:spawn('npm',['run','preview','--','--host','127.0.0.1','--port','4174','--strictPort'],{stdio:'inherit'});
+const server=process.env.SECURITY_PREVIEW_URL?null:spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4174','--strictPort'],{stdio:'inherit'});
 let browser;
 try {
   if(server){for(let i=0;;i++){try{if((await fetch(url)).ok)break}catch{}if(i===99)throw new Error('Preview did not start');await new Promise(r=>setTimeout(r,200))}}
@@ -88,4 +88,4 @@ try {
   assert.equal(await page.locator('.inventorySession').count(),0);
   await context.close();
   console.log('Security browser checks passed: ZIP import, text rendering, CSV and HTML download, no requests or persistent browser storage, enforced CSP, reload clears inventory.');
-} finally {await browser?.close();server?.kill()}
+} finally {await browser?.close();if(server&&server.exitCode===null&&server.signalCode===null)await new Promise(resolve=>{server.once('exit',resolve);server.kill()})}
