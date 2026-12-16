@@ -1,71 +1,51 @@
-export {};
+import { useEffect, type RefObject } from 'react';
 
-const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
-
-const revealSelector=[
-  '.idaHomeIntro',
-  '.idaCapability',
-  '.idaRealExamplesCopy',
-  '.idaExampleStack article',
-  '.idaWorkflow header',
-  '.idaWorkflow > div',
-  '.idaReportsTeaserCopy',
-  '.idaReportDoc',
-  '.idaTrustLead',
-  '.idaTrustPanel > article'
+// Only the secondary homepage content participates; the hero is immediately usable.
+const targets=[
+  '.homeFeatureSection > header', '.homeFeature',
+  '.homeWorkflowSection > header', '.homeStep',
+  '.homeReportCopy', '.homeReportPreview', '.homePrivacy'
 ].join(',');
 
-let observer:IntersectionObserver|null=null;
-
-function ensureObserver(){
-  if(observer||reducedMotion.matches||!('IntersectionObserver' in window))return;
-  observer=new IntersectionObserver(entries=>{
-    for(const entry of entries){
-      if(!entry.isIntersecting)continue;
-      const element=entry.target as HTMLElement;
-      element.classList.add('idaRevealVisible');
-      observer?.unobserve(element);
+export function useHomepageReveal(rootRef:RefObject<HTMLDivElement|null>){
+  useEffect(()=>{
+    const root=rootRef.current;
+    if(!root||!('IntersectionObserver' in window))return;
+    const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+    if(motion.matches)return;
+    const elements=Array.from(root.querySelectorAll<HTMLElement>(targets));
+    const observer=new IntersectionObserver(entries=>{
+      for(const entry of entries){
+        if(!entry.isIntersecting)continue;
+        entry.target.classList.remove('idaRevealPending');
+        entry.target.classList.add('idaRevealVisible');
+        observer.unobserve(entry.target);
+      }
+    },{threshold:0,rootMargin:'0px 0px 24px 0px'});
+    for(const element of elements){
+      // Do not hide already visible content on mount or after history navigation.
+      if(element.getBoundingClientRect().top<window.innerHeight)continue;
+      element.classList.add('idaRevealPending');
+      observer.observe(element);
     }
-  },{
-    threshold:.12,
-    rootMargin:'0px 0px -8% 0px'
-  });
+    const showImmediately=(element:Element)=>{
+      observer.unobserve(element);
+      element.classList.remove('idaRevealPending','idaRevealVisible');
+    };
+    const onFocus=(event:FocusEvent)=>{
+      const element=event.target instanceof Element?event.target.closest('.idaRevealPending,.idaRevealVisible'):null;
+      if(element)showImmediately(element);
+    };
+    const onMotionChange=()=>{
+      if(motion.matches){observer.disconnect();elements.forEach(showImmediately)}
+    };
+    root.addEventListener('focusin',onFocus);
+    motion.addEventListener('change',onMotionChange);
+    return()=>{
+      observer.disconnect();
+      elements.forEach(showImmediately);
+      root.removeEventListener('focusin',onFocus);
+      motion.removeEventListener('change',onMotionChange);
+    };
+  },[rootRef]);
 }
-
-function prepareRevealElements(root:ParentNode=document){
-  const elements=root.querySelectorAll<HTMLElement>(revealSelector);
-  if(reducedMotion.matches||!('IntersectionObserver' in window)){
-    elements.forEach(element=>element.classList.add('idaRevealVisible'));
-    return;
-  }
-
-  ensureObserver();
-  elements.forEach(element=>{
-    if(element.dataset.idaRevealBound==='true')return;
-    element.dataset.idaRevealBound='true';
-    element.classList.add('idaReveal');
-    observer?.observe(element);
-  });
-}
-
-function refresh(){
-  const home=document.querySelector('.idaHome');
-  if(home)prepareRevealElements(home);
-}
-
-requestAnimationFrame(refresh);
-
-const appRoot=document.getElementById('root');
-if(appRoot){
-  new MutationObserver(refresh).observe(appRoot,{childList:true,subtree:true});
-}
-
-reducedMotion.addEventListener('change',()=>{
-  if(reducedMotion.matches){
-    observer?.disconnect();
-    observer=null;
-    document.querySelectorAll<HTMLElement>('.idaReveal').forEach(element=>element.classList.add('idaRevealVisible'));
-  }else{
-    refresh();
-  }
-});

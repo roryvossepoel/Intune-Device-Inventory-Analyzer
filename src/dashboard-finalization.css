@@ -253,7 +253,7 @@
   z-index:100!important;
 }
 
-/* Dashboard categories share one continuous background; separators define sections without visible bands. */
+/* Dashboard categories share a continuous background; whitespace and heading accents separate sections. */
 .app:has(.dashboardWorkspace){
   background:#f4f7fb!important;
 }
@@ -263,9 +263,6 @@
 .inventoryDashboard .dashboardCategoryContent,
 .inventoryDashboard .platformCategory{
   background:transparent!important;
-}
-.inventoryDashboard .dashboardCategory+.dashboardCategory{
-  border-top:1px solid rgba(124,151,181,.16)!important;
 }
 
 /* Windows comparison cards follow the same weight scale as the rest of the dashboard. */

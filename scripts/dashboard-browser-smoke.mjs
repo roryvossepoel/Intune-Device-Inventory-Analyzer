@@ -13,7 +13,7 @@ try {
     await new Promise(resolve=>setTimeout(resolve,200));
   }
   browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{})});
-  const page=await browser.newPage({viewport:{width:1440,height:1000}});
+  const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
   page.setDefaultTimeout(45000);
   const errors=[];
   page.on('pageerror',error=>{errors.push(error.message);console.error(error)});
@@ -152,9 +152,41 @@ try {
   await page.getByRole('navigation',{name:'Dashboard sections'}).getByRole('link',{name:'Fleet & Hardware',exact:true}).click();
   assert.equal(await page.evaluate(()=>document.activeElement?.id),'dashboard-fleet-hardware');
   assert.equal(await page.getByRole('navigation',{name:'Dashboard sections'}).getByRole('link',{name:'Fleet & Hardware',exact:true}).getAttribute('aria-current'),'location');
+  const jumpGeometry=await page.evaluate(()=>{
+    const context=document.querySelector('.dashboardContext');
+    const nav=context.querySelector('.dashboardJumpNav');
+    const section=document.getElementById('dashboard-fleet-hardware');
+    const active=nav.querySelector('[aria-current="location"]');
+    const actions=[...document.querySelectorAll('.inventorySessionActions button')].map(button=>{const style=getComputedStyle(button);return [style.backgroundColor,style.borderColor,style.color,style.minHeight]});
+    return {contextBorder:getComputedStyle(context).borderBottomWidth,sectionBorder:getComputedStyle(section).borderTopWidth,paddingTop:getComputedStyle(nav).paddingTop,activeHeight:active.getBoundingClientRect().height,actions};
+  });
+  assert.equal(jumpGeometry.contextBorder,'1px','One separator on the sticky dashboard context');
+  assert.equal(jumpGeometry.sectionBorder,'0px','No duplicate full-width separator above the selected category');
+  assert.equal(jumpGeometry.paddingTop,'14px');
+  assert.ok(jumpGeometry.activeHeight>=40,'Dashboard category controls have comfortable height');
+  assert.deepEqual(jumpGeometry.actions[0],jumpGeometry.actions[1],'Inventory management actions use the same visual treatment');
   await page.reload();
   await hero.waitFor();
   // Each product card has one calm, fixed surface. Pointer hover must not repaint or move it.
+  // Test entrance motion in an independent normal-motion context; keep layout assertions deterministic.
+  const motionPage=await browser.newPage({viewport:{width:1440,height:580},reducedMotion:'no-preference'});
+  await motionPage.goto(url);
+  const motionCards=motionPage.locator('.homeFeature');
+  await motionPage.locator('.homeFeature.idaRevealPending').first().waitFor({state:'attached'});
+  assert.equal(await motionPage.locator('.homeHeroCopy').evaluate(el=>getComputedStyle(el).opacity),'1','Hero is immediately visible');
+  assert.equal(await motionCards.nth(1).evaluate(el=>getComputedStyle(el).getPropertyValue('--ida-reveal-delay').trim()),'60ms');
+  assert.equal(await motionPage.locator('.homeStep.idaRevealPending').count(),4,'Workflow waits for its own viewport entrance');
+  await motionCards.first().scrollIntoViewIfNeeded();
+  await motionPage.waitForFunction(()=>[...document.querySelectorAll('.homeFeature')].every(el=>el.classList.contains('idaRevealVisible')&&getComputedStyle(el).opacity==='1'));
+  assert.equal(await motionPage.locator('.homeReportPreview.idaRevealPending').count(),1,'Report waits for its own viewport entrance');
+  await motionPage.locator('.homeStep').first().scrollIntoViewIfNeeded();
+  await motionPage.waitForFunction(()=>[...document.querySelectorAll('.homeStep')].every(el=>el.classList.contains('idaRevealVisible')&&getComputedStyle(el).opacity==='1'));
+  await motionCards.first().scrollIntoViewIfNeeded();
+  assert.equal(await motionCards.first().evaluate(el=>getComputedStyle(el).opacity),'1','Reveal does not replay when scrolling back');
+  await motionPage.emulateMedia({reducedMotion:'reduce'});
+  await motionPage.waitForFunction(()=>!document.querySelector('.idaRevealPending,.idaRevealVisible'));
+  assert.equal(await motionPage.locator('.homeReportCopy').evaluate(el=>getComputedStyle(el).opacity),'1','Reduced motion exposes unrevealed content immediately');
+  await motionPage.close();
   const featureCards=features.locator('.homeFeature');
   const readFeatureAppearance=card=>card.evaluate(el=>{
     const pick=target=>{const s=getComputedStyle(target);return {background:s.backgroundImage,backgroundColor:s.backgroundColor,border:s.borderColor,shadow:s.boxShadow,transform:s.transform,color:s.color,decoration:s.textDecorationLine,opacity:s.opacity,transition:s.transitionProperty}};

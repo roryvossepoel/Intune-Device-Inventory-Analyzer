@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import { useHomepageReveal } from './homepage-scroll-reveal';
 import { demoPreviewStats } from './demoData';
 
 type Props={onOpenExport?:()=>void;onOpenDemo?:()=>void;onOpenDevices?:()=>void;onOpenReports?:()=>void;hasInventory?:boolean;busy?:boolean;error?:string|null};
@@ -10,6 +12,8 @@ const steps=[
   ['Report','Create a management assessment and save it as HTML or PDF.']
 ];
 export default function LandingContent({onOpenExport=()=>document.querySelector<HTMLButtonElement>('.landingPrimary')?.click(),onOpenDemo=()=>document.querySelector<HTMLButtonElement>('.mainNav button')?.click(),onOpenDevices=()=>document.querySelectorAll<HTMLButtonElement>('.mainNav button')[1]?.click(),onOpenReports=()=>document.querySelectorAll<HTMLButtonElement>('.mainNav button')[2]?.click(),hasInventory=false,busy=false,error=null}:Props={}){
+ const rootRef=useRef<HTMLDivElement>(null);
+ useHomepageReveal(rootRef);
  const p=demoPreviewStats;
  const encryption=[
    {label:'Encrypted',count:p.encrypted,color:'#12855c'},
@@ -18,7 +22,7 @@ export default function LandingContent({onOpenExport=()=>document.querySelector<
  ];
  const share=(count:number)=>p.total?count/p.total*100:0;
  const notEncryptedEnd=share(p.encrypted+p.notEncrypted);
- return <div className="productHomeV3">
+ return <div className="productHomeV3" ref={rootRef}>
    <section className="homeHero">
      <div className="homeHeroCopy">
        <span className="homeEyebrow"><i aria-hidden="true"/>From Intune inventory to insight</span>

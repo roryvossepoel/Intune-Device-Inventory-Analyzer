@@ -54,7 +54,6 @@ import './header-height-polish.css';
 import './homepage-body-polish.css';
 import './homepage-card-variants.css';
 import './homepage-scroll-reveal.css';
-import './homepage-scroll-reveal';
 import './mobile-navigation.css';
 import './homepage-hero-preview-polish.css';
 import './main-page-heading-unity.css';
