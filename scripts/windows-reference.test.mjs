@@ -221,7 +221,7 @@ test('refreshed demo has consistent scope and realistic release and patch variet
   try {
     const { createDemoInventory, demoPreviewStats } = await vite.ssrLoadModule('/src/demoData.ts');
     const { getWindowsIntelligence } = await vite.ssrLoadModule('/src/deviceIntelligence.ts');
-    const { inventoryAge, parseInventoryDate } = await vite.ssrLoadModule('/src/inventoryIntelligence.ts');
+    const { inventoryAge, parseInventoryDate, summarizeInventory } = await vite.ssrLoadModule('/src/inventoryIntelligence.ts');
     const { devices } = createDemoInventory();
     assert.equal(devices.length, 15462);
     assert.equal(demoPreviewStats.total, devices.length);
@@ -258,6 +258,9 @@ test('refreshed demo has consistent scope and realistic release and patch variet
       return age !== null && age > 30;
     }).length;
     assert.equal(stale, demoPreviewStats.stale30);
+    const summary=summarizeInventory(devices,Date.now());
+    assert.equal(demoPreviewStats.activeNoncompliant,summary.findings.find(f=>f.id==='active-noncompliant')?.deviceIds.length);
+    assert.equal(demoPreviewStats.activeUnencrypted,summary.findings.find(f=>f.id==='active-unencrypted')?.deviceIds.length);
   } finally {
     await vite.close();
   }

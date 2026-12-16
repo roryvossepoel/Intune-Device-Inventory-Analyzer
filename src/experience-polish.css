@@ -291,7 +291,7 @@
 .inventoryDashboard :is(.dashboardCategory,.healthKpis){scroll-margin-top:100px}
 .inventoryDashboard :is(.dashboardCategory,.healthKpis):focus{outline:none}
 @media(min-width:1021px) and (min-height:670px){
- .dashboardContext{position:sticky;top:82px;z-index:8;background:#f3f7fa;padding-top:6px;border-bottom:1px solid #e1e9f1;margin-bottom:16px}
+ .workspace.dashboardWorkspace>.dashboardContext{position:sticky!important;top:82px!important;z-index:25!important;background:#f3f7fa;padding-top:6px;border-bottom:1px solid #e1e9f1;margin-bottom:16px}
  .dashboardContext .inventoryScopeBar{margin-bottom:0!important}
  .dashboardContext .dashboardJumpNav{margin-bottom:0}
  .inventoryDashboard :is(.dashboardCategory,.healthKpis){scroll-margin-top:230px}
