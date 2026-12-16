@@ -24,7 +24,7 @@ const templates:Template[]=[
   {platform:'windows',manufacturer:'Microsoft',model:'Surface Laptop 7',os:'Windows',versions:windowsFleet,weight:7,architecture:'ARM64'},
   {platform:'windows',manufacturer:'Microsoft',model:'Surface Pro 11',os:'Windows',versions:windowsFleet,weight:5,architecture:'ARM64'},
   {platform:'windows',manufacturer:'Microsoft',model:'Surface Laptop 8th Edition (Snapdragon)',os:'Windows',versions:['26H1'],weight:2,architecture:'ARM64',earliestEnrollment:'2026-10-13'},
-  {platform:'windows',manufacturer:'Microsoft',model:'Surface Laptop Ultra',os:'Windows',versions:['26H1'],weight:1,architecture:'ARM64',earliestEnrollment:'2026-10-13'},
+  {platform:'windows',manufacturer:'Microsoft',model:'Surface Laptop Ultra',os:'Windows',versions:['26H1'],weight:1,architecture:'ARM64',earliestEnrollment:'2026-10-16'},
   {platform:'windows',manufacturer:'Microsoft',model:'Surface Laptop 5',os:'Windows',versions:['23H2','23H2','24H2','25H2'],weight:3},
 
   {platform:'macos',manufacturer:'Apple',model:'MacBook Air 13-inch (M3)',os:'macOS',versions:macFleet,weight:5,architecture:'ARM64'},
@@ -102,7 +102,7 @@ function demoEncryptionState(i:number){
   return {reported,encrypted,value:reported?String(encrypted):''};
 }
 // Published release dates and builds, verified against vendor release information
-// on 2026-12-15. We only assign releases/patches available by last check-in.
+// on 2026-12-16. We only assign releases/patches available by last check-in.
 // December Windows B / Hotpatch and OOB builds are deliberately mixed with older rings.
 type DatedVersion={value:string;date:string;weight:number};
 const dated=(value:string,date:string,weight=1):DatedVersion=>({value,date,weight});
@@ -111,7 +111,7 @@ const windowsCommon=(build:string):DatedVersion[]=>[
   dated(build+'.10248','2026-12-08',38),dated(build+'.10185','2026-12-08',18),
   dated(build+'.10251','2026-12-10',6),dated(build+'.10253','2026-12-11',8),
   dated(build+'.9974','2026-11-10',16),dated(build+'.9911','2026-11-10',6),
-  dated(build+'.9711','2026-10-13',5),dated(build+'.9550','2026-09-29',3),
+  dated(build+'.9711','2026-10-13',5),dated(build+'.9550',build==='26300'?'2026-09-29':'2026-09-22',3),
   ...(build==='26300'?[dated(build+'.9457','2026-09-29',2)]:[dated(build+'.9106','2026-08-11',3)])
 ];
 const windowsBuilds:Record<string,DatedVersion[]>={
