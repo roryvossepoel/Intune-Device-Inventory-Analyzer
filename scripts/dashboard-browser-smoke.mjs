@@ -370,9 +370,14 @@ try {
   await page.waitForFunction(()=>document.querySelector('.appleFamilyVersionCard .distributionList')?.children.length===5);
   assert.equal(await expand.getAttribute('aria-expanded'),'false');
   await page.locator('.platformCategory-applemobile .osVersionSortGlobal select').selectOption('devices');
-  await page.waitForFunction(()=>document.querySelector('.appleFamilyVersionCard .distributionAction .truncate')?.textContent==='iOS 27.2');
-  assert.equal(await ipad.locator('.distributionAction .truncate').first().textContent(),'iPadOS 27.2');
-  assert.equal(await ipad.locator('.distributionAction strong').first().textContent(),'448');
+  await page.waitForFunction(()=>[...document.querySelectorAll('.appleFamilyVersionCard')].every(card=>{
+    const counts=[...card.querySelectorAll('.distributionAction strong')].map(e=>Number(e.textContent.replace(/[^0-9]/g,'')));
+    return counts.length>0&&counts.every((count,i)=>i===0||count<=counts[i-1]);
+  }));
+  const ipadVersion=(await ipad.locator('.distributionAction .truncate').first().innerText()).trim();
+  const ipadCount=Number((await ipad.locator('.distributionAction strong').first().innerText()).replace(/[^0-9]/g,''));
+  assert.match(ipadVersion,/^iPadOS /);
+  assert.ok(ipadCount>0);
   const lifecycle=page.locator('.windowsLifecycleCard');
   assert.equal(await lifecycle.locator('.windowsLifecycleRow').count(),5);
   const headers=lifecycle.locator('.lifecycleSortHeader');
@@ -415,16 +420,16 @@ try {
   const overflow=await page.locator('.standardInsightCard').evaluateAll(cards=>cards.filter(c=>c.scrollWidth>c.clientWidth+2).map(c=>c.querySelector('h2')?.textContent));
   assert.deepEqual(overflow,[]);
   await page.setViewportSize({width:1440,height:1000});
-  await ipad.getByRole('button',{name:/iPadOS 27\.2 448/}).click();
-  await page.getByText('448 matching devices in scope',{exact:false}).waitFor();
-  assert.ok(await page.getByRole('button',{name:'Remove iPad · iPadOS 27.2',exact:true}).isVisible());
+  await ipad.locator('.distributionAction').first().click();
+  await page.getByText(ipadCount.toLocaleString('en-US')+' matching devices in scope',{exact:false}).waitFor();
+  assert.ok(await page.getByRole('button',{name:'Remove iPad · '+ipadVersion,exact:true}).isVisible());
   assert.ok(await page.locator('.deviceNameCell .deviceTypeIcon svg').first().isVisible());
   const resultCount=()=>page.locator('.deviceResultNumbers strong').evaluate(el=>Number(el.textContent.replace(/[^0-9]/g,'')));
-  assert.equal(await resultCount(),448);
+  assert.equal(await resultCount(),ipadCount);
   assert.equal(await page.locator('.explorerBasicFilters .multiFilter').count(),6);
   assert.equal(await page.locator('.explorerAdvancedFilters').count(),0);
   assert.equal(await page.locator('.explorerBasicFilters').getByText('Platform',{exact:true}).count(),0);
-  await page.getByRole('button',{name:'Remove iPad · iPadOS 27.2',exact:true}).click();
+  await page.getByRole('button',{name:'Remove iPad · '+ipadVersion,exact:true}).click();
   assert.equal(await resultCount(),15462);
   // Context-aware facets support narrowing in either direction and OR within a field.
   const facetMenu=page.locator('.multiFilterMenu');
@@ -620,6 +625,13 @@ B-later,Windows,10.0.26100.10001,Dell,Latitude 7450
   await page.locator('.topbar .brand').click();
   await page.getByRole('button',{name:'Resume inventory',exact:true}).click();
   assert.ok(await page.locator('.inventorySession').getByText('revision-order.csv',{exact:true}).isVisible(),'Imported inventory retained when navigating home');
+  const invalidChooserPromise=page.waitForEvent('filechooser');
+  await page.locator('.idaHeaderOpen').click();
+  await (await invalidChooserPromise).setFiles({name:'invalid.csv',mimeType:'text/csv',buffer:Buffer.from('Name,Price\nExample,15')});
+  await page.getByRole('alert').getByText(/does not look like a device inventory/).waitFor();
+  assert.ok(await page.locator('.inventorySession').getByText('revision-order.csv',{exact:true}).isVisible(),'Invalid replacement leaves previous inventory intact');
+  await page.getByRole('button',{name:'Dismiss',exact:true}).click();
+
   assert.ok(await page.locator('.idaHeaderOpen').isVisible(),'Imported inventory must retain the header action to replace its export');
   await page.setViewportSize({width:390,height:844});
   await page.getByRole('button',{name:'Open navigation menu',exact:true}).click();

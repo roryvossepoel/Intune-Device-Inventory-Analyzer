@@ -62,7 +62,7 @@ export default function AppV2(){
   }
 
   function openDemo(target:View='overview', initialActivity:ActivityScope='all'){
-    setData(createDemoInventory());setAssessmentTime(Date.now());setActivity(initialActivity);setFindingId(null);setHealthSelection(null);setSelected(null);setDemoMode(true);setView(target);setPlatformsSelected([]);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters());setQuery('');window.scrollTo({top:0,behavior:'instant'});
+    setError(null);setData(createDemoInventory());setAssessmentTime(Date.now());setActivity(initialActivity);setFindingId(null);setHealthSelection(null);setSelected(null);setDemoMode(true);setView(target);setPlatformsSelected([]);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters());setQuery('');window.scrollTo({top:0,behavior:'instant'});
   }
 
   function navigate(target:View){
@@ -167,7 +167,7 @@ export default function AppV2(){
       <input ref={input} hidden type="file" accept=".zip,.csv" onChange={event=>{const file=event.target.files?.[0];event.target.value='';if(!busy)void open(file)}}/>
     </div></header>
 
-    {view==='faq'?<FaqPage/>:view==='home'||!data?<main className="landing landingPro">
+    {view==='faq'?<>{error&&<div className="workspace"><div className="inventoryImportError" role="alert"><span>{error}</span><button type="button" onClick={()=>setError(null)}>Dismiss</button></div></div>}<FaqPage/></>:view==='home'||!data?<main className="landing landingPro">
       <LandingContent onOpenExport={()=>input.current?.click()} onOpenDemo={()=>navigate('overview')} onOpenDevices={()=>navigate('devices')} onOpenReports={()=>navigate('reports')} hasInventory={Boolean(data)} busy={busy} error={error}/>
     </main>:<main className={`workspace dashboardWorkspace ${view==='overview'?'dashboardOverviewWorkspace':''}`}>
       <div className={`inventorySession ${demoMode?'demoBanner':''}`} data-mode={demoMode?'demo':'import'}><div><span className="inventorySessionDot" aria-hidden="true"/><strong>{demoMode?'Demo inventory':data.sourceFileName}</strong><span>{demoMode?'Fictional data for exploration':`${formatNumber(data.devices.length)} registrations · Local export`}</span></div>{demoMode&&<button type="button" disabled={busy} onClick={()=>input.current?.click()}>Open your own export</button>}</div>
