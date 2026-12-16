@@ -158,17 +158,33 @@ try {
     const section=document.getElementById('dashboard-fleet-hardware');
     const active=nav.querySelector('[aria-current="location"]');
     const actions=[...document.querySelectorAll('.inventorySessionActions button')].map(button=>{const style=getComputedStyle(button);return [style.backgroundColor,style.borderColor,style.color,style.minHeight]});
-    return {pageSurface:getComputedStyle(document.querySelector('.app')).backgroundColor,contextSurface:getComputedStyle(context).backgroundColor,workspaceBackground:getComputedStyle(context.parentElement,'::after').content,workspaceOverlay:getComputedStyle(context.parentElement,'::before').content,contextBorder:getComputedStyle(context).borderBottomWidth,sectionBorder:getComputedStyle(section).borderTopWidth,paddingTop:getComputedStyle(nav).paddingTop,activeHeight:active.getBoundingClientRect().height,actions};
+    return {pageSurface:getComputedStyle(document.querySelector('.app')).backgroundColor,contextSurface:getComputedStyle(context).backgroundColor,workspaceBackground:getComputedStyle(context.parentElement,'::after').content,workspaceOverlay:getComputedStyle(context.parentElement,'::before').content,contextBorder:getComputedStyle(context).borderBottomWidth,contextPadding:getComputedStyle(context).paddingTop,bleedInset:Number.parseFloat(getComputedStyle(context,'::before').left),fade:getComputedStyle(context,'::after').backgroundImage,fadeHeight:getComputedStyle(context,'::after').height,sectionBorder:getComputedStyle(section).borderTopWidth,paddingTop:getComputedStyle(nav).paddingTop,activeHeight:active.getBoundingClientRect().height,actions};
   });
   assert.equal(jumpGeometry.pageSurface,'rgb(238, 243, 248)','Calm continuous dashboard canvas');
   assert.equal(jumpGeometry.contextSurface,jumpGeometry.pageSurface,'Sticky context blends into the same page surface');
   assert.equal(jumpGeometry.workspaceBackground,'none','No separate gradient behind the dashboard controls');
   assert.equal(jumpGeometry.workspaceOverlay,'none','No decorative overlay producing a visible seam');
-  assert.equal(jumpGeometry.contextBorder,'1px','One separator on the sticky dashboard context');
+  assert.equal(jumpGeometry.contextBorder,'0px','No hard separator on the sticky dashboard context');
+  assert.equal(jumpGeometry.contextPadding,'16px','Comfortable clearance below the main header');
+  assert.ok(jumpGeometry.bleedInset<0,'Sticky surface extends into both viewport gutters');
+  assert.match(jumpGeometry.fade,/linear-gradient/,'Bottom edge blends into scrolling content');
+  assert.equal(jumpGeometry.fadeHeight,'18px');
   assert.equal(jumpGeometry.sectionBorder,'0px','No duplicate full-width separator above the selected category');
-  assert.equal(jumpGeometry.paddingTop,'14px');
+  assert.equal(jumpGeometry.paddingTop,'18px');
   assert.ok(jumpGeometry.activeHeight>=40,'Dashboard category controls have comfortable height');
   assert.deepEqual(jumpGeometry.actions[0],jumpGeometry.actions[1],'Inventory management actions use the same visual treatment');
+  await page.waitForFunction(()=>{
+    const section=document.getElementById('dashboard-fleet-hardware');
+    const context=document.querySelector('.dashboardContext');
+    const scope=context.querySelector('.inventoryScopeBar');
+    const header=document.querySelector('.topbar');
+    return Math.abs(context.getBoundingClientRect().top-header.getBoundingClientRect().bottom)<=2
+      &&scope.getBoundingClientRect().top-header.getBoundingClientRect().bottom>=15
+      &&section.getBoundingClientRect().top-context.getBoundingClientRect().bottom>=30
+      &&section.getBoundingClientRect().top-context.getBoundingClientRect().bottom<=34;
+  });
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Full-bleed sticky surface does not introduce page overflow');
+
   await page.reload();
   await hero.waitFor();
   // Each product card has one calm, fixed surface. Pointer hover must not repaint or move it.
@@ -190,6 +206,25 @@ try {
   await motionPage.emulateMedia({reducedMotion:'reduce'});
   await motionPage.waitForFunction(()=>!document.querySelector('.idaRevealPending,.idaRevealVisible'));
   assert.equal(await motionPage.locator('.homeReportCopy').evaluate(el=>getComputedStyle(el).opacity),'1','Reduced motion exposes unrevealed content immediately');
+  // Dashboard entrance reveals are per card, never applied to primary controls or KPIs.
+  await motionPage.setViewportSize({width:1440,height:900});
+  await motionPage.emulateMedia({reducedMotion:'no-preference'});
+  await motionPage.getByRole('button',{name:'Explore demo inventory',exact:true}).click();
+  const motionDashboard=motionPage.locator('.inventoryDashboard');
+  await motionDashboard.waitFor();
+  await motionDashboard.locator('.standardInsightCard.idaRevealPending').first().waitFor({state:'attached'});
+  assert.equal(await motionDashboard.locator('.healthKpis .idaRevealPending,.healthKpis.idaRevealPending').count(),0);
+  assert.equal(await motionPage.locator('.dashboardContext .idaRevealPending').count(),0);
+  const targetCard=motionDashboard.locator('#dashboard-fleet-hardware .standardInsightCard').first();
+  assert.ok(await targetCard.evaluate(el=>el.classList.contains('idaRevealPending')));
+  await motionPage.getByRole('navigation',{name:'Dashboard sections'}).getByRole('link',{name:'Fleet & Hardware',exact:true}).click();
+  await motionPage.waitForFunction(()=>{const el=document.querySelector('#dashboard-fleet-hardware .standardInsightCard');return el?.classList.contains('idaRevealVisible')&&getComputedStyle(el).opacity==='1'});
+  await motionPage.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+  await motionPage.getByRole('navigation',{name:'Dashboard sections'}).getByRole('link',{name:'Fleet & Hardware',exact:true}).click();
+  assert.equal(await targetCard.evaluate(el=>getComputedStyle(el).opacity),'1','Dashboard cards do not replay');
+  await motionPage.emulateMedia({reducedMotion:'reduce'});
+  await motionPage.waitForFunction(()=>!document.querySelector('.inventoryDashboard .idaRevealPending,.inventoryDashboard .idaRevealVisible'));
+  assert.ok(await motionDashboard.locator('.standardInsightCard').last().evaluate(el=>getComputedStyle(el).opacity==='1'),'Reduced motion shows all dashboard cards immediately');
   await motionPage.close();
   const featureCards=features.locator('.homeFeature');
   const readFeatureAppearance=card=>card.evaluate(el=>{

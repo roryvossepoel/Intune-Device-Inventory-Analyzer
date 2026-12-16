@@ -7,6 +7,7 @@ import { createDemoInventory } from './demoData';
 import SmartTable from './SmartTable';
 import DashboardSections from './DashboardSections';
 import { dashboardAnchor } from './DashboardSection';
+import { useDashboardReveal } from './homepage-scroll-reveal';
 import { InsightGlyph, deviceTypeGlyph, platformGlyph } from './InsightCardHeader';
 import type { HealthSelection } from './HealthSecurity';
 import DashboardPlatformFilter from './DashboardPlatformFilter';
@@ -206,17 +207,35 @@ function DashboardJumpNav({devices}:{devices:Device[]}){
   const sectionKey=sections.join('|');
   useEffect(()=>{
     const titles=sectionKey.split('|');
+    const context=navRef.current?.closest<HTMLElement>('.dashboardContext');
+    const workspace=context?.parentElement;
+    const header=document.querySelector<HTMLElement>('.topbar');
     let raf=0;
-    const update=()=>{raf=0;const margin=Number.parseFloat(getComputedStyle(document.getElementById(dashboardAnchor(titles[0]))??document.body).scrollMarginTop)||100;const top=Math.max(margin+2,(navRef.current?.getBoundingClientRect().bottom??0)+16);let current=titles[0];for(const title of titles){const el=document.getElementById(dashboardAnchor(title));if(el&&el.getBoundingClientRect().top<=top)current=title}setActive(current)};
+    let offset=100;
+    const measure=()=>{
+      if(!context||!workspace)return;
+      workspace.style.setProperty('--dashboard-header-offset',(header?.offsetHeight??82)+'px');
+      const style=getComputedStyle(context);
+      // The sticky stack can change height when filters or horizontal navigation wrap.
+      offset=Math.ceil(style.position==='sticky'?(Number.parseFloat(style.top)||0)+context.offsetHeight+32:(header?.offsetHeight??82)+18);
+      workspace.style.setProperty('--dashboard-anchor-offset',offset+'px');
+    };
+    const update=()=>{raf=0;const top=offset+3;let current=titles[0];for(const title of titles){const el=document.getElementById(dashboardAnchor(title));if(el&&el.getBoundingClientRect().top<=top)current=title}setActive(current)};
     const schedule=()=>{if(!raf)raf=requestAnimationFrame(update)};
-    window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);schedule();
-    return()=>{window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);if(raf)cancelAnimationFrame(raf)};
+    const resize=()=>{measure();schedule()};
+    const observer=typeof ResizeObserver==='undefined'?null:new ResizeObserver(resize);
+    if(context)observer?.observe(context);
+    if(header)observer?.observe(header);
+    window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',resize);resize();
+    return()=>{observer?.disconnect();workspace?.style.removeProperty('--dashboard-anchor-offset');workspace?.style.removeProperty('--dashboard-header-offset');window.removeEventListener('scroll',schedule);window.removeEventListener('resize',resize);if(raf)cancelAnimationFrame(raf)};
   },[sectionKey]);
   const link=(title:string)=><a key={title} aria-current={active===title?'location':undefined} href={'#'+dashboardAnchor(title)} onClick={event=>{const section=document.getElementById(dashboardAnchor(title));if(section){event.preventDefault();setActive(title);section.scrollIntoView({block:'start'});section.focus({preventScroll:true})}}}>{title}</a>;
   return <nav ref={navRef} className="dashboardJumpNav" aria-label="Dashboard sections"><div className="dashboardJumpGroup">{main.map(link)}</div>{platformTitles.length>0&&<div className="dashboardJumpGroup platformJumpGroup">{platformTitles.map(link)}</div>}</nav>;
 }
 
 function Overview({devices,summary,assessmentTime,compliance,activePlatform,drill,onFinding,onInspect}:{onInspect:(selection:HealthSelection)=>void;devices:Device[];assessmentTime:number;summary:InventorySummary;compliance:[string,number][];activePlatform:string|null;drill:(field:NonNullable<Filter>['field'],label:string,value:string)=>void;onFinding:(id:FindingId)=>void}){
+  const dashboardRef=useRef<HTMLDivElement>(null);
+  useDashboardReveal(dashboardRef);
   const {total,compliant,noncompliant,grace,activity,complianceByActivity,encryption}=summary;
   const percent=(n:number,d:number)=>d?new Intl.NumberFormat(undefined,{style:'percent',minimumFractionDigits:1,maximumFractionDigits:1}).format(n/d):'—';
   const findings=summary.findings.filter(f=>f.deviceIds.length>0);
@@ -226,7 +245,7 @@ function Overview({devices,summary,assessmentTime,compliance,activePlatform,dril
     {title:'Inventory hygiene',icon:'inventory',ids:['inactive-90','duplicate-serial','unknown-checkin']}
   ];
   const visibleGroups=groups.map(group=>({...group,items:group.ids.flatMap(id=>findings.filter(f=>f.id===id))})).filter(group=>group.items.length);
-  return <div className="inventoryDashboard">
+  return <div className="inventoryDashboard" ref={dashboardRef}>
     <section className="healthKpis" id={dashboardAnchor('Overview')} tabIndex={-1}>
       <HealthKpi onClick={()=>onInspect({label:'Managed devices',detail:'All devices in the selected scope',deviceIds:devices.map(d=>d.id)})} icon="devices" label="Managed devices" value={formatNumber(total)} note={formatNumber(activity.active)+' checked in within 30 days'} tone="blue"/>
       <HealthKpi onClick={()=>onInspect({label:'Compliance',detail:'Reported compliant devices',deviceIds:devices.filter(d=>complianceKey(d)==='compliant').map(d=>d.id)})} icon="compliance" label="Compliance" value={percent(compliant,total)} note={percent(complianceByActivity.active.compliant,activity.active)+' of active devices'} tone={!total?'neutral':compliant/total>=.9?'good':compliant/total>=.75?'warn':'bad'}/>
