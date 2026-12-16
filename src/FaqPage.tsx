@@ -1,56 +1,103 @@
 import { isValidElement, useMemo, useState, type ReactNode } from 'react';
 
-type FaqEntry={category:string;q:string;answer:ReactNode};
+type FaqEntry = { q: string; answer: ReactNode };
+type FaqGroup = { id: string; title: string; entries: FaqEntry[] };
+const projectUrl = 'https://github.com/roryvossepoel/Intune-Device-Inventory-Analyzer';
 
-const entries:FaqEntry[]=[
-  {category:'About',q:'Why does the Intune Device Inventory Analyzer exist?',answer:<>The Analyzer was built to make it easy to gain useful insight into Intune-managed devices without having to set up BI tooling, Microsoft Graph integrations or a separate backend. You simply create a native device inventory export in Intune and open the resulting ZIP or CSV file in your browser. The inventory is processed locally; device and user data is not uploaded or stored by the Analyzer. The project is open source, so you can inspect the code, run it as-is or self-host it in your own environment.</>},
-  {category:'Dashboard',q:'Why are these four KPIs shown at the top of the dashboard?',answer:<>The KPI row is intentionally limited to four signals that answer different questions without duplicating the detailed cards below: <strong>Managed devices</strong> shows the size of the current scope, <strong>Compliant devices</strong> shows current management health, <strong>Lifecycle risk</strong> highlights devices that may require an OS or patching action, and <strong>No check-in for 30+ days</strong> identifies devices that have not recently reported back to Intune. Keeping the row small makes it an at-a-glance summary rather than a second dashboard.</>},
-  {category:'Dashboard',q:'What do the dashboard colors mean?',answer:<>Colors are used as a visual aid and do not replace the underlying Intune status. <strong>Blue</strong> is informational and is mainly used for scope. <strong>Green</strong> represents a healthy or clear state, <strong>amber</strong> means attention may be needed, <strong>red</strong> represents a stronger risk or critical condition, and <strong>gray</strong> is used for unknown or unavailable information.<br/><br/>The colors inside charts describe individual device states. For example, Compliant and Encrypted are green, In grace period is amber, Noncompliant and Not encrypted are red, and Unknown is gray. The color of a card&apos;s header icon is different: it summarizes the overall health of the current scope.<br/><br/><strong>Compliance</strong> is green from 90%, amber from 75% to below 90%, and red below 75%. <strong>Encryption</strong> is green from 98%, amber from 90% to below 98%, and red below 90%. <strong>Security attention</strong> is green when no security signals are detected, amber when only warning-level signals are present, and red when at least one critical signal such as a jailbroken or rooted device is present.<br/><br/><strong>Lifecycle risk</strong> is green when no known risk is found, amber when risk is present but no assessed device is already out of support, and red when at least one assessed device is out of support. <strong>No check-in for 30+ days</strong> is green when no scoped devices exceed 30 days without a check-in and amber when one or more do.</>},
-  {category:'Dashboard',q:'How are the dashboard KPIs calculated?',answer:<><strong>Managed devices</strong> is the number of devices in the current dashboard platform scope.<br/><br/><strong>Compliant devices</strong> is the percentage of scoped devices whose reported Intune compliance state is Compliant. The supporting number shows the device count.<br/><br/><strong>Lifecycle risk</strong> uses the most reliable lifecycle signal available per supported platform. Windows devices are counted as at risk when their detected release is out of support or reaches end of support within six months, using the applicable Home/Pro or Enterprise/Education lifecycle where the SKU can be determined. Android devices are counted as at risk when the reported security patch level is more than 90 days old. iOS/iPadOS and macOS are treated as supported while Apple is still publishing security updates for that OS branch; Apple does not publish fixed end-of-support dates for these releases. Linux lifecycle evaluation is currently limited to Ubuntu, where standard Canonical support dates are used and a release becomes a risk when support has ended or ends within six months. Linux distributions other than Ubuntu are not assessed. The supporting text shows how many scoped devices could be evaluated with these rules.<br/><br/><strong>No check-in for 30+ days</strong> counts scoped devices whose last reported Intune check-in is more than 30 days ago. The KPI subtitle shows what percentage of the current scope this represents. Devices without a usable last check-in timestamp are not counted.</>},
-  {category:'Privacy',q:'Is my Intune data uploaded or stored?',answer:<>No. Your inventory is read and analyzed locally in your browser. Device and user data is not sent to an application backend and the loaded inventory is not persisted by the Analyzer.</>},
-  {category:'Import',q:'How do I create the input file?',answer:<>Create a native device inventory export in Microsoft Intune and open the resulting ZIP or CSV file in the Analyzer. The application parses and normalizes the export locally.</>},
-  {category:'Interface',q:'Why do some categories, cards or filters appear or disappear?',answer:<><strong>Intune Device Inventory Analyzer is inventory-aware.</strong> The interface adapts to the devices in your imported inventory and to the platform scope you select. Categories, dashboard cards and filters are only shown when they are relevant, so empty or inapplicable information does not clutter the interface.<br/><br/>For example, Apple-specific cards and filters are only shown when iOS/iPadOS devices are present, Cellular capability is only relevant to supported mobile platforms, and platform-specific architecture or management insights only appear when that platform exists in the current scope. Selecting a platform can therefore dynamically change which cards and filters are available.</>},
-  {category:'Apple',q:'How are iPhone and iPad devices represented?',answer:<>The Analyzer presents managed iPhone and iPad devices consistently as <strong>iOS/iPadOS</strong> in the interface. Internally, related Intune platform values can still be normalized into one technical platform family so filtering and reporting remain consistent.</>},
-  {category:'Privacy',q:'What happens when I close or reload the page?',answer:<>The loaded inventory is held only in the current browser session. Reloading or closing the page removes the loaded inventory from the application.</>},
-  {category:'Project',q:'Is the project open source?',answer:<>Yes. The source code is public on GitHub. You can review how local processing works, download the project, fork it and adapt it for your own use.</>},
-  {category:'Project',q:'Can I suggest a feature or contribute?',answer:<>Yes. Suggestions, additional data mappings, Device Intelligence sources and code contributions are welcome through GitHub.</>}
+const groups: FaqGroup[] = [
+  { id: 'getting-started', title: 'Getting started', entries: [
+    { q: 'What does the Analyzer do?', answer: <>It turns a native Microsoft Intune device inventory export into an interactive dashboard, searchable Device Explorer and management reports. No Microsoft Graph integration, tenant sign-in or separate application backend is required.</> },
+    { q: 'How do I obtain an inventory export?', answer: <>Open the Microsoft Intune admin center, go to the list of managed devices and use its export action. Include the available inventory columns and keep the downloaded CSV or ZIP unchanged. Then open that file in the Analyzer. No tenant connection is needed by the Analyzer itself.</> },
+    { q: 'Which files can I open?', answer: <>Use a device inventory export from the Microsoft Intune admin center. Open the CSV directly or the ZIP containing a single CSV. If an archive contains multiple CSV files, extract the device inventory CSV first and open that file instead. Keep the original export columns for the most complete insights. For browser safety, the file and extracted CSV are limited to 64 MiB, with up to 100,000 rows, 200 columns and 6 million cells. Export a smaller scope if a limit is reached.</> },
+    { q: 'Can I try the Analyzer without my own inventory?', answer: <>Yes. Choose Explore demo inventory on the homepage to try the dashboard, Device Explorer and reports with synthetic example data. The demo does not represent a real organization.</> },
+  ] },
+  { id: 'privacy', title: 'Privacy & data', entries: [
+    { q: 'Is my Intune inventory uploaded or stored?', answer: <>No. Device and user data from your export is read and analyzed locally in your browser. The Analyzer does not send the inventory to a server or persist it in browser storage.</> },
+    { q: 'What happens when I reload or close the page?', answer: <>The loaded inventory is held in memory. Returning to the homepage retains the inventory while the tab remains open. Reloading or closing the page removes it from the Analyzer. Your original export and any files you downloaded remain on your device.</> },
+    { q: 'Are downloaded reports and CSV files private too?', answer: <>Files are generated locally, but they can contain information from your inventory. Store and share them according to your organization's data protection requirements. The Analyzer cannot control what happens to files once downloaded.</> },
+  ] },
+  { id: 'dashboard', title: 'Understanding the dashboard', entries: [
+    { q: 'How are the four dashboard KPIs calculated?', answer: <>
+      <dl className="faqDefinitions">
+        <div><dt>Managed devices</dt><dd>All device records in the selected scope, including a count of those checked in within 30 days.</dd></div>
+        <div><dt>Compliance</dt><dd>The percentage of scoped records reported as compliant, with a separate percentage for active devices.</dd></div>
+        <div><dt>Reported encryption</dt><dd>The percentage reported as encrypted, with separate counts for not encrypted and unknown.</dd></div>
+        <div><dt>Inactive devices (&gt;30 days)</dt><dd>Devices whose last reported check-in is older than 30 days. The supporting counts distinguish devices over 90 days and unknown check-in dates.</dd></div>
+      </dl>
+    </> },
+    { q: 'Why do cards, counts and filters change with my selection?', answer: <>Platform and activity selections narrow the inventory used by the dashboard and Explorer. Platform-specific cards and filters appear when relevant to the selected scope. Related findings can overlap, so their counts should not be added together as if they were distinct devices.</> },
+    { q: 'What do the status colors and unknown values mean?', answer: <>Blue identifies informational metrics, green a favorable reported state, amber a signal that may require attention, and red an adverse or critical state. Gray represents unknown or unavailable information. An unknown value is not proof that a device is compliant, encrypted, healthy or at risk.</> },
+    { q: 'What does device activity mean?', answer: <>Active devices reported a check-in within the last 30 days. Inactive devices last checked in more than 30 days ago; devices over 90 days form a subset. Missing, invalid or future check-in timestamps are treated as unknown, not inactive.</> },
+    { q: 'How should I interpret lifecycle and security findings?', answer: <>The Analyzer uses available inventory fields and built-in lifecycle reference data. Windows lifecycle assessment depends on the detected release and applicable edition; an unrecognized release or edition cannot establish support status. Android patch levels older than 90 days are an attention signal, not proof of a specific vulnerability. Findings describe a snapshot to investigate, not an automatic remediation recommendation.</> },
+    { q: 'Does the dashboard show live Intune information?', answer: <>No. Insights reflect the contents of the imported export and the Analyzer's assessment rules and reference data. To review a newer inventory, generate and open a fresh export. Confirm important findings in Intune before taking action.</> },
+  ] },
+  { id: 'explorer-reports', title: 'Device Explorer & reports', entries: [
+    { q: 'Can I see which devices contribute to a finding?', answer: <>Select a device-count KPI, supported chart row or attention finding to open the corresponding records in Device Explorer. Combine search and filters, inspect the original export fields on a device and download the filtered results as CSV. Exported text that resembles a spreadsheet formula is escaped to reduce the risk of accidental formula execution; original inventory fields remain unchanged in the Analyzer.</> },
+    { q: 'What do possible duplicate devices mean?', answer: <>Records with a shared serial number can indicate multiple registrations of the same physical device. Treat them as candidates for investigation rather than proof of a duplicate or a recommendation to delete a record.</> },
+    { q: 'Can I create a report of my inventory?', answer: <>Open Reports to choose management assessment topics and review the resulting document. Download it as HTML or use Print / Save as PDF in your browser. Reports reflect the inventory and available information, not a live tenant assessment.</> },
+  ] },
+  { id: 'project-support', title: 'Project & support', entries: [
+    { q: 'Is this an open-source project?', answer: <>Yes. You can inspect the <a href={projectUrl} target="_blank" rel="noreferrer">source code on GitHub</a>, review how the local analysis works, fork the project or host it yourself.</> },
+    { q: 'Where can I report a problem or suggest an improvement?', answer: <>Use <a href={projectUrl+'/issues'} target="_blank" rel="noreferrer">GitHub Issues</a> for reproducible issues, suggestions or missing device intelligence mappings. Describe the affected view and expected result, but do not attach real device inventory or personal data.</> },
+  ] },
 ];
 
-function textOf(node:ReactNode):string{
-  if(typeof node==='string'||typeof node==='number')return String(node);
-  if(Array.isArray(node))return node.map(textOf).join(' ');
-  if(isValidElement<{children?:ReactNode}>(node))return textOf(node.props.children);
+function textOf(node: ReactNode): string {
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join(' ');
+  if (isValidElement<{ children?: ReactNode }>(node)) return textOf(node.props.children);
   return '';
 }
 
-export default function FaqPage(){
-  const [query,setQuery]=useState('');
-  const normalized=query.trim().toLowerCase();
-  const filtered=useMemo(()=>normalized?entries.filter(entry=>`${entry.category} ${entry.q} ${textOf(entry.answer)}`.toLowerCase().includes(normalized)):entries,[normalized]);
+export default function FaqPage() {
+  const [query, setQuery] = useState('');
+  const normalized = query.trim().toLowerCase();
+  const filtered = useMemo(() => groups.map(group => ({
+    ...group,
+    entries: normalized ? group.entries.filter(entry =>
+      `${group.title} ${entry.q} ${textOf(entry.answer)}`.toLowerCase().includes(normalized)
+    ) : group.entries,
+  })).filter(group => group.entries.length > 0), [normalized]);
+  const count = filtered.reduce((sum, group) => sum + group.entries.length, 0);
 
   return <main className="faqPage workspace">
-    <section className="pageHead faqPageHead">
+    <header className="faqPageHead">
       <div>
-        <span className="eyebrow">FAQ</span>
-        <h1>FAQ</h1>
-        <p>Search answers about how the Analyzer works, what happens to your inventory data, and how dashboard insights are calculated.</p>
+        <h1>Frequently asked questions</h1>
+        <p>Find out how the Analyzer works, how your data is handled and what the inventory insights mean.</p>
       </div>
-      <div className={`faqSearch ${query?'hasValue':''}`}>
+      <div className="faqSearch">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
-        <input value={query} onChange={event=>setQuery(event.target.value)} type="search" placeholder="Search FAQ…" aria-label="Search frequently asked questions"/>
-        {query&&<button type="button" onClick={()=>setQuery('')} aria-label="Clear FAQ search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>}
+        <input value={query} onChange={event => setQuery(event.target.value)} type="search" placeholder="Search FAQ…" aria-label="Search frequently asked questions"/>
+        {query && <button type="button" onClick={() => setQuery('')} aria-label="Clear FAQ search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>}
       </div>
-    </section>
+    </header>
 
-    {filtered.length>0?<section className="faqPageGrid" aria-live="polite">{filtered.map((entry,index)=><Faq key={entry.q} entry={entry} index={index}/>)}</section>:<section className="faqEmpty" aria-live="polite"><span className="faqEmptyIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg></span><h2>No matching questions</h2><p>Try a broader term such as <strong>encryption</strong>, <strong>lifecycle</strong>, <strong>privacy</strong> or <strong>export</strong>.</p><button type="button" onClick={()=>setQuery('')}>Clear search</button></section>}
+    <div className="faqReadingLayout">
+      <aside className="faqTopics">
+        <nav aria-label="FAQ topics">
+          <h2>Topics</h2>
+          {filtered.map(group => <a key={group.id} href={'#faq-'+group.id} onClick={event => {
+            event.preventDefault();
+            document.getElementById('faq-'+group.id)?.scrollIntoView({ block: 'start' });
+          }}>{group.title}</a>)}
+        </nav>
+      </aside>
 
-    <section className="faqCta"><div><span>OPEN SOURCE</span><h2>Want to inspect, improve or extend it?</h2><p>The complete source is available on GitHub.</p></div><a href="https://github.com/roryvossepoel/Intune-Device-Inventory-Analyzer" target="_blank" rel="noreferrer">View project on GitHub <b>↗</b></a></section>
+      <div className="faqReadingContent">
+        {normalized && <p className="faqSearchStatus" role="status">{count} {count === 1 ? 'answer' : 'answers'} found</p>}
+        {filtered.length ? filtered.map(group => <section key={group.id} id={'faq-'+group.id} className="faqSection" aria-labelledby={'faq-heading-'+group.id}>
+          <h2 id={'faq-heading-'+group.id}>{group.title}</h2>
+          {group.entries.map(entry => <article className="faqEntry" key={entry.q}>
+            <h3>{entry.q}</h3>
+            <div className="faqEntryAnswer">{entry.answer}</div>
+          </article>)}
+        </section>) : <section className="faqEmpty">
+          <h2>No matching questions</h2>
+          <p>Try a different search term.</p>
+          <button type="button" onClick={() => setQuery('')}>Clear search</button>
+        </section>}
+      </div>
+    </div>
   </main>;
-}
-
-function Faq({entry,index}:{entry:FaqEntry;index:number}){
-  return <details className="faqItem" name="faq">
-    <summary><span className="faqNumber">{String(index+1).padStart(2,'0')}</span><span className="faqQuestion"><small>{entry.category}</small><strong>{entry.q}</strong></span><span className="faqToggle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></svg></span></summary>
-    <div className="faqAnswer"><p>{entry.answer}</p></div>
-  </details>;
 }

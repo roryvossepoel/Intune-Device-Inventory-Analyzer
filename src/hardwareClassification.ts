@@ -14,13 +14,17 @@ export function appleDeviceFamily(device:Device){
   // Intune commonly reports the generic OS value "iOS/iPadOS" for both
   // families, so sourceOS itself must not be used as an iPad signal.
   const hardwareSignal=`${device.model||''} ${rawValue(device,[/^ProductName$/i,/^Product name$/i])}`.toLowerCase();
-  if(hardwareSignal.includes('ipad')||device.platform==='ipados')return 'iPad';
-  if(hardwareSignal.includes('iphone')||device.platform==='ios')return 'iPhone';
+  if(hardwareSignal.includes('ipad'))return 'iPad';
+  if(hardwareSignal.includes('iphone'))return 'iPhone';
 
-  // Only use sourceOS when it is an unambiguous family value.
+  // The importer maps a generic iOS/iPadOS source without hardware evidence
+  // to ios for platform filtering. That fallback is not proof of an iPhone.
   const source=(device.sourceOS||'').trim().toLowerCase();
+  if(source.includes('ios')&&source.includes('ipados'))return 'Unknown';
   if(source==='ipados'||source.startsWith('ipados '))return 'iPad';
   if(source==='ios'||source.startsWith('ios '))return 'iPhone';
+  if(device.platform==='ipados')return 'iPad';
+  if(device.platform==='ios')return 'iPhone';
   return 'Unknown';
 }
 

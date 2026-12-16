@@ -5,7 +5,7 @@ const fmt=(n:number)=>n.toLocaleString();
 const clean=(v:string|null|undefined)=>v?.trim()||'Unknown';
 const pct=(n:number,total:number)=>total?`${(n/total*100).toFixed(1)}%`:'0.0%';
 const daysSince=(value:string|null)=>{if(!value)return null;const time=Date.parse(value);return Number.isFinite(time)?(Date.now()-time)/86400000:null};
-function countValues(values:string[]){return Object.entries(values.reduce<Record<string,number>>((a,v)=>{a[v]=(a[v]??0)+1;return a},{})).sort((a,b)=>b[1]-a[1])}
+function countValues(values:string[]){return Object.entries(values.reduce<Record<string,number>>((a,v)=>{a[v]=(a[v]??0)+1;return a},Object.create(null))).sort((a,b)=>b[1]-a[1])}
 function rawValue(device:Device,patterns:RegExp[]){for(const [name,value] of Object.entries(device.raw)){if(patterns.some(p=>p.test(name))&&value?.trim())return value.trim()}return ''}
 function osFamily(platform:string){return platform==='ios'||platform==='ipados'?'iosipados':platform}
 function platformFamily(platform:string){return platform==='ios'||platform==='ipados'?'applemobile':platform}
@@ -37,7 +37,7 @@ export default function ExtendedInsights({devices,showPlatformDistribution=true}
   const manufacturerCounts=countValues(devices.map(d=>clean(d.manufacturer))).filter(([n])=>n!=='Unknown');
   const modelCounts=countValues(devices.map(d=>clean(d.model)).filter(v=>v!=='Unknown'));
   const platformCounts=countValues(devices.map(d=>platformFamily(d.platform))).filter(([n])=>n!=='unknown');
-  const byPlatform=Object.entries(devices.reduce<Record<string,Device[]>>((a,d)=>{const family=osFamily(d.platform);(a[family]??=[]).push(d);return a},{})).sort((a,b)=>b[1].length-a[1].length);
+  const byPlatform=Object.entries(devices.reduce<Record<string,Device[]>>((a,d)=>{const family=osFamily(d.platform);(a[family]??=[]).push(d);return a},Object.create(null))).sort((a,b)=>b[1].length-a[1].length);
   const fragmentation=byPlatform.map(([platform,list])=>{const versions=countValues(list.map(d=>clean(d.osVersion))),top=versions[0];return{platform,devices:list.length,versions:versions.length,topVersion:top?.[0]||'Unknown',topCount:top?.[1]||0}});
   const userCounts=countValues(devices.map(d=>clean(d.userUpn||d.userDisplayName)).filter(v=>v!=='Unknown'));
   const userDistribution=[['1 device',userCounts.filter(([,n])=>n===1).length],['2 devices',userCounts.filter(([,n])=>n===2).length],['3+ devices',userCounts.filter(([,n])=>n>=3).length]] as [string,number][];

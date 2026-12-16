@@ -16,8 +16,9 @@ const DAY=86400000;
 // Source reviewed 2026-10-02: Apple security releases.
 const SUPPORTED_IOS_IPADOS_MAJORS=new Set([27,26,18,17,16,15]);
 const KNOWN_IOS_IPADOS_MAJORS=new Set([27,26,18,17,16,15,14,13,12,11,10,9]);
-const SUPPORTED_MACOS_MAJORS=new Set([26,15,14]);
-const KNOWN_MACOS_MAJORS=new Set([26,15,14,13,12,11,10]);
+// macOS 27 security updates verified against Apple's December 14, 2026 releases.
+const SUPPORTED_MACOS_MAJORS=new Set([27,26,15,14]);
+const KNOWN_MACOS_MAJORS=new Set([27,26,15,14,13,12,11,10]);
 
 // Ubuntu is the only Linux distribution for which the Analyzer currently
 // evaluates lifecycle. Dates are end of standard security maintenance.

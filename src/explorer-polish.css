@@ -1,0 +1,103 @@
+/* Device Explorer: one filter hierarchy, neutral surfaces and shared glyphs. */
+/* Keep menus unclipped while the card retains the dashboard's visible rounded edge. */
+.workspace .inventoryScopeBar:has(+.deviceExplorerCard){margin-bottom:20px}
+@media(min-width:1600px){.workspace .inventoryScopeBar:has(+.deviceExplorerCard){margin-bottom:24px}}
+@media(max-width:760px){.workspace .inventoryScopeBar:has(+.deviceExplorerCard){margin-bottom:16px}}
+.dataCard.deviceExplorerCard{min-width:0;max-width:100%;overflow:visible;border:1px solid #cddbea;border-radius:16px;background:linear-gradient(180deg,#fff,#f8fbff);box-shadow:0 3px 12px rgba(19,57,103,.055)}
+.deviceExplorerCard>.dataHead{padding:22px 24px 12px;border:0;min-height:0;background:transparent;border-radius:15px 15px 0 0}
+.deviceExplorerCard>.dataHead h2{font-size:20px;line-height:1.35;margin:0}
+.deviceExplorerCard>.dataHead p:empty{display:none}
+.deviceExplorerCard .explorerFilterShell{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:0 24px 16px;border:0;background:transparent}
+.deviceExplorerCard .deviceFilterPanel{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;padding:0;border:0;background:transparent}
+.deviceExplorerCard .deviceFilterPanel>.multiFilter{min-width:0;gap:6px}
+.deviceExplorerCard .deviceFilterPanel>.multiFilter>span{font-size:14px!important;font-weight:600;line-height:20px;color:#40566e}
+.deviceExplorerCard .multiFilterTrigger{height:42px;font-size:14px!important;border-color:#d6e0e9;border-radius:9px;color:#183858}
+.deviceExplorerCard .multiFilterMenu{z-index:25;min-width:100%;width:max-content;max-width:min(360px,calc(100vw - 54px));box-shadow:0 10px 24px #172f4a1f}
+.deviceExplorerCard .multiFilterMenu label,.deviceExplorerCard .multiFilterMenu button,.deviceExplorerCard .multiFilterMenu span{font-size:14px!important}
+.deviceExplorerCard .multiFilterMenu label{white-space:normal;overflow-wrap:anywhere}
+.explorerOptionSearch{width:100%;margin:4px 0 6px;padding:8px;border:1px solid #d6e0e9;border-radius:6px;font:inherit;font-size:14px}
+.deviceExplorerCard .explorerAdvancedToggle{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:7px 12px;border:1px solid #d5e0eb;border-radius:9px;background:#f8fbfd;color:#28629c;font:inherit;font-size:14px;font-weight:600;line-height:20px;cursor:pointer;white-space:nowrap;box-shadow:none}
+.deviceExplorerCard .explorerAdvancedToggle:hover,.deviceExplorerCard .explorerAdvancedToggle[aria-expanded="true"]{color:#174a83;background:#edf5fc;border-color:#b4cbe6}
+.deviceExplorerCard .explorerAdvancedToggle .explorerFilterIcon{width:18px;height:18px;flex:none}
+.deviceExplorerCard .explorerAdvancedToggle .multiFilterChevron{position:static;transform:none;width:16px;height:16px;flex:none;margin-left:2px}
+.deviceExplorerCard .explorerAdvancedFilters{grid-template-columns:repeat(4,minmax(0,1fr));padding-top:16px;border-top:1px solid #e6edf2}
+.deviceExplorerCard .explorerAdvancedFilters .ageRangeFilter{grid-column:span 2!important;padding:14px;border:1px solid #e2e8ef;background:#fbfdff}
+.deviceExplorerCard .ageRangeHead>span,.deviceExplorerCard .ageRangeHead>strong,.deviceExplorerCard .ageRangeActions label,.deviceExplorerCard .ageRangeActions small,.deviceExplorerCard .ageRangeScale small{font-size:14px!important}
+.deviceExplorerCard .ageRangeHead>span,.deviceExplorerCard .ageRangeHead>strong{font-weight:500;line-height:20px}
+.deviceExplorerCard .ageRangeActions label,.deviceExplorerCard .ageRangeActions label span{font-weight:400;line-height:20px;color:#425b79}
+.explorerActiveFilters{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding-top:12px;border-top:1px solid #e6edf2}
+.explorerChipList{display:flex;flex:1;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.explorerFilterChip{display:inline-flex;align-items:center;gap:10px;max-width:100%;overflow-wrap:anywhere;text-align:left;border:1px solid #cedeef;background:#edf5fc;border-radius:8px;padding:7px 10px;font:inherit;font-size:14px;font-weight:500;line-height:20px;color:#214f81;cursor:pointer}
+.explorerFilterChip:hover{background:#e2eefb;border-color:#9bbddd}
+.explorerFilterChip span{font-size:18px;line-height:1;color:#456482}
+.explorerClearAll{border:0;background:transparent;color:#28629c;padding:7px 0;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.explorerSelectionNote{flex-basis:100%;color:#526b80;font-size:14px;font-weight:400}
+.deviceExplorerCard .deviceTableToolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 24px;background:#f8fbfd;border-block:1px solid #e4eaf0}
+.deviceExplorerCard .deviceTableToolbar .tableToolbarActions{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap}
+.deviceExplorerCard .deviceCsvExport{position:static!important;z-index:auto}
+.deviceExplorerCard .tableExport{font-size:14px!important;min-height:40px;height:auto;padding:8px 12px;border:1px solid #cddbea;box-shadow:none;background:#fff}
+.deviceExplorerCard .tableColumns b{display:inline-flex;align-items:center;justify-content:center;align-self:center;flex:none;box-sizing:border-box;min-width:20px;height:20px;margin:0;padding:0 5px;border-radius:999px;font-size:14px!important;font-weight:600;font-variant-numeric:tabular-nums;line-height:1;text-align:center}
+.deviceExplorerCard .deviceResultNumbers strong{font-size:18px!important;color:#10243e}
+.deviceExplorerCard .deviceResultNumbers span{font-size:14px!important;color:#526b80}
+.deviceExplorerCard .smartTableWrap{overflow:auto!important;max-height:min(65vh,720px);max-width:100%;scrollbar-gutter:stable;isolation:isolate;border-top:0}
+.deviceExplorerCard .smartTable{min-width:100%;border-collapse:separate;border-spacing:0}
+.deviceExplorerCard .smartTable thead th{position:sticky!important;top:0!important;z-index:3;background:#f0f5fa;border-bottom:1px solid #d8e2ed;box-shadow:none}
+.deviceExplorerCard .smartTable thead th:first-child{left:0;z-index:4}
+.deviceExplorerCard .smartTable tbody td:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:2px 0 4px #2137500d}
+.deviceExplorerCard .smartTable tbody tr:nth-child(even) td:first-child{background:#f8fbff}
+.deviceExplorerCard .smartTable tbody tr:hover td:first-child,.deviceExplorerCard .smartTable tbody tr:focus-visible td:first-child{background:#eaf3fc}
+.deviceExplorerCard .smartTable th button{font-size:14px!important;letter-spacing:0;text-transform:none;font-weight:650;color:#304c68;min-height:44px;text-decoration:none}
+.deviceExplorerCard .smartTable th.sorted button{color:#205a9a;background:#e6eff9}
+.deviceExplorerCard .smartTable th .columnDragHandle{opacity:0}
+.deviceExplorerCard .smartTable th:hover .columnDragHandle,.deviceExplorerCard .smartTable th:focus-within .columnDragHandle,.deviceExplorerCard .smartTable th.columnDragging .columnDragHandle{opacity:.7}
+.deviceExplorerCard .smartTable td,.deviceExplorerCard .smartTable td strong,.deviceExplorerCard .smartTable td small{font-size:14px!important;line-height:1.4}
+.deviceExplorerCard .smartTable td{padding-top:10px!important;padding-bottom:10px!important;color:#173652}
+.deviceExplorerCard .smartTable .deviceNameText small{color:#60748a;font-weight:400}
+.deviceExplorerCard .smartTable .complianceBadge{font-size:14px!important;font-weight:600;border-radius:7px}
+.explorerPlatform{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-size:14px;font-weight:500;color:#294a69}
+.explorerPlatform svg{width:18px;height:18px;flex:none;color:#526b80}
+.deviceExplorerCard .deviceTablePager{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 24px;border-radius:0 0 16px 16px;font-size:14px!important}
+.deviceExplorerCard .deviceTablePager .pagerActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.deviceExplorerCard .deviceTablePager button,.deviceExplorerCard .deviceTablePager select,.deviceExplorerCard .deviceTablePager label{font-size:14px!important}
+.deviceExplorerCard .enhancedColumnPicker{margin:0;padding:16px 24px;border:0;border-bottom:1px solid #e4eaf0;border-radius:0}
+.deviceExplorerCard .enhancedColumnPicker *{font-size:14px!important}
+.deviceExplorerCard button:focus-visible,.deviceExplorerCard tr:focus-visible,.deviceDetailV2 button:focus-visible,.deviceDetailV2 summary:focus-visible,.inventoryDashboard .healthKpi:focus-visible{outline:2px solid #3978cc!important;outline-offset:2px}
+.deviceExplorerCard tr:focus-visible td{background:#eaf3fc!important}
+.inventoryDashboard button.healthKpi{text-align:left;font:inherit;width:100%;cursor:pointer;color:inherit}
+.inventoryDashboard button.healthKpi:hover{box-shadow:0 6px 18px #204a7b24!important}
+.deviceDetailV2{padding:24px!important;background:#f3f7fa!important}
+.deviceDetailV2 .drawerTop{margin-bottom:18px;align-items:center}
+.deviceDetailV2 .drawerTop button{font-size:14px!important}
+.deviceDetailV2 .deviceDetailHero{align-items:center;background:linear-gradient(180deg,#fff,#f8fbfd);color:#10243e;border:1px solid #d9e3ed;border-radius:16px;padding:24px;box-shadow:0 4px 12px #203b5810;margin-bottom:18px}
+.explorerDetailTitle{display:flex;gap:16px;align-items:center;min-width:0}
+.explorerDetailTitle h2{font-size:24px!important;overflow-wrap:anywhere}
+.explorerDetailGlyph{width:48px;height:48px;border-radius:12px;background:#e3edf9;color:#2d639d;display:grid;place-items:center;flex:none}
+.explorerDetailGlyph svg{width:26px;height:26px}
+.deviceDetailV2 .deviceDetailHero p{font-size:14px!important;color:#526b80}
+.deviceDetailV2 .deviceStatusBadge{font-size:14px!important;min-height:28px;border-radius:7px;background:#edf2f7;border:1px solid #dfe6ef;color:#53687d;backdrop-filter:none;font-weight:600}
+.deviceDetailV2 .deviceStatusBadge.good{background:#e8f5ee;color:#176647;border-color:#d3e8db}
+.deviceDetailV2 .deviceStatusBadge.bad{background:#fbe9e9;color:#a42e40;border-color:#f1d5d9}
+.deviceDetailV2 .deviceStatusBadge.warn{background:#fff5da;color:#855a13;border-color:#efe3bf}
+.deviceDetailV2 .deviceSummaryGrid,.deviceDetailV2 .deviceIntelligenceTiles{gap:12px}
+.deviceDetailV2 .deviceSummaryGrid{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:18px}
+.deviceDetailV2 .deviceSummaryGrid article,.deviceDetailV2 .deviceIntelligenceTile{padding:16px;border-radius:12px}
+.deviceDetailV2 .deviceSummaryGrid span,.deviceDetailV2 .deviceIntelligenceTile>span{font-size:14px!important;letter-spacing:0;text-transform:none;color:#526b80}
+.deviceDetailV2 .deviceSummaryGrid strong,.deviceDetailV2 .deviceIntelligenceTile>strong{font-size:15px!important;white-space:normal;overflow-wrap:anywhere}
+.deviceDetailV2 .deviceIntelligenceTile>small,.deviceDetailV2 .rawTitle>span,.deviceDetailV2 .rawTitle p,.deviceDetailV2 .raw summary,.deviceDetailV2 .rawGrid span,.deviceDetailV2 .rawGrid strong,.deviceDetailV2 .deviceDetailCards span,.deviceDetailV2 .deviceDetailCards strong{font-size:14px!important;overflow-wrap:anywhere}
+.deviceDetailV2 .deviceSectionHeading h3,.deviceDetailV2 .rawTitle h3,.deviceDetailV2 .deviceDetailCards h3{font-size:18px!important}
+.deviceDetailV2 .deviceIntelligenceSummary{padding:20px;border-radius:16px;margin-bottom:18px;background:#fff}
+.deviceDetailV2 .deviceDetailCards{gap:12px}
+.deviceDetailV2 .deviceDetailCards article{padding:16px;border-radius:12px}
+@media(max-width:1100px){.deviceExplorerCard .deviceFilterPanel{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.deviceExplorerCard>.dataHead{padding:18px 16px 10px}.deviceExplorerCard .explorerFilterShell{padding:0 16px 14px}.deviceExplorerCard .deviceFilterPanel{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.deviceExplorerCard .explorerAdvancedFilters .ageRangeFilter{grid-column:1/-1!important}.deviceExplorerCard .multiFilter:nth-child(even) .multiFilterMenu{right:0;left:auto}.deviceExplorerCard .deviceTableToolbar{padding:12px 16px;flex-wrap:wrap}.deviceExplorerCard .deviceTableToolbar .tableToolbarActions{justify-content:flex-start}.deviceExplorerCard .deviceTablePager{padding:12px 16px}.deviceExplorerCard .smartTable tbody td:first-child,.deviceExplorerCard .smartTable thead th:first-child{position:static!important}.deviceExplorerCard .smartTable thead th:first-child{position:sticky!important;left:auto;top:0!important;z-index:3}.deviceDetailV2{padding:16px!important}.deviceDetailV2 .deviceDetailHero{padding:18px;align-items:flex-start}.deviceDetailV2 .deviceSummaryGrid{grid-template-columns:1fr}}
+
+.deviceExplorerCard .explorerNoFacetValues{display:block;padding:9px 10px;color:#60758a;font-size:13px;font-weight:400}
+.deviceExplorerCard .multiFilterMenu label small{font-weight:400;color:#60758a;font-size:12px}
+
+/* Search belongs with the result controls and the filtered export. */
+.deviceExplorerCard .deviceTableToolbar{padding-block:10px;flex-wrap:wrap}
+.deviceExplorerCard .deviceTableToolbar .tableToolbarActions{flex:1}
+.deviceExplorerCard .deviceToolbarSearch{flex:1;min-width:180px;max-width:320px}
+.deviceExplorerCard .deviceToolbarSearch .search{width:100%;min-width:0;margin:0}
+.deviceExplorerCard .deviceToolbarSearch .search input{width:100%;min-height:40px}
+@media(max-width:640px){.deviceExplorerCard .deviceTableToolbar .tableToolbarActions{flex-basis:100%}.deviceExplorerCard .deviceToolbarSearch{flex-basis:100%;max-width:none;min-width:0}}

@@ -1,36 +1,57 @@
+import { useEffect, useRef } from 'react';
+import { InsightGlyph, deviceTypeGlyph, platformGlyph } from './InsightCardHeader';
+import { hardwareType } from './hardwareClassification';
+import { complianceLabel } from './SmartTable';
+import { reportedEncryption, parseInventoryDate } from './inventoryIntelligence';
 import type { Device } from './types';
 import { describeOsVersion, getWindowsIntelligence, windowsReferenceDate } from './deviceIntelligence';
-import { encryptionState } from './SecurityInsights';
 
 const platformKey=(platform:string)=>platform==='ios'||platform==='ipados'?'applemobile':platform;
-const platformLabel:Record<string,string>={windows:'Windows',android:'Android',applemobile:'Apple Mobile',macos:'macOS',linux:'Linux',unknown:'Unknown'};
 const osFamilyLabel:Record<string,string>={windows:'Windows',android:'Android',applemobile:'iOS/iPadOS',macos:'macOS',linux:'Linux',unknown:'Unknown'};
 
 function rawValue(device:Device,patterns:RegExp[]){for(const [name,value] of Object.entries(device.raw)){if(patterns.some(pattern=>pattern.test(name))&&value?.trim())return value.trim()}return ''}
-function formatDate(value:string|null){if(!value)return '—';const date=new Date(value);return Number.isFinite(date.getTime())?date.toLocaleString():value}
+function formatDate(value:string|null){if(!value)return '—';const date=parseInventoryDate(value);return date!==null?new Date(date).toLocaleString():value}
 function boolLabel(value:string){if(/^true$/i.test(value))return 'Yes';if(/^false$/i.test(value))return 'No';return value||'—'}
-function encryptionLabel(device:Device){const state=encryptionState(device);return state===true?'Encrypted':state===false?'Not encrypted':'Unknown'}
-function tone(value:string){const v=value.toLowerCase().replace(/[\s_-]/g,'');if(v==='compliant'||v==='encrypted'||v==='yes'||v==='current'||v==='supervised')return 'good';if(v==='noncompliant'||v==='notencrypted'||v==='no'||v==='behind'||v==='expired')return 'bad';if(v.includes('grace')||v.includes('review')||v.includes('unknown'))return 'warn';return 'neutral'}
+function encryptionLabel(device:Device){const state=reportedEncryption(device);return state===true?'Encrypted':state===false?'Not encrypted':'Unknown'}
+function tone(value:string){const v=value.toLowerCase().replace(/[\s_-]/g,'');if(v==='compliant'||v==='encrypted'||v==='yes'||v==='current'||v==='supervised')return 'good';if(v==='noncompliant'||v==='notencrypted'||v==='no'||v==='behind'||v==='expired')return 'bad';if(v.includes('grace')||v.includes('review'))return 'warn';return 'neutral'}
 
 export default function DeviceDetail({device,onClose}:{device:Device;onClose:()=>void}){
+  const drawer=useRef<HTMLElement>(null);
+  const closeRef=useRef(onClose);closeRef.current=onClose;
+  useEffect(()=>{
+    const previous=document.activeElement as HTMLElement|null;
+    const previousOverflow=document.body.style.overflow;
+    document.body.style.overflow='hidden';
+    drawer.current?.querySelector('button')?.focus();
+    function keydown(event:KeyboardEvent){
+      if(event.key==='Escape'){event.preventDefault();closeRef.current();return}
+      if(event.key!=='Tab'||!drawer.current)return;
+      const items=Array.from(drawer.current.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],summary,[tabindex="0"]')).filter(el=>el.getClientRects().length);
+      const first=items[0],last=items[items.length-1];
+      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus()}
+      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus()}
+    }
+    document.addEventListener('keydown',keydown);
+    return()=>{document.body.style.overflow=previousOverflow;document.removeEventListener('keydown',keydown);previous?.focus()};
+  },[]);
   const p=platformKey(device.platform);
   const groups=groupRaw(device.raw);
   const osDisplay=describeOsVersion(p as 'windows'|'android'|'applemobile'|'macos'|'linux'|'unknown',device.osVersion)||device.osVersion||'—';
   const encryption=encryptionLabel(device);
   const windows=p==='windows'?getWindowsIntelligence(device.osVersion):null;
-  const securityPatch=rawValue(device,[/^Security patch level$/i]);
-  const supervised=rawValue(device,[/^Supervised$/i]);
+  const securityPatch=p==='android'?rawValue(device,[/^Security patch level$/i]):null;
+  const supervised=p==='applemobile'?rawValue(device,[/^Supervised$/i]):null;
   const sku=rawValue(device,[/^SkuFamily$/i,/^OS SKU$/i,/^SKU$/i]);
-  const architecture=rawValue(device,[/^ProcessorArchitecture$/i,/^Architecture$/i]);
+  const architecture=['windows','macos','linux'].includes(p)?rawValue(device,[/^ProcessorArchitecture$/i,/^Architecture$/i]):null;
   const joinType=rawValue(device,[/^JoinType$/i,/^Join type$/i]);
   const certExpiry=rawValue(device,[/^Management certificate expiration date$/i]);
 
   return <div className="drawerShade" onMouseDown={e=>e.target===e.currentTarget&&onClose()}>
-    <aside className="drawer deviceDetailV2">
-      <div className="drawerTop"><button onClick={onClose}>← Back</button><span className="tag">{platformLabel[p]||p}</span></div>
+    <aside ref={drawer} className="drawer deviceDetailV2" role="dialog" aria-modal="true" aria-labelledby="device-detail-title">
+      <div className="drawerTop"><button onClick={onClose}>← Back</button><span className="explorerPlatform"><InsightGlyph icon={platformGlyph(p)}/>{osFamilyLabel[p]||p}</span></div>
       <section className="deviceDetailHero">
-        <div><span className="eyebrow">DEVICE DETAIL</span><h2>{device.deviceName||'Unnamed device'}</h2><p>{device.serialNumber||'No serial number reported'}</p></div>
-        <div className="deviceDetailHeroBadges"><StatusBadge label={device.compliance||'Unknown compliance'}/><StatusBadge label={encryption}/></div>
+        <div className="explorerDetailTitle"><span className="explorerDetailGlyph"><InsightGlyph icon={deviceTypeGlyph(hardwareType(device))}/></span><div><h2 id="device-detail-title">{device.deviceName||'Unnamed device'}</h2><p>{device.serialNumber||'No serial number reported'}</p></div></div>
+        <div className="deviceDetailHeroBadges"><StatusBadge label={complianceLabel(device.compliance)}/><StatusBadge label={encryption}/></div>
       </section>
 
       <section className="deviceSummaryGrid">
@@ -45,7 +66,7 @@ export default function DeviceDetail({device,onClose}:{device:Device;onClose:()=
       </section>
 
       {(windows||securityPatch||supervised||sku||architecture||certExpiry)&&<section className="deviceIntelligenceSummary">
-        <div className="deviceSectionHeading"><div><span className="eyebrow">DEVICE INTELLIGENCE</span><h3>Platform context</h3></div><small>Interpreted from normalized and original Intune fields</small></div>
+        <div className="deviceSectionHeading"><div><h3>Platform context</h3></div></div>
         <div className="deviceIntelligenceTiles">
           {windows?.release&&<IntelligenceItem label="Windows release" value={windows.release.displayName}/>}
           {windows&&<IntelligenceItem label="Update position" note={`Reference data: ${windowsReferenceDate}`} value={windows.updateHealth==='current'?'Current':windows.updateHealth==='behind'?'Behind monthly reference':windows.updateHealth==='edition-review'?'Edition review needed':'Unknown'} toneName={windows.updateHealth==='current'?'good':windows.updateHealth==='behind'?'bad':windows.updateHealth==='edition-review'?'warn':'neutral'}/>}
@@ -58,14 +79,12 @@ export default function DeviceDetail({device,onClose}:{device:Device;onClose:()=
       </section>}
 
       <section className="detailCards deviceDetailCards">
-        <DetailCard title="Identity" rows={[['Device ID',device.id],['Serial number',device.serialNumber],['Primary user',device.userDisplayName],['User UPN',device.userUpn]]}/>
-        <DetailCard title="Operating system" rows={[['Platform',platformLabel[p]||p],['OS family',osFamilyLabel[p]||p],['Source OS',device.sourceOS],['Reported version',device.osVersion]]}/>
-        <DetailCard title="Management" rows={[['Managed by',device.managedBy],['Ownership',device.ownership],['Compliance',device.compliance],['Last check-in',device.lastCheckIn]]}/>
-        <DetailCard title="Hardware" rows={[['Manufacturer',device.manufacturer],['Model',device.model],['Architecture',architecture||null],['SKU / edition',sku||null]]}/>
+        <DetailCard title="Identity" rows={[['Device ID',device.id],['User UPN',device.userUpn]]}/>
+        <DetailCard title="Reported operating system" rows={[['Source OS',device.sourceOS],['Reported version',device.osVersion]]}/>
       </section>
 
       <div className="rawTitle"><div><h3>Original Intune data</h3><p>Unchanged source values from the imported export.</p></div><span>{Object.keys(device.raw).length} fields</span></div>
-      {Object.entries(groups).map(([name,entries])=><details className="raw" key={name} open={name==='Device & management'}><summary>{name} · {entries.length}</summary><div className="rawGrid">{entries.map(([k,v])=><div key={k}><span>{k}</span><strong>{v||'—'}</strong></div>)}</div></details>)}
+      {Object.entries(groups).map(([name,entries])=><details className="raw" key={name}><summary>{name} · {entries.length}</summary><div className="rawGrid">{entries.map(([k,v])=><div key={k}><span>{k}</span><strong>{v||'—'}</strong></div>)}</div></details>)}
     </aside>
   </div>;
 }

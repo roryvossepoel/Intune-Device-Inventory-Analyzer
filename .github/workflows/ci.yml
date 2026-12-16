@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - develop
+      - preview
   pull_request:
     branches:
       - main
@@ -16,14 +17,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-      - name: Install dependencies
-        run: npm install
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Audit dependencies (block high or critical)
+        run: npm audit --audit-level=high
       - name: TypeScript and production build
         run: npm run build
-      - name: Windows update reference tests
+      - name: Inventory and security regression tests
         run: npm test
+      - name: Install browser test runner
+        run: npx playwright install --with-deps chromium
+      - name: Security and privacy browser regression
+        run: node scripts/security-browser-smoke.mjs
+      - name: Dashboard browser smoke tests
+        run: node scripts/dashboard-browser-smoke.mjs
+      - name: Upload validated preview build
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: intuneinventory-preview
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7

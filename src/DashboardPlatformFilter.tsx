@@ -26,9 +26,8 @@ export default function DashboardPlatformFilter({platforms,selected,onChange}:{p
   },[open]);
 
   return <div className="dashboardPlatformFilter multiFilter" ref={root}>
-    <span>Platform</span>
     <div className="multiFilterControl">
-      <button type="button" className={`multiFilterTrigger ${open?'open':''} ${selected.length?'hasValue':''}`} aria-expanded={open} onClick={()=>setOpen(value=>!value)}><span>{summary}</span><Chevron open={open}/></button>
+      <button type="button" className={`multiFilterTrigger ${open?'open':''} ${selected.length?'hasValue':''}`} aria-label={`Platform: ${summary}`} aria-expanded={open} onClick={()=>setOpen(value=>!value)}><span>{summary}</span><Chevron open={open}/></button>
       {selected.length>0&&<button type="button" className="multiFilterClear" aria-label="Clear platform filter" title="Clear platform filter" onClick={()=>{onChange([]);setOpen(false)}}><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m5 5 6 6M11 5l-6 6"/></svg></button>}
       {open&&<div className="multiFilterMenu">
         <button type="button" onClick={()=>{onChange([]);setOpen(false)}} className={selected.length===0?'selected':''}>All platforms</button>

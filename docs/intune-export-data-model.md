@@ -6,7 +6,7 @@ This document defines how the Analyzer interprets the native **Devices with inve
 
 The primary input is the ZIP file downloaded from Intune. The Analyzer must decompress and parse it **entirely in the browser**. Device inventory data must never be transmitted to a server.
 
-The reference export used during initial development contains 53 columns. No production data or example rows from that export are stored in this repository.
+The Analyzer recognizes the native inventory export schema. All repository fixtures and demo records are synthetic; no customer inventory files, records, identifying values or statistics are stored in the published source tree.
 
 ## Design principles
 
@@ -211,10 +211,16 @@ Parse dates into a consistent internal ISO representation. Never discard the ori
 
 ## Privacy
 
-The reference export contains device identifiers, serial numbers, user identities, network identifiers and potentially telephone/cellular identifiers. Therefore:
+Intune exports can contain device identifiers, serial numbers, user identities, network identifiers and potentially telephone/cellular identifiers. Therefore:
 
 - reference exports must never be committed;
 - ZIP/CSV parsing happens client-side;
 - reports are generated client-side;
-- the application may retrieve public Device Intelligence data, but it must not send device records with those requests;
-- telemetry, if ever introduced, must not contain imported inventory values.
+- Device Intelligence reference data is bundled from the reviewed source snapshot; reference updates are tested and committed to the source before deployment. Both preview and production use the same snapshot, and the browser does not need to fetch reference data;
+- the production Content Security Policy prohibits runtime connections (`connect-src 'none'`); no analytics or inventory persistence is implemented.
+
+### Import safety limits
+
+Files and extracted CSV data are limited to 64 MiB. Imports are limited to 100,000 rows, 200 columns, 6,000,000 cells, 65,536 characters per cell and 1,000 ZIP entries. ZIP extraction stops at the actual decompressed-byte limit. Larger exports should be divided into smaller scopes. These limits reduce excessive resource consumption; they are not a guarantee against browser resource exhaustion.
+
+CSV downloads neutralize formula-like text, including full-width variants, without changing original inventory values in memory. Reports escape text before HTML rendering and generate static HTML locally. Downloaded files are not controlled by the Analyzer after saving; handle them according to organizational data protection requirements.

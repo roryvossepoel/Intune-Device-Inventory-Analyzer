@@ -19,7 +19,7 @@ const osPlatformLabel:Record<string,string>={windows:'Windows',android:'Android'
 const platformKey=(platform:string)=>platform==='ios'||platform==='ipados'?'applemobile':platform;
 const dashboardPlatformLabel=(platform:string)=>platform==='applemobile'?'iOS/iPadOS':platformLabel[platform]||platform;
 const key=(v:string|null)=>v?.trim()||'Unknown';
-const countBy=(devices:Device[],selector:(d:Device)=>string)=>Object.entries(devices.reduce<Record<string,number>>((acc,d)=>{const k=selector(d);acc[k]=(acc[k]??0)+1;return acc},{})).sort((a,b)=>b[1]-a[1]);
+const countBy=(devices:Device[],selector:(d:Device)=>string)=>Object.entries(devices.reduce<Record<string,number>>((acc,d)=>{const k=selector(d);acc[k]=(acc[k]??0)+1;return acc},Object.create(null))).sort((a,b)=>b[1]-a[1]);
 const formatNumber=(value:number)=>value.toLocaleString();
 const formatDateTime=(value:string|null)=>{if(!value)return '—';const date=new Date(value);if(Number.isNaN(date.getTime()))return value;return new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'}).format(date)};
 const daysSince=(value:string|null)=>{if(!value)return null;const time=Date.parse(value);return Number.isFinite(time)?(Date.now()-time)/(24*60*60*1000):null};
@@ -152,7 +152,7 @@ function PlatformSelect({value,platforms,onChange}:{value:string|null;platforms:
 
 function Overview({devices,allDevices,total,users,models,compliant,noncompliant,grace,stale,compliance,platforms,platform,onPlatform,drill}:{devices:Device[];allDevices:Device[];total:number;users:number;models:number;compliant:number;noncompliant:number;grace:number;stale:number;compliance:[string,number][];platforms:[string,number][];platform:string|null;onPlatform:(p:string|null)=>void;drill:(f:NonNullable<Filter>['field'],l:string,v:string)=>void}){
   const compliancePct=total?compliant/total*100:0;
-  const platformHealth=Object.entries(devices.reduce<Record<string,Device[]>>((acc,d)=>{const p=platformKey(d.platform);(acc[p]??=[]).push(d);return acc},{})).map(([p,list])=>({platform:p,devices:list.length,compliant:list.filter(d=>d.compliance?.toLowerCase()==='compliant').length,stale:list.filter(d=>{const age=daysSince(d.lastCheckIn);return age!==null&&age>30}).length})).sort((a,b)=>b.devices-a.devices);
+  const platformHealth=Object.entries(devices.reduce<Record<string,Device[]>>((acc,d)=>{const p=platformKey(d.platform);(acc[p]??=[]).push(d);return acc},Object.create(null))).map(([p,list])=>({platform:p,devices:list.length,compliant:list.filter(d=>d.compliance?.toLowerCase()==='compliant').length,stale:list.filter(d=>{const age=daysSince(d.lastCheckIn);return age!==null&&age>30}).length})).sort((a,b)=>b.devices-a.devices);
   const staleBuckets=[{label:'30–60 days',count:devices.filter(d=>{const age=daysSince(d.lastCheckIn);return age!==null&&age>30&&age<=60}).length,tone:'mild'},{label:'60–90 days',count:devices.filter(d=>{const age=daysSince(d.lastCheckIn);return age!==null&&age>60&&age<=90}).length,tone:'warn'},{label:'Over 90 days',count:devices.filter(d=>{const age=daysSince(d.lastCheckIn);return age!==null&&age>90}).length,tone:'bad'}];
   const security=securityAttention(devices);
   return <div className="inventoryDashboard">

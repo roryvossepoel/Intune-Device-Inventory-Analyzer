@@ -78,3 +78,38 @@
 @media(max-width:1180px){.idaHero{grid-template-columns:1fr;gap:24px}.idaHeroCopy{max-width:760px}.idaHeroProduct{max-width:820px}.idaCapabilityGrid{grid-template-columns:1fr 1fr}.idaCapability.reports{grid-column:1/-1}.idaRealExamples,.idaReportsTeaser{grid-template-columns:1fr}.idaTrustPanel{grid-template-columns:1fr 1fr}.idaTrustLead{grid-column:1/-1}.productFooterGrid{grid-template-columns:1.3fr 1fr 1fr}.productFooterGrid section:last-child{grid-column:2/4}.reportStudioHero{grid-template-columns:1fr}.reportPlanCard{max-width:420px}}
 @media(max-width:820px){.idaHome{width:min(100% - 28px,1440px);padding-top:28px}.idaHero{min-height:0;padding-top:12px}.idaHeroCopy h1{font-size:42px}.idaHeroProduct{min-height:440px;padding-right:0}.idaPreviewKpis{grid-template-columns:1fr 1fr}.idaPreviewMain{grid-template-columns:1fr}.idaPreviewCard:first-child{display:none}.idaExplorerFloat{position:relative;right:auto;bottom:auto;width:auto;margin:-8px 12px 0}.idaCapabilityGrid{grid-template-columns:1fr}.idaCapability.reports{grid-column:auto}.idaRealExamples,.idaReportsTeaser{padding:28px}.idaWorkflow>div{grid-template-columns:1fr 1fr;gap:18px}.idaWorkflowArrow{display:none}.idaTrustPanel{grid-template-columns:1fr}.idaTrustLead{grid-column:auto}.idaTrustPanel>article{border-left:0;border-top:1px solid #dfe9f2}.reportMetricRow,.reportVisualPair.reportCompositionVisual{grid-template-columns:1fr}.reportVisualPair{grid-template-columns:1fr}.reportRoadmap{grid-template-columns:1fr}.reportRoadmapItems{grid-template-columns:1fr}.productFooterGrid{grid-template-columns:1fr 1fr}.productFooterGrid section:last-child{grid-column:auto}.idaHeaderUtilities{margin-left:auto}.mainNav{display:none!important}}
 @media(max-width:620px){.idaHome{width:min(100% - 22px,1440px)}.idaHeroCopy h1{font-size:36px}.idaHeroCopy>p{font-size:14px}.idaHeroActions{flex-direction:column;align-items:stretch}.idaHeroActions button{width:100%;justify-content:center}.idaHeroMeta{gap:10px}.idaHeroProduct{display:none}.idaDropZone{grid-template-columns:42px 1fr;margin-bottom:58px}.idaDropZone>b{display:none}.idaHomeIntro{text-align:left}.idaHomeIntro h2{font-size:28px}.idaRealExamples,.idaReportsTeaser{padding:22px}.idaExampleStack article{grid-template-columns:38px 1fr}.idaExampleStack article>b{grid-column:2}.idaWorkflow>div{grid-template-columns:1fr}.idaWorkflow article{text-align:left;display:grid;grid-template-columns:34px 1fr;column-gap:10px}.idaWorkflow article>span{grid-row:1/3;margin:0}.idaWorkflow article p{grid-column:2}.idaTrustPanel{padding:15px}.reportStudioHero{padding:22px}.reportStudioHero h2{font-size:25px}.reportMetricRow{grid-template-columns:1fr 1fr}.reportLifecycleDiagram{grid-template-columns:1fr}.reportLifecycleDiagram i{transform:rotate(90deg)}.productFooterInner{width:min(100% - 28px,1440px)}.productFooterGrid{grid-template-columns:1fr;gap:26px}.productFooterBottom{align-items:flex-start;flex-direction:column}.idaHeaderUtilities>button,.idaShareToggle{padding:0 9px}.idaHeaderUtilities>button span,.idaShareToggle span{display:none}.idaShareMenu{right:-40px}.idaHeaderOpen{display:none!important}}
+
+/* Scoped report builder and printable document. */
+.reportBuilder .reportStudioHero{margin-bottom:18px}
+.reportSelection{padding:18px 22px;background:#fff;border:1px solid #dce6f1;border-radius:12px;margin-bottom:24px}
+.reportSelection h3{margin:0 0 14px;font-size:17px}
+.reportSelectionGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.reportSelectionGrid label{display:flex;align-items:flex-start;gap:12px;padding:12px;border:1px solid #e1eaf3;border-radius:9px;cursor:pointer;background:#fafcfe}
+.reportSelectionGrid label:has(input:checked){background:#f0f6ff;border-color:#acc9e8}
+.reportSelectionGrid input{accent-color:#3978cc;margin:4px 0 0}
+.reportSelectionGrid label>span{display:flex;flex-direction:column;gap:4px;min-width:0}
+.reportSelectionGrid strong{font-size:14px;color:#173a63}
+.reportSelectionGrid small,.reportBuilderActions small{font-size:12px;color:#60758c}
+.reportBuilderActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.reportBuilderActions small{margin-right:auto}
+.reportBuilderActions button{border:1px solid #cbdcf0;border-radius:8px;padding:10px 14px;background:white;color:#1559ac;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.reportBuilderActions button:last-child{background:#215fc0;border-color:#215fc0;color:white}
+.reportBuilderActions button:disabled{opacity:.5;cursor:not-allowed}
+.reportDocument{max-width:1000px;margin:0 auto;padding:26px 30px;background:#fff;border:1px solid #dce6f1;border-radius:14px}
+.reportDocumentHeader{border-bottom:2px solid #3978cc;padding-bottom:20px;margin-bottom:24px}
+.reportDocumentHeader small{font-size:11px;font-weight:600;color:#42658e}
+.reportDocumentHeader h2{font-size:28px;line-height:1.2;color:#0b1f44;margin:8px 0}
+.reportDocumentHeader p{font-size:13px;color:#60758c;margin:4px 0}
+.reportDocument .reportStory{margin-bottom:18px;box-shadow:none}
+.reportDocument .reportBars h4{margin:0 0 12px;font-size:14px;color:#173a63}
+.reportDocumentFooter{font-size:12px;color:#60758c;border-top:1px solid #dce6f1;padding-top:12px}
+@media(max-width:680px){.reportSelectionGrid,.reportDocument .reportVisualPair{grid-template-columns:1fr}.reportDocument{padding:16px}.reportDocumentHeader h2{font-size:23px}}
+@media print{
+  @page{size:A4;margin:15mm}
+  html:has(.reportBuilder),body:has(.reportBuilder){background:#fff!important}
+  .app:has(.reportBuilder)>.topbar,.app:has(.reportBuilder)>.siteFooter,.app:has(.reportBuilder) .demoBanner,.app:has(.reportBuilder) .pageHead,.app:has(.reportBuilder) .inventoryScopeBar,.reportBuilderControls{display:none!important}
+  .app:has(.reportBuilder) .workspace,.reportBuilder,.reportDocument{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:#fff!important}
+  .reportDocument .reportStory{display:block!important;box-shadow:none!important;break-inside:auto;margin:0 0 18px!important;padding:12px!important}
+  .reportDocument .reportStory>header,.reportDocument .reportMetricRow,.reportDocument .reportBars{break-inside:avoid}
+  .reportDocument .reportBars i,.reportDocument .reportBars i b{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}

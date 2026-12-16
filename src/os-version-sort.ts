@@ -132,7 +132,8 @@ function enhanceCard(card:HTMLElement,sort:SectionSortState){
   let state:CardState|null|undefined=cardStates.get(card);
   const current=[...card.querySelectorAll<HTMLElement>('.distributionList > *')];
   const hasFresh=current.some(row=>!row.dataset.osSortGenerated);
-  if(!state||hasFresh&&!state.records.every(record=>current.includes(record.element)))state=capture(card);
+  const recordsChanged=state?.platform!=='windows'&&state&&(current.length!==state.records.length||state.records.some(record=>!current.includes(record.element)||record.label!==labelOf(record.element)||record.count!==countOf(record.element)));
+  if(!state||recordsChanged||hasFresh&&!state.records.every(record=>current.includes(record.element)))state=capture(card);
   if(!state)return;
   if(state.platform==='windows')renderWindows(card,state,sort);else renderStandard(state,sort);
 }
@@ -201,7 +202,7 @@ function openExplorerWithFixedFilter(label:string,value:string){
   setTimeout(()=>selectFixedFilter(label,value),0);
 }
 function makeDrillRow(row:HTMLElement,filterLabel:string,value:string){
-  if(row.dataset.dashboardDrillBound==='1'||!value)return;
+  if(row instanceof HTMLButtonElement||row.dataset.dashboardDrillBound==='1'||!value)return;
   row.dataset.dashboardDrillBound='1';
   row.classList.add('dashboardDrillRow');
   row.tabIndex=0;
@@ -221,10 +222,7 @@ function bindWindowsDrillThrough(){
   bindWindowsCardDrill('.windowsOwnershipCard','Windows ownership');
   bindWindowsCardDrill('.windowsJoinTypeCard','Windows join type');
   bindWindowsCardDrill('.windowsManagedByCard','Windows managed by');
-  document.querySelectorAll<HTMLElement>('.platformCategory-windows .windowsLifecycleTable tbody tr').forEach(row=>{
-    const value=row.querySelector<HTMLElement>('td strong')?.textContent?.trim()||'';
-    makeDrillRow(row,'Windows release',value);
-  });
+
 }
 
 function conciseWindowsSummaryLabel(card:HTMLElement,label:string){
@@ -270,12 +268,12 @@ function normalizePercentageText(root:HTMLElement){
 function apply(){
   const dashboard=document.querySelector<HTMLElement>('.inventoryDashboard');
   if(dashboard)normalizePercentageText(dashboard);
-  document.querySelectorAll<HTMLElement>('.dashboardCategory.platformCategory').forEach(section=>{
-    const card=section.querySelector<HTMLElement>('.osVersionCard');
-    if(!card)return;
+  document.querySelectorAll<HTMLElement>('.dashboardCategory.platformCategory:not(.reactVersionSort)').forEach(section=>{
+    const cards=section.querySelectorAll<HTMLElement>('.osVersionCard');
+    if(!cards.length)return;
     const sort=stateFor(section);
     addControl(section,sort);
-    enhanceCard(card,sort);
+    cards.forEach(card=>enhanceCard(card,sort));
     updateControl(section,sort);
   });
   bindWindowsDrillThrough();

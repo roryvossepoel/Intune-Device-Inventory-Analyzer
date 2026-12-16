@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-09-20",
+  "updated": "2026-12-15",
   "description": "Local device model translation and classification data for Intune Device Inventory Analyzer. Matching is case-insensitive and may use either Model or ProductName.",
   "devices": [
     {
@@ -695,6 +695,51 @@
       ],
       "displayModel": "Xiaomi 15",
       "family": "Xiaomi",
+      "deviceType": "Smartphone"
+    },
+    {
+      "manufacturer": "Microsoft",
+      "models": [
+        "Surface Laptop 8th Edition (Snapdragon)"
+      ],
+      "displayModel": "Surface Laptop 8th Edition (Snapdragon)",
+      "family": "Surface Laptop",
+      "deviceType": "Laptop"
+    },
+    {
+      "manufacturer": "Microsoft",
+      "models": [
+        "Surface Laptop Ultra"
+      ],
+      "displayModel": "Surface Laptop Ultra",
+      "family": "Surface Laptop",
+      "deviceType": "Laptop"
+    },
+    {
+      "manufacturer": "Apple",
+      "models": [
+        "iPhone 18 Pro"
+      ],
+      "displayModel": "iPhone 18 Pro",
+      "family": "iPhone",
+      "deviceType": "Smartphone"
+    },
+    {
+      "manufacturer": "Apple",
+      "models": [
+        "MacBook Air 13-inch (M5)"
+      ],
+      "displayModel": "MacBook Air 13-inch (M5)",
+      "family": "MacBook Air",
+      "deviceType": "Laptop"
+    },
+    {
+      "manufacturer": "Google",
+      "models": [
+        "Pixel 11"
+      ],
+      "displayModel": "Pixel 11",
+      "family": "Pixel",
       "deviceType": "Smartphone"
     }
   ]
