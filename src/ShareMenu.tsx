@@ -15,7 +15,7 @@ export default function ShareMenu({iconOnly=false}:{iconOnly?:boolean}={}){
   const [open,setOpen]=useState(false);
   const [copied,setCopied]=useState(false);
   const root=useRef<HTMLDivElement>(null);
-  const shareUrl=()=>window.location.href;
+  const shareUrl=()=>window.location.origin+window.location.pathname;
 
   useEffect(()=>{
     if(!open)return;

@@ -36,8 +36,8 @@ function normalizeArchitectureLabel(value:string){
   if(!raw||['unknown','na','n/a'].includes(normalized))return 'Unknown';
   return raw;
 }
-function architectureDisplayLabel(label:string){return ARCHITECTURE_DISPLAY[label]||label}
-function architectureTooltip(label:string){return `${label} — ${ARCHITECTURE_HELP[label]||`${label} processor architecture`}`}
+function architectureDisplayLabel(label:string){return Object.hasOwn(ARCHITECTURE_DISPLAY,label)?ARCHITECTURE_DISPLAY[label]:label}
+function architectureTooltip(label:string){return `${label} — ${Object.hasOwn(ARCHITECTURE_HELP,label)?ARCHITECTURE_HELP[label]:`${label} processor architecture`}`}
 function formatPercent(value:number){const rounded=Math.round(value*10)/10;return `${Number.isInteger(rounded)?rounded.toFixed(0):rounded.toFixed(1)}%`}
 function readRows(card:HTMLElement):DistributionRow[]{
   const list=card.querySelector<HTMLElement>('.distributionList');

@@ -5,7 +5,7 @@ export const chartColors={blue:'#3269c9',good:'#12855c',warn:'#bb7c14',bad:'#c74
 const categoricalColors=['#3269c9','#0798b5','#7658c4','#53647b','#ae5899'] as const;
 const fixedCategoryColors:Record<string,string>={Windows:'#3269c9',Android:'#0798b5','iOS / iPadOS':'#7658c4',macOS:'#53647b',Linux:'#ae5899',Corporate:'#3269c9',Personal:'#0798b5','Primary user assigned':'#3269c9','No primary user':'#0798b5'};
 export function unknownCategory(label:string){return /^(unknown|other(?:\s*\/\s*unknown)?|not reported)$/i.test(label.trim())}
-export function categoryColor(label:string,index:number){return unknownCategory(label)?chartColors.neutral:fixedCategoryColors[label]??categoricalColors[index%categoricalColors.length]}
+export function categoryColor(label:string,index:number){return unknownCategory(label)?chartColors.neutral:(Object.hasOwn(fixedCategoryColors,label)?fixedCategoryColors[label]:categoricalColors[index%categoricalColors.length])}
 export const defaultVisibleRows=5;
 export function useExpandableRows<T>(rows:T[]){
   const [expanded,setExpanded]=useState(false);

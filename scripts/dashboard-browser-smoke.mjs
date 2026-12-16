@@ -12,7 +12,7 @@ try {
     if(i===99)throw new Error('Preview server did not start');
     await new Promise(resolve=>setTimeout(resolve,200));
   }
-  browser=await chromium.launch({headless:true});
+  browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{})});
   const page=await browser.newPage({viewport:{width:1440,height:1000}});
   page.setDefaultTimeout(45000);
   const errors=[];

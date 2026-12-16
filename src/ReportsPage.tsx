@@ -158,7 +158,7 @@ export function reportMarkup(sections:ReportSection[],scope:string,assessment:st
  '<footer>Source: '+(demo?'Synthetic demo inventory (fictional data).':'Imported Microsoft Intune inventory.')+' Figures describe reported inventory at the assessment time, not live tenant state. Unknown values are not assumed compliant. Generated locally on IntuneInventory.com.</footer>';
 }
 function downloadReport(markup:string){
- const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Endpoint Inventory Assessment</title><style>body{margin:28px 12px;background:#f4f7fb}'+REPORT_CSS+'</style></head><body><main class="managementDocument">'+markup+'</main></body></html>';
+ const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;unsafe-inline&apos;; base-uri &apos;none&apos;; form-action &apos;none&apos;"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Endpoint Inventory Assessment</title><style>body{margin:28px 12px;background:#f4f7fb}'+REPORT_CSS+'</style></head><body><main class="managementDocument">'+markup+'</main></body></html>';
  const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download='intune-inventory-assessment.html';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 export default function ReportsPage({devices,demoMode,assessmentTime=Date.now(),summary,scopeLabel='All devices'}:Props){

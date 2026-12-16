@@ -216,5 +216,11 @@ The reference export contains device identifiers, serial numbers, user identitie
 - reference exports must never be committed;
 - ZIP/CSV parsing happens client-side;
 - reports are generated client-side;
-- the application may retrieve public Device Intelligence data, but it must not send device records with those requests;
-- telemetry, if ever introduced, must not contain imported inventory values.
+- Device Intelligence reference data is synchronized during the build and bundled with the application; the production browser does not need to fetch reference data;
+- the production Content Security Policy prohibits runtime connections (`connect-src 'none'`); no analytics or inventory persistence is implemented.
+
+### Import safety limits
+
+Files and extracted CSV data are limited to 64 MiB. Imports are limited to 100,000 rows, 200 columns, 6,000,000 cells, 65,536 characters per cell and 1,000 ZIP entries. ZIP extraction stops at the actual decompressed-byte limit. Larger exports should be divided into smaller scopes. These limits reduce excessive resource consumption; they are not a guarantee against browser resource exhaustion.
+
+CSV downloads neutralize formula-like text, including full-width variants, without changing original inventory values in memory. Reports escape text before HTML rendering and generate static HTML locally. Downloaded files are not controlled by the Analyzer after saving; handle them according to organizational data protection requirements.

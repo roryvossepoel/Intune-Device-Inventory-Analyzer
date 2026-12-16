@@ -7,7 +7,7 @@ const fmtPct=(value:number)=>{const rounded=Math.round(value*10)/10;return `${Nu
 function raw(d:Device,names:RegExp[]){for(const [k,v] of Object.entries(d.raw)){if(names.some(r=>r.test(k.trim()))&&v?.trim())return v.trim()}return ''}
 function boolState(v:string){const s=v.trim().toLowerCase();if(['true','yes','1','encrypted'].includes(s))return true;if(['false','no','0','not encrypted','unencrypted'].includes(s))return false;return null}
 function daysSince(value:string|null){return inventoryAge(value)}
-function count(values:string[]){return Object.entries(values.reduce<Record<string,number>>((acc,value)=>{acc[value]=(acc[value]??0)+1;return acc},{})).sort((a,b)=>b[1]-a[1])}
+function count(values:string[]){return Object.entries(values.reduce<Record<string,number>>((acc,value)=>{acc[value]=(acc[value]??0)+1;return acc},Object.create(null))).sort((a,b)=>b[1]-a[1])}
 function pct(value:number,total:number){return total?value/total*100:0}
 function platformName(value:string){return value==='windows'?'Windows':value==='android'?'Android':value==='macos'?'macOS':value==='linux'?'Linux':value==='applemobile'?'iOS/iPadOS':'Unknown'}
 function platformFamily(value:string){return value==='ios'||value==='ipados'?'applemobile':value}

@@ -1,0 +1,91 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
+import { chromium } from 'playwright';
+import JSZip from 'jszip';
+import Papa from 'papaparse';
+
+// Synthetic inventory only; never supply a customer export to this test.
+const url=process.env.SECURITY_PREVIEW_URL||'http://127.0.0.1:4174';
+const origin=new URL(url).origin;
+const server=process.env.SECURITY_PREVIEW_URL?null:spawn('npm',['run','preview','--','--host','127.0.0.1','--port','4174','--strictPort'],{stdio:'inherit'});
+let browser;
+try {
+  if(server){for(let i=0;;i++){try{if((await fetch(url)).ok)break}catch{}if(i===99)throw new Error('Preview did not start');await new Promise(r=>setTimeout(r,200))}}
+  browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{})});
+  const context=await browser.newContext({acceptDownloads:true,viewport:{width:1440,height:1000}});
+  const requests=[],external=[],errors=[];
+  await context.route('**/*',async route=>{
+    const requestUrl=route.request().url();
+    if(/^https?:/.test(requestUrl)&&new URL(requestUrl).origin!==origin){external.push(requestUrl);await route.abort();return}
+    await route.continue();
+  });
+  context.on('request',req=>{if(/^https?:/.test(req.url()))requests.push(req.url())});
+  const page=await context.newPage();
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.addInitScript(()=>{
+    window.__auditExecuted=false;
+    window.__auditCsp=[];
+    document.addEventListener('securitypolicyviolation',event=>window.__auditCsp.push(event.violatedDirective));
+  });
+  await page.goto(url,{waitUntil:'networkidle'});
+  const csp=await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
+  assert.match(csp,/connect-src 'none'/);
+  assert.match(csp,/script-src 'self'/);
+  assert.ok(!csp.includes("'unsafe-eval'"));
+  assert.equal(await page.locator('meta[name=referrer]').getAttribute('content'),'no-referrer');
+  const initialRequests=requests.length;
+  const marker='<img src=x onerror="window.__auditExecuted=true">';
+  const unique='SYNTHETIC-PRIVATE-9d8e';
+  const csv=Papa.unparse([
+    ['Device name','Device ID','OS','Manufacturer','Model','Primary user UPN','ProcessorArchitecture','Compliance'],
+    [marker,'synthetic-1','Windows','constructor',marker,unique+'@example.invalid',marker,'Compliant'],
+    ['=1+1','synthetic-2','Windows','Dell','Latitude 7450','lab@example.invalid','x64','Compliant'],
+    ['＝1','synthetic-3','Windows','Dell','Latitude 7450','lab@example.invalid','x64','Compliant'],
+  ]);
+  const zip=new JSZip();zip.file('inventory.csv',csv);
+  const buffer=await zip.generateAsync({type:'nodebuffer',compression:'DEFLATE'});
+  const chooserPromise=page.waitForEvent('filechooser');
+  await page.getByRole('button',{name:'Open Intune export',exact:true}).click();
+  await (await chooserPromise).setFiles({name:'security-synthetic.zip',mimeType:'application/zip',buffer});
+  await page.locator('.inventorySession').getByText('security-synthetic.zip',{exact:true}).waitFor();
+  await page.locator('.importProgressBackdrop').waitFor({state:'hidden'});
+  await page.locator('.mainNav').getByRole('button',{name:'Device Explorer',exact:true}).click();
+  await page.locator('.smartTable tbody .deviceNameText strong').filter({hasText:marker}).waitFor();
+  assert.equal(await page.locator('img[onerror]').count(),0,'Imported markup must remain text');
+  await page.locator('.smartTable tbody .deviceNameText strong').filter({hasText:marker}).click();
+  await page.getByRole('dialog',{name:marker}).waitFor();
+  assert.ok((await page.getByRole('dialog',{name:marker}).innerText()).includes(marker));
+  await page.getByRole('button',{name:'Back'}).click();
+  const csvDownload=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export CSV',exact:true}).click();
+  const csvContents=await readFile(await (await csvDownload).path(),'utf8');
+  const parsed=Papa.parse(csvContents,{header:true,skipEmptyLines:true});
+  assert.ok(parsed.data.some(row=>Object.values(row).includes("'=1+1")));
+  assert.ok(parsed.data.some(row=>Object.values(row).includes("'＝1")));
+  await page.locator('.mainNav').getByRole('button',{name:'Reports',exact:true}).click();
+  const htmlDownload=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download HTML',exact:true}).click();
+  const html=await readFile(await (await htmlDownload).path(),'utf8');
+  assert.ok(!html.includes(unique)&&!html.includes(marker)&&!html.includes('synthetic-1'));
+  assert.match(html,/Content-Security-Policy/);
+  assert.ok(!html.includes('<script'));
+  // Imported inventory is retained in runtime memory across views, not storage.
+  const before=await page.evaluate(async()=>({local:localStorage.length,session:sessionStorage.length,indexed:(await indexedDB.databases()).length,caches:(await caches.keys()).length,cookie:document.cookie,executed:window.__auditExecuted,violations:window.__auditCsp}));
+  assert.deepEqual(before,{local:0,session:0,indexed:0,caches:0,cookie:'',executed:false,violations:[]});
+  assert.equal(requests.length,initialRequests,`Unexpected network activity after import: ${requests.slice(initialRequests).join(', ')}`);
+  assert.deepEqual(external,[]);
+  assert.deepEqual(errors,[]);
+  // Deliberate, harmless same-origin fetch: CSP must block the connection.
+  const blocked=await page.evaluate(async()=>{try{await fetch('/security-csp-probe');return false}catch{return true}});
+  assert.equal(blocked,true);
+  await page.waitForFunction(()=>window.__auditCsp.includes('connect-src'));
+  await page.evaluate(()=>{const script=document.createElement('script');script.textContent='window.__auditExecuted=true';document.head.append(script);script.remove()});
+  await page.waitForFunction(()=>window.__auditCsp.some(value=>value.startsWith('script-src')));
+  assert.equal(await page.evaluate(()=>window.__auditExecuted),false);
+  await page.reload({waitUntil:'networkidle'});
+  assert.equal(await page.getByRole('button',{name:'Resume inventory',exact:true}).count(),0);
+  assert.equal(await page.locator('.inventorySession').count(),0);
+  await context.close();
+  console.log('Security browser checks passed: ZIP import, text rendering, CSV and HTML download, no requests or persistent browser storage, enforced CSP, reload clears inventory.');
+} finally {await browser?.close();server?.kill()}

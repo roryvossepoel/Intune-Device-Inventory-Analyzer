@@ -38,7 +38,21 @@ const minimumReadableFont = {
 };
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), {
+    name: 'intune-privacy-content-security-policy',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: () => [{
+        tag: 'meta',
+        attrs: {
+          'http-equiv': 'Content-Security-Policy',
+          content: "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'",
+        },
+        injectTo: 'head-prepend',
+      }],
+    },
+  }],
   base: '/',
   css: { postcss: { plugins: [minimumReadableFont] } },
 });
