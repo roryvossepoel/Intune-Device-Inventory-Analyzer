@@ -414,7 +414,7 @@
 
 /* Shared spacing rhythm for the dashboard's overview and actionable findings. */
 .inventoryDashboard .healthKpis{gap:20px!important}
-.inventoryDashboard .healthKpis>.healthKpi{--kpi-inset:18px;padding:var(--kpi-inset)!important;gap:var(--dash-kpi-icon-gap)!important;min-height:0!important;align-items:flex-start!important;background:var(--dash-card-surface)!important;box-shadow:var(--dash-card-shadow)!important}
+.inventoryDashboard .healthKpis>.healthKpi{--kpi-inset:18px;padding:var(--kpi-inset)!important;gap:var(--dash-kpi-icon-gap)!important;min-height:0!important;align-items:flex-start!important;background:linear-gradient(145deg,var(--kpi-card-start,#fff),var(--kpi-card-end,#f8fbff))!important;box-shadow:var(--dash-card-shadow)!important}
 .inventoryDashboard .healthKpi>div{min-width:0;flex:1}
 .inventoryDashboard .healthKpi>div>strong{margin:4px 0!important}
 .inventoryDashboard .healthKpi>div>small{display:block;line-height:1.4!important}
@@ -447,11 +447,11 @@
 
 /* Topic accents are independent from data severity; card inset and icon gap are separate. */
 /* KPI tone is data driven, unlike the topic-based accents on insight headers. */
-.inventoryDashboard .healthKpis>.healthKpi.blue{border-color:#b0c9eb!important;--kpi-icon-ink:#194f9b;--kpi-icon-start:#d7e7ff;--kpi-icon-end:#bdd6ff;--kpi-icon-border:#a9c5ee}
-.inventoryDashboard .healthKpis>.healthKpi.warn{border-color:#dfc28e!important;--kpi-icon-ink:#8a5207;--kpi-icon-start:#fff0ce;--kpi-icon-end:#ffdda0;--kpi-icon-border:#e1bc78}
-.inventoryDashboard .healthKpis>.healthKpi.good{border-color:#aad4bd!important;--kpi-icon-ink:#0a6d48;--kpi-icon-start:#dff5e8;--kpi-icon-end:#bde8d1;--kpi-icon-border:#a5d6b7}
-.inventoryDashboard .healthKpis>.healthKpi.bad{border-color:#e4aeb9!important;--kpi-icon-ink:#9b2939;--kpi-icon-start:#ffe8ec;--kpi-icon-end:#f9cbd2;--kpi-icon-border:#e8a7b3}
-.inventoryDashboard .healthKpis>.healthKpi.neutral{border-color:#cdd7e3!important;--kpi-icon-ink:#4d647c;--kpi-icon-start:#eff3f7;--kpi-icon-end:#dfe7ef;--kpi-icon-border:#c8d3df}
+.inventoryDashboard .healthKpis>.healthKpi.blue{--kpi-card-start:#f0f6ff;--kpi-card-end:#dfedff;border-color:#b0c9eb!important;--kpi-icon-ink:#194f9b;--kpi-icon-start:#d7e7ff;--kpi-icon-end:#bdd6ff;--kpi-icon-border:#a9c5ee}
+.inventoryDashboard .healthKpis>.healthKpi.warn{--kpi-card-start:#fffaf0;--kpi-card-end:#ffefce;border-color:#dfc28e!important;--kpi-icon-ink:#8a5207;--kpi-icon-start:#fff0ce;--kpi-icon-end:#ffdda0;--kpi-icon-border:#e1bc78}
+.inventoryDashboard .healthKpis>.healthKpi.good{--kpi-card-start:#f1fbf5;--kpi-card-end:#ddf2e7;border-color:#aad4bd!important;--kpi-icon-ink:#0a6d48;--kpi-icon-start:#dff5e8;--kpi-icon-end:#bde8d1;--kpi-icon-border:#a5d6b7}
+.inventoryDashboard .healthKpis>.healthKpi.bad{--kpi-card-start:#fff4f5;--kpi-card-end:#fbe0e6;border-color:#e4aeb9!important;--kpi-icon-ink:#9b2939;--kpi-icon-start:#ffe8ec;--kpi-icon-end:#f9cbd2;--kpi-icon-border:#e8a7b3}
+.inventoryDashboard .healthKpis>.healthKpi.neutral{--kpi-card-start:#f8fafc;--kpi-card-end:#e7edf4;border-color:#cdd7e3!important;--kpi-icon-ink:#4d647c;--kpi-icon-start:#eff3f7;--kpi-icon-end:#dfe7ef;--kpi-icon-border:#c8d3df}
 .inventoryDashboard .healthKpis>.healthKpi .healthIcon{color:var(--kpi-icon-ink);background:linear-gradient(145deg,var(--kpi-icon-start),var(--kpi-icon-end));border-color:var(--kpi-icon-border)}
 .healthCardIcon{color:#245bab;background:#e1ecfd;border-color:#c5d9f5}
 .healthCardIcon[data-icon="encryption"],.healthCardIcon[data-icon="integrity"]{color:#08766a;background:#d9f1e8;border-color:#bde3d5}
