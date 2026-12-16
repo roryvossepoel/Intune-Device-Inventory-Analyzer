@@ -249,6 +249,11 @@ test('refreshed demo has consistent scope and realistic release and patch variet
       const observed = parseInventoryDate(d.lastCheckIn);
       const enrollment = parseInventoryDate(d.raw['Enrollment date']);
       if (observed !== null && enrollment !== null) assert.ok(enrollment <= observed);
+      if (d.raw.Model === 'Surface Laptop Ultra' && Date.now() >= Date.parse('2026-10-16')) {
+        const availability = Date.parse('2026-10-16');
+        if (enrollment !== null) assert.ok(enrollment >= availability);
+        if (observed !== null) assert.ok(observed >= availability);
+      }
       if (observed !== null && d.raw['Security patch level'] && Date.now() >= Date.parse('2026-12-15')) {
         assert.ok(Date.parse(d.raw['Security patch level']) <= observed);
       }
