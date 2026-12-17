@@ -223,7 +223,9 @@ test('refreshed demo has consistent scope and realistic release and patch variet
     const { getWindowsIntelligence } = await vite.ssrLoadModule('/src/deviceIntelligence.ts');
     const { inventoryAge, parseInventoryDate, summarizeInventory } = await vite.ssrLoadModule('/src/inventoryIntelligence.ts');
     const { devices } = createDemoInventory();
-    assert.equal(devices.length, 15462);
+    assert.equal(devices.length, 4096);
+    assert.deepEqual(new Set(devices.map(d=>d.platform)),new Set(['windows','macos','ios','ipados','android','linux']));
+    assert.equal(createDemoInventory(15462).devices.length,15462,'Large synthetic stress fixture remains available');
     assert.equal(demoPreviewStats.total, devices.length);
     assert.equal(demoPreviewStats.encrypted + demoPreviewStats.notEncrypted + demoPreviewStats.encryptionUnknown, devices.length);
     const windows = devices.filter(d => d.platform === 'windows');

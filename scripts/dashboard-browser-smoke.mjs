@@ -137,7 +137,19 @@ try {
 
   }
   await page.setViewportSize({width:1440,height:1000});
-  await deviceStory.getByRole('button',{name:'Explore sample report',exact:true}).click();
+  // Trigger and sample in one browser task so the test cannot miss a quick transition.
+  const loadingSnapshot=await deviceStory.getByRole('button',{name:'Explore sample report',exact:true}).evaluate(button=>{
+    button.click();
+    return {
+      status:document.querySelector('.inventoryViewLoadingStatus')?.textContent,
+      busy:document.querySelector('main')?.getAttribute('aria-busy'),
+      indicator:Boolean(document.querySelector('.inventoryViewLoadingSpinner')),
+    };
+  });
+  assert.deepEqual(loadingSnapshot,{status:'Loading Reports…',busy:'true',indicator:true});
+  await page.locator('.managementDocument').waitFor();
+  await page.locator('.inventoryViewLoading').waitFor({state:'detached'});
+  assert.equal(await page.locator('main[aria-busy=true]').count(),0);
   assert.equal(await page.locator('.mainNav button[aria-current="page"]').innerText(),'Reports');
   assert.equal(await page.locator('.managementDocument .managementHighlights>div').count(),4);
   assert.ok(await page.locator('.managementDocument').getByRole('heading',{name:'Priority findings'}).isVisible());
@@ -523,14 +535,14 @@ try {
   assert.equal(await page.locator('.explorerAdvancedFilters').count(),0);
   assert.equal(await page.locator('.explorerBasicFilters').getByText('Platform',{exact:true}).count(),0);
   await page.getByRole('button',{name:'Remove iPad · '+ipadVersion,exact:true}).click();
-  assert.equal(await resultCount(),15462);
+  assert.equal(await resultCount(),4096);
   // Context-aware facets support narrowing in either direction and OR within a field.
   const facetMenu=page.locator('.multiFilterMenu');
   await page.getByRole('button',{name:'Manufacturer: All manufacturers',exact:true}).click();
   await facetMenu.getByRole('checkbox',{name:'Google',exact:true}).check();
   assert.ok(await facetMenu.getByRole('checkbox',{name:'Dell',exact:true}).isVisible());
   const googleCount=await resultCount();
-  assert.ok(googleCount>0&&googleCount<15462);
+  assert.ok(googleCount>0&&googleCount<4096);
   await facetMenu.getByRole('checkbox',{name:'Dell',exact:true}).check();
   assert.ok(await resultCount()>googleCount);
   await facetMenu.getByRole('checkbox',{name:'Dell',exact:true}).uncheck();
@@ -550,7 +562,7 @@ try {
   const pixelVersions=await facetMenu.locator('label span').allTextContents();
   assert.ok(pixelVersions.length>0&&pixelVersions.every(version=>!version.startsWith('10.0.')));
   await page.getByRole('button',{name:'Clear all',exact:true}).click();
-  assert.equal(await resultCount(),15462);
+  assert.equal(await resultCount(),4096);
   const advancedToggle=page.getByRole('button',{name:'Advanced filters',exact:true});
   for(const [width,minGap] of [[1920,24],[1440,20],[1280,20],[390,16]]){
     await page.setViewportSize({width,height:1000});
@@ -736,6 +748,7 @@ B-later,Windows,10.0.26100.10001,Dell,Latitude 7450
   assert.equal(await hero.locator('.homeActions .primary').innerText(),'Resume inventory');
   assert.ok(await deviceStory.getByRole('button',{name:'Open reports',exact:true}).count());
   await page.getByRole('button',{name:'Resume inventory',exact:true}).click();
+  await page.locator('.inventorySession').waitFor();
   assert.ok(await page.locator('.inventorySession').getByText('revision-order.csv',{exact:true}).isVisible(),'Imported inventory retained when navigating home');
   await page.locator('.inventorySession').getByRole('button',{name:'Open new export',exact:true}).click();
   const picker=page.getByRole('dialog',{name:'Open new export',exact:true});

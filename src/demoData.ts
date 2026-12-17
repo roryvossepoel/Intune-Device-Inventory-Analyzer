@@ -62,9 +62,10 @@ export const demoSourceColumns=[
   'Device ID','Device name','Enrollment date','Last check-in','Azure AD Device ID','OS version','Azure AD registered','EAS activation ID','Serial number','Manufacturer','Model','EAS activated','IMEI','Last EAS sync time','EAS reason','EAS status','Compliance grace period expiration','Security patch level','Wi-Fi MAC','MEID','Subscriber carrier','Total storage','Free storage','Management name','Category','UserId','Primary user UPN','Primary user email address','Primary user display name','WiFiIPv4Address','WiFiSubnetID','Compliance','Managed by','Ownership','Device state','Intune registered','Supervised','Encrypted','OS','SkuFamily','JoinType','Phone number','Jailbroken','ICCID','EthernetMAC','CellularTechnology','ProcessorArchitecture','EID','SystemManagementBIOSVersion','TPMManufacturerId','TPMManufacturerVersion','ProductName','Management certificate expiration date'
 ] as const;
 
-const total=15462;
+export const DEMO_DEVICE_COUNT=4096;
+const total=DEMO_DEVICE_COUNT;
 const now=Date.now();
-const demoUserPoolSize=10500;
+const demoUserPoolSize=2780;
 const allocated:Template[]=[];
 for(const t of templates)for(let i=0;i<t.weight;i++)allocated.push(t);
 
@@ -82,8 +83,8 @@ function enrollmentAgeDays(i:number){
   if(bucket<97)return 366+((i*17)%700);
   return null;
 }
-function demoUser(i:number){
-  const userIndex=i%demoUserPoolSize;
+function demoUser(i:number,poolSize:number){
+  const userIndex=i%poolSize;
   const number=String(userIndex+1).padStart(5,'0');
   return {
     index:userIndex,
@@ -253,7 +254,7 @@ export const demoPreviewStats:DemoPreviewStats=(()=>{
   };
 })();
 
-function device(i:number,t:Template):Device{
+function device(i:number,t:Template,poolSize=demoUserPoolSize):Device{
   const isWindows=t.platform==='windows';
   const isAndroid=t.platform==='android';
   const isMac=t.platform==='macos';
@@ -267,7 +268,7 @@ function device(i:number,t:Template):Device{
   const encryptionReported=encryptionState.reported;
   const securityCompromised=(isAppleMobile||isAndroid)&&randomUnit(i,16)<.006;
   const noUser=i%13===0;
-  const user=demoUser(i);
+  const user=demoUser(i,poolSize);
   const person=user.displayName;
   const userUpn=noUser?'':user.upn;
   const age=demoCheckInAge(i,t);
@@ -380,9 +381,10 @@ export const demoExplorerPreview=(['windows','android','ios'] as const).flatMap(
   return [];
 });
 
-export function createDemoInventory():ImportResult{
+export function createDemoInventory(deviceCount=total):ImportResult{
   const devices:Device[]=[];
-  for(let i=0;i<total;i++)devices.push(device(i,allocated[i%allocated.length]));
+  const poolSize=Math.max(1,Math.round(demoUserPoolSize*deviceCount/total));
+  for(let i=0;i<deviceCount;i++)devices.push(device(i,allocated[i%allocated.length],poolSize));
 
   // Small, deterministic data-quality imperfections keep the large demo realistic
   // without turning the dashboard into an error showcase.
