@@ -144,9 +144,10 @@ try {
       status:document.querySelector('.inventoryViewLoadingStatus')?.textContent,
       busy:document.querySelector('main')?.getAttribute('aria-busy'),
       indicator:Boolean(document.querySelector('.inventoryViewLoadingSpinner')),
+      animation:getComputedStyle(document.querySelector('.inventoryViewLoadingSpinner')).animationName,
     };
   });
-  assert.deepEqual(loadingSnapshot,{status:'Loading Reports…',busy:'true',indicator:true});
+  assert.deepEqual(loadingSnapshot,{status:'Loading Reports…',busy:'true',indicator:true,animation:'none'});
   await page.locator('.managementDocument').waitFor();
   await page.locator('.inventoryViewLoading').waitFor({state:'detached'});
   assert.equal(await page.locator('main[aria-busy=true]').count(),0);
@@ -165,6 +166,7 @@ try {
   assert.equal(await demoPicker.locator('.inventoryReplaceNote').count(),0,'Opening the first real export is not a replacement');
   await demoPicker.getByRole('button',{name:'Close',exact:true}).click();
   await hero.getByRole('button',{name:'Explore demo inventory',exact:true}).click();
+  await page.locator('.inventoryDashboard').waitFor();
   assert.equal(await page.locator('.inventorySession').getAttribute('data-mode'),'demo');
   assert.equal(await page.getByRole('combobox',{name:'Activity',exact:true}).inputValue(),'active','Homepage navigation preserves demo inventory and scope');
   await page.getByRole('combobox',{name:'Activity',exact:true}).selectOption('all');
@@ -268,6 +270,7 @@ try {
     return {x:r.left+r.width/2,y:r.top+r.height/2};
   });
   await page.mouse.click(bodyPoint.x,bodyPoint.y);
+  await page.locator('.mainNav button[aria-current="page"]').filter({hasText:/^Device Explorer$/}).waitFor();
   assert.equal(await page.locator('.mainNav button[aria-current="page"]').innerText(),'Device Explorer');
   await page.reload();
   await hero.waitFor();
@@ -277,10 +280,12 @@ try {
   await page.keyboard.press('Shift+Tab');
   assert.ok(await reportCard.evaluate(el=>el.matches(':focus-visible')&&getComputedStyle(el.closest('.homeFeature')).outlineStyle==='solid'),'Card-level keyboard focus is visible');
   await page.keyboard.press('Enter');
+  await page.locator('.mainNav button[aria-current="page"]').filter({hasText:/^Reports$/}).waitFor();
   assert.equal(await page.locator('.mainNav button[aria-current="page"]').innerText(),'Reports');
   await page.reload();
   await hero.waitFor();
   await features.getByRole('button',{name:'Explore dashboard',exact:true}).press('Enter');
+  await page.locator('.mainNav button[aria-current="page"]').filter({hasText:/^Dashboard$/}).waitFor();
   assert.equal(await page.locator('.mainNav button[aria-current="page"]').innerText(),'Dashboard');
   await page.reload();
   await hero.waitFor();
@@ -771,6 +776,7 @@ B-later,Windows,10.0.26100.10001,Dell,Latitude 7450
   await page.getByRole('button',{name:'Close navigation menu',exact:true}).click();
   await page.setViewportSize({width:1440,height:1000});
   await page.locator('.mainNav').getByRole('button',{name:'Device Explorer',exact:true}).click();
+  await page.locator('.smartTable tbody .deviceNameText strong').first().waitFor();
   const names=()=>page.locator('.smartTable tbody .deviceNameText strong').allTextContents();
   const asc=['Z-older','A-newer','B-later'];
   const osHeader=page.locator('[data-column-key="os"] button');
