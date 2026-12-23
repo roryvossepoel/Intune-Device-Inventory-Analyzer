@@ -60,8 +60,9 @@
 }
 /* Header: match OSDStage's measured 82px bar, 35px mark, 44px links and 48px utility group. */
 .topbar,.topbar.publicTopbar,.topbar:not(.publicTopbar){
-  background:linear-gradient(180deg,#fff,#f8fafc)!important;
-  border-top:3px solid #2768b7!important;
+  /* Paint the accent as a background stripe: it must not take up layout space. */
+  background:linear-gradient(#2768b7,#2768b7) top / 100% 3px no-repeat,linear-gradient(180deg,#fff,#f8fafc)!important;
+  border-top:0!important;
   border-bottom:1px solid #dfe7ef!important;
   box-shadow:0 3px 12px rgba(24,58,99,.065)!important;
   font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
@@ -69,7 +70,7 @@
 .topbar .idaHeaderRight{display:none}
 @media(min-width:1021px){
  .topbar,.topbar.publicTopbar,.topbar:not(.publicTopbar){height:82px!important}
- .topbar .topbarInner,.topbar.publicTopbar .topbarInner,.topbar:not(.publicTopbar) .topbarInner{height:78px!important;width:min(1400px,calc(100% - 84px))!important;max-width:1400px!important;display:grid!important;grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr)!important;align-items:center!important;gap:18px!important}
+ .topbar .topbarInner,.topbar.publicTopbar .topbarInner,.topbar:not(.publicTopbar) .topbarInner{height:100%!important;width:min(1400px,calc(100% - 84px))!important;max-width:1400px!important;display:grid!important;grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr)!important;align-items:center!important;gap:18px!important}
  .topbar .brand,.topbar.publicTopbar .brand,.topbar:not(.publicTopbar) .brand{gap:11px!important;min-width:0!important;width:max-content!important;max-width:100%!important}
  .topbar .brandMark{width:35px!important;height:35px!important;flex:0 0 35px!important;background-size:35px 35px!important;border-radius:9px!important}
  .topbar .brand>span:last-child{display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;gap:0 5px!important;min-width:0!important;white-space:normal!important}
@@ -96,7 +97,7 @@
  .topbar .mainNav button,.topbar.publicTopbar .mainNav button,.topbar:not(.publicTopbar) .mainNav button,.topbar .mainNav button:first-child,.topbar .mainNav button.active{font-size:15.5px!important;padding:0 8px!important}
 }
 @media(max-width:1020px){
- .topbar .topbarInner,.topbar.publicTopbar .topbarInner,.topbar:not(.publicTopbar) .topbarInner{height:68px!important}
+ .topbar .topbarInner,.topbar.publicTopbar .topbarInner,.topbar:not(.publicTopbar) .topbarInner{height:100%!important}
 }
 /* Home uses the same readable typography, comfortable spacing and subtle card surfaces. */
 .productHomeV3{--home-section-gap:64px;max-width:1400px;width:calc(100% - 64px);margin:0 auto;padding:54px 0 64px;display:grid;gap:var(--home-section-gap);color:#0b1f44;font-size:16px;line-height:1.6}
