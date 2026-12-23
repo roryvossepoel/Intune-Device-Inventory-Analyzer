@@ -338,6 +338,11 @@ try {
     await page.setViewportSize({width:1440,height:1000});
   };
   await assertFaqSurface();
+  const faqHeaderGeometry=()=>page.locator('.faqPageHead').evaluate(el=>{
+    const rect=el.getBoundingClientRect(), header=document.querySelector('.topbar').getBoundingClientRect();
+    return {top:rect.top-header.bottom,left:rect.left,width:rect.width};
+  });
+  const faqWithoutInventory=await faqHeaderGeometry();
   const faqArticles=page.locator('.faqEntry');
   const faqArticleCount=await faqArticles.count();
   assert.ok(faqArticleCount>=15);
@@ -373,41 +378,11 @@ try {
   assert.ok(await page.getByRole('button',{name:'Open your own export',exact:true}).isVisible());
   const demoSessionText=await page.locator('.inventorySessionIdentity').textContent();
   await page.locator('.mainNav').getByRole('button',{name:'FAQ',exact:true}).click();
-  assert.equal(await page.locator('.inventorySession').getAttribute('data-mode'),'demo');
-  assert.equal(await page.locator('.inventorySessionIdentity').textContent(),demoSessionText,'FAQ retains the same loaded demo inventory and registration count');
+  assert.equal(await page.locator('.inventorySession').count(),0,'FAQ is independent of the inventory session');
+  assert.deepEqual(await faqHeaderGeometry(),faqWithoutInventory,'FAQ heading has the same position with or without a loaded inventory');
   assert.match(demoSessionText,/registrations · Fictional demo data/);
   await assertFaqSurface();
-  // Compare the shared strip after navigating to each workspace, including mobile.
-  const sessionGeometry=()=>page.locator('.inventorySession').evaluate(el=>{
-    const rect=el.getBoundingClientRect(), header=document.querySelector('.topbar').getBoundingClientRect();
-    const workspace=el.closest('.workspace'), heading=workspace.querySelector('.pageHead,.faqPageHead').getBoundingClientRect();
-    return {top:rect.top-header.bottom,left:rect.left,width:rect.width,height:rect.height,gap:heading.top-rect.bottom,sameWorkspace:el.parentElement===workspace};
-  });
-  const switchInventoryView=async name=>{
-    if(await page.locator('.mainNav').isVisible()){
-      await page.locator('.mainNav').getByRole('button',{name,exact:true}).click();
-    }else{
-      await page.getByRole('button',{name:'Open navigation menu'}).click();
-      await page.getByRole('navigation',{name:'Mobile navigation'}).getByRole('button',{name,exact:true}).click();
-    }
-    const heading=name==='Dashboard'?'Inventory dashboard':name==='FAQ'?'Frequently asked questions':name;
-    await page.getByRole('heading',{name:heading,exact:true,level:1}).waitFor();
-    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-  };
-  for(const width of [1440,1280,390]){
-    await page.setViewportSize({width,height:960});
-    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-    const faq=await sessionGeometry();
-    assert.ok(faq.sameWorkspace&&Math.abs(faq.top-14)<1&&Math.abs(faq.gap-16)<1,'FAQ uses the shared workspace spacing: '+JSON.stringify(faq));
-    for(const name of ['Reports','Device Explorer','Dashboard','FAQ']){
-      await switchInventoryView(name);
-      const actual=await sessionGeometry();
-      assert.ok(actual.sameWorkspace&&['top','left','width','height','gap'].every(key=>Math.abs(actual[key]-faq[key])<1),'Inventory strip alignment at '+width+' on '+name+': '+JSON.stringify({faq,actual}));
-      assert.equal(await page.locator('.inventorySessionIdentity').textContent(),demoSessionText);
-    }
-  }
-  await page.setViewportSize({width:1440,height:1000});
-  assert.equal(await page.locator('.inventorySession').getByRole('button',{name:'Clear inventory',exact:true}).count(),0,'FAQ does not offer Clear inventory for demo data');
+  assert.equal(await page.locator('.inventorySession').count(),0,'FAQ has no inventory actions');
   for(const width of [1280,1024,1021]){
     await page.setViewportSize({width,height:960});
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
@@ -420,11 +395,12 @@ try {
   await page.setViewportSize({width:1020,height:960});
   await page.getByRole('button',{name:'Open navigation menu'}).click();
   assert.equal(await page.locator('.idaMobileOpenExport').count(),0,'Inventory actions never change the mobile navigation');
-  assert.ok(await page.locator('.inventorySession').getByRole('button',{name:'Open your own export',exact:true}).count());
+  assert.equal(await page.locator('.inventorySession').count(),0,'FAQ has no inventory strip on mobile');
   await page.getByRole('button',{name:'Close navigation menu'}).click();
   await page.setViewportSize({width:1440,height:1000});
   await page.locator('.mainNav').getByRole('button',{name:'Dashboard',exact:true}).click();
   await iphone.waitFor();
+  assert.equal(await page.locator('.inventorySessionIdentity').textContent(),demoSessionText,'Returning from FAQ preserves the loaded demo inventory');
   const kpis=page.locator('.healthKpis>.healthKpi');
   const kpiStyle=()=>kpis.evaluateAll(cards=>cards.map(card=>{
     const icon=card.querySelector('.healthIcon');

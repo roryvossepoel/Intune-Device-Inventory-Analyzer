@@ -47,7 +47,7 @@
   .faqSection{scroll-margin-top:90px}
 }
 @media(max-width:530px){
-  .faqPage.workspace{padding-bottom:44px}
+  .faqPage.workspace{padding-top:22px;padding-bottom:44px}
   .faqSection{padding:18px 16px}
   .faqPage .faqSection>h2{font-size:20px}
   .faqPage .faqEntry>h3{font-size:16px}
