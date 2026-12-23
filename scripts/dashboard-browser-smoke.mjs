@@ -326,14 +326,13 @@ try {
     for(const width of [1920,1440,1280,390]){
       await page.setViewportSize({width,height:960});
       const surface=await page.evaluate(()=>{
-        const app=document.querySelector('.app'),faq=document.querySelector('.faqPage'),session=document.querySelector('.faqSessionWorkspace');
+        const app=document.querySelector('.app'),faq=document.querySelector('.faqPage');
         const rect=app.getBoundingClientRect();
-        return {gradient:getComputedStyle(app).backgroundImage,faqBg:getComputedStyle(faq).backgroundColor,faqImage:getComputedStyle(faq).backgroundImage,sessionBg:session?getComputedStyle(session).backgroundColor:null,sessionImage:session?getComputedStyle(session).backgroundImage:null,left:rect.left,right:rect.right,viewport:document.documentElement.clientWidth,overflow:document.documentElement.scrollWidth>innerWidth+2};
+        return {gradient:getComputedStyle(app).backgroundImage,faqBg:getComputedStyle(faq).backgroundColor,faqImage:getComputedStyle(faq).backgroundImage,left:rect.left,right:rect.right,viewport:document.documentElement.clientWidth,overflow:document.documentElement.scrollWidth>innerWidth+2};
       });
       assert.match(surface.gradient,/linear-gradient/,'FAQ uses a full-width application background');
       assert.equal(surface.faqBg,'rgba(0, 0, 0, 0)');
       assert.equal(surface.faqImage,'none');
-      if(surface.sessionBg!==null){assert.equal(surface.sessionBg,'rgba(0, 0, 0, 0)');assert.equal(surface.sessionImage,'none');}
       assert.ok(surface.left<=1&&surface.right>=surface.viewport-1&&!surface.overflow,'FAQ background covers both viewport gutters at '+width);
     }
     await page.setViewportSize({width:1440,height:1000});
@@ -378,6 +377,36 @@ try {
   assert.equal(await page.locator('.inventorySessionIdentity').textContent(),demoSessionText,'FAQ retains the same loaded demo inventory and registration count');
   assert.match(demoSessionText,/registrations · Fictional demo data/);
   await assertFaqSurface();
+  // Compare the shared strip after navigating to each workspace, including mobile.
+  const sessionGeometry=()=>page.locator('.inventorySession').evaluate(el=>{
+    const rect=el.getBoundingClientRect(), header=document.querySelector('.topbar').getBoundingClientRect();
+    const workspace=el.closest('.workspace'), heading=workspace.querySelector('.pageHead,.faqPageHead').getBoundingClientRect();
+    return {top:rect.top-header.bottom,left:rect.left,width:rect.width,height:rect.height,gap:heading.top-rect.bottom,sameWorkspace:el.parentElement===workspace};
+  });
+  const switchInventoryView=async name=>{
+    if(await page.locator('.mainNav').isVisible()){
+      await page.locator('.mainNav').getByRole('button',{name,exact:true}).click();
+    }else{
+      await page.getByRole('button',{name:'Open navigation menu'}).click();
+      await page.getByRole('navigation',{name:'Mobile navigation'}).getByRole('button',{name,exact:true}).click();
+    }
+    const heading=name==='Dashboard'?'Inventory dashboard':name==='FAQ'?'Frequently asked questions':name;
+    await page.getByRole('heading',{name:heading,exact:true,level:1}).waitFor();
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  };
+  for(const width of [1440,1280,390]){
+    await page.setViewportSize({width,height:960});
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const faq=await sessionGeometry();
+    assert.ok(faq.sameWorkspace&&Math.abs(faq.top-14)<1&&Math.abs(faq.gap-16)<1,'FAQ uses the shared workspace spacing: '+JSON.stringify(faq));
+    for(const name of ['Reports','Device Explorer','Dashboard','FAQ']){
+      await switchInventoryView(name);
+      const actual=await sessionGeometry();
+      assert.ok(actual.sameWorkspace&&['top','left','width','height','gap'].every(key=>Math.abs(actual[key]-faq[key])<1),'Inventory strip alignment at '+width+' on '+name+': '+JSON.stringify({faq,actual}));
+      assert.equal(await page.locator('.inventorySessionIdentity').textContent(),demoSessionText);
+    }
+  }
+  await page.setViewportSize({width:1440,height:1000});
   assert.equal(await page.locator('.inventorySession').getByRole('button',{name:'Clear inventory',exact:true}).count(),0,'FAQ does not offer Clear inventory for demo data');
   for(const width of [1280,1024,1021]){
     await page.setViewportSize({width,height:960});

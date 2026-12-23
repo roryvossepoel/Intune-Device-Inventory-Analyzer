@@ -181,7 +181,7 @@
 .githubHeaderButton svg{width:19px!important;height:19px!important;display:block!important;fill:currentColor!important}
 .githubHeaderButton:hover{background:#f2f6fb!important;color:#176ee2!important}
 
-.dashboardWorkspace{padding-top:14px!important}
+.dashboardWorkspace,.faqPage.workspace{padding-top:14px!important}
 
 @media(max-width:1120px){
   .topbar .topbarInner,.topbar.publicTopbar .topbarInner,.topbar:not(.publicTopbar) .topbarInner{

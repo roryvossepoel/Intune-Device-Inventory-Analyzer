@@ -56,7 +56,7 @@ function textOf(node: ReactNode): string {
   return '';
 }
 
-export default function FaqPage() {
+export default function FaqPage({ children }: { children?: ReactNode }) {
   const [query, setQuery] = useState('');
   const normalized = query.trim().toLowerCase();
   const filtered = useMemo(() => groups.map(group => ({
@@ -68,6 +68,7 @@ export default function FaqPage() {
   const count = filtered.reduce((sum, group) => sum + group.entries.length, 0);
 
   return <main className="faqPage workspace">
+    {children}
     <header className="faqPageHead">
       <div>
         <h1>Frequently asked questions</h1>

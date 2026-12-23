@@ -53,7 +53,7 @@ body{
     radial-gradient(circle at 14% 6%,rgba(55,126,214,.06),transparent 25%),
     linear-gradient(180deg,#f3f8fc 0,#f8fbfe 330px,#eff5fa 100%)!important;
 }
-.workspace.faqPage,.workspace.faqSessionWorkspace{
+.workspace.faqPage{
   background:transparent!important;
 }
 
