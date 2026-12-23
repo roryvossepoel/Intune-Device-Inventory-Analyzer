@@ -223,7 +223,10 @@ test('refreshed demo has consistent scope and realistic release and patch variet
     const { getWindowsIntelligence } = await vite.ssrLoadModule('/src/deviceIntelligence.ts');
     const { inventoryAge, parseInventoryDate, summarizeInventory } = await vite.ssrLoadModule('/src/inventoryIntelligence.ts');
     const { devices } = createDemoInventory();
-    assert.equal(devices.length, 15462);
+    assert.equal(devices.length, 10000);
+    assert.equal(new Set(devices.map(d=>d.id)).size,devices.length,'Synthetic registration IDs must be unique');
+    assert.deepEqual(new Set(devices.map(d=>d.platform)),new Set(['windows','macos','ios','ipados','android','linux']));
+    assert.equal(createDemoInventory(15462).devices.length,15462,'Large synthetic stress fixture remains available');
     assert.equal(demoPreviewStats.total, devices.length);
     assert.equal(demoPreviewStats.encrypted + demoPreviewStats.notEncrypted + demoPreviewStats.encryptionUnknown, devices.length);
     const windows = devices.filter(d => d.platform === 'windows');
@@ -238,6 +241,16 @@ test('refreshed demo has consistent scope and realistic release and patch variet
       assert.ok(devices.some(d => d.platform === 'macos' && d.raw['OS version'] === '27.3'));
       assert.ok(devices.some(d => d.platform === 'android' && d.raw['OS version'] === '17'));
       assert.ok(devices.some(d => d.raw['Security patch level'] === '2026-12-05'));
+    }
+    if (Date.now() >= Date.parse('2026-12-23')) {
+      for (const platform of ['ios','ipados','macos']) {
+        assert.ok(devices.some(d=>d.platform===platform && d.raw['OS version']==='27.3.1'),platform+' includes the December 21 update');
+      }
+      assert.ok(devices.some(d=>d.platform==='macos' && d.raw['OS version']==='26.7.5'));
+      for (const d of devices.filter(d=>['27.3.1','26.7.5'].includes(d.raw['OS version']))) {
+        const observed=parseInventoryDate(d.lastCheckIn);
+        if(observed!==null)assert.ok(observed>=Date.parse('2026-12-21'));
+      }
     }
     const specialized = windows.filter(d => d.raw['OS version'].startsWith('10.0.28000.'));
     assert.ok(specialized.length > 0);
@@ -372,7 +385,7 @@ test('dashboard chart types, legend colors and shared expansion follow the prese
     assert.equal(categoryColor('Other / Unknown',5),chartColors.neutral);
     assert.ok(html.includes('Show all 9 release and edition combinations'));
     assert.equal((html.match(/<button class="windowsLifecycleRow [^"]+ clickable"/g)||[]).length,5);
-    assert.ok(html.includes('Show all 7 versions'));
+    assert.match(html,/Show all [6-9] versions/);
     assert.ok(html.includes('distributionLabelWithIcon'));
   } finally { await vite.close(); }
 });

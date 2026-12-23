@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { importInventory } from './importer';
 import type { ImportProgressHandler } from './importer';
 import InventoryImportDialog from './InventoryImportDialog';
+import { InventoryPageLoading, useInventoryPageLoading } from './InventoryPageLoading';
 import { createDemoInventory } from './demoData';
 import SmartTable from './SmartTable';
 import DashboardSections from './DashboardSections';
@@ -55,7 +56,8 @@ export default function AppV2(){
   const [selected,setSelected]=useState<Device|null>(null);
   const [demoMode,setDemoMode]=useState(false);
   const [inventoryDialog,setInventoryDialog]=useState<'open'|'clear'|null>(null);
-  const showPicker=()=>{if(!busy){setError(null);setInventoryDialog('open')}};
+  const pageLoading=useInventoryPageLoading();
+  const showPicker=()=>{if(!busy){pageLoading.cancel();setError(null);setInventoryDialog('open')}};
 
   async function open(file:File,onProgress:ImportProgressHandler){
     setBusy(true);setError(null);
@@ -65,6 +67,7 @@ export default function AppV2(){
   }
 
   function clearInventory(){
+    pageLoading.cancel();
     setData(null);setDemoMode(false);setAssessmentTime(Date.now());setPlatformsSelected([]);setActivity('all');clearExplorerSelection();setSelected(null);setError(null);setInventoryDialog(null);setView('home');window.scrollTo({top:0,behavior:'instant'});
   }
 
@@ -73,13 +76,20 @@ export default function AppV2(){
   }
 
   function navigate(target:View){
+    pageLoading.cancel();
     if(target==='faq'){setFindingId(null);setHealthSelection(null);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters());setView('faq');window.scrollTo({top:0,behavior:'instant'});return}
-    if(!data){openDemo(target);return}
-    if(target!=='devices'){setFindingId(null);setHealthSelection(null);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters())}
-    setView(target);setQuery('');window.scrollTo({top:0,behavior:'instant'});
+    if(target==='home'){goHome();return}
+    const openTarget=()=>{
+      if(!data){openDemo(target);return}
+      if(target!=='devices'){setFindingId(null);setHealthSelection(null);setFilter(null);setHardwareFilters(emptyHardwareExplorerFilters())}
+      setView(target);setQuery('');window.scrollTo({top:0,behavior:'instant'});
+    };
+    if(target===view&&data){openTarget();return}
+    pageLoading.run(target,openTarget);
   }
 
   function goHome(){
+    pageLoading.cancel();
     setView('home');setSelected(null);setError(null);window.scrollTo({top:0,behavior:'instant'});
   }
 
@@ -171,9 +181,9 @@ export default function AppV2(){
       <MobileNavigation activeView={view==='faq'?'faq':data?view:'home'} onNavigate={navigate}/>
     </div></header>
 
-    {view==='faq'?<>{data&&<div className="workspace faqSessionWorkspace">{sessionBar}</div>}{error&&<div className="workspace"><div className="inventoryImportError" role="alert"><span>{error}</span><button type="button" onClick={()=>setError(null)}>Dismiss</button></div></div>}<FaqPage/></>:view==='home'||!data?<main className="landing landingPro">
+    {view==='faq'?<>{data&&<div className="workspace faqSessionWorkspace">{sessionBar}</div>}{error&&<div className="workspace"><div className="inventoryImportError" role="alert"><span>{error}</span><button type="button" onClick={()=>setError(null)}>Dismiss</button></div></div>}<FaqPage/></>:view==='home'||!data?<main ref={pageLoading.region} className="landing landingPro">
       <LandingContent onOpenExport={showPicker} onOpenDemo={()=>navigate('overview')} onOpenDevices={()=>navigate('devices')} onOpenReports={()=>navigate('reports')} hasImportedInventory={Boolean(data)&&!demoMode} busy={busy} error={error}/>
-    </main>:<main className={`workspace dashboardWorkspace ${view==='overview'?'dashboardOverviewWorkspace':''}`}>
+    </main>:<main ref={pageLoading.region} className={`workspace dashboardWorkspace ${view==='overview'?'dashboardOverviewWorkspace':''}`}>
       {sessionBar}
       {error&&<div className="inventoryImportError" role="alert"><span>{error}</span><button type="button" onClick={()=>setError(null)}>Dismiss</button></div>}
       <section className="pageHead dashboardHead"><div><h1>{pageTitle}</h1><p>{pageDescription}</p></div></section>
@@ -192,6 +202,7 @@ export default function AppV2(){
       </div>
       <div className="productFooterBottom"><span>© 2026 Intune Device Inventory Analyzer · Open source · Provided as-is · Not affiliated with Microsoft</span><span><b>v0.1.0</b></span></div>
     </div></footer>
+    <InventoryPageLoading ref={pageLoading.indicator}/>
     {selected&&<DeviceDetailPanel device={selected} onClose={()=>setSelected(null)}/>}
     {inventoryDialog&&<InventoryImportDialog mode={inventoryDialog} replacing={Boolean(data)&&!demoMode} onImport={open} onClose={()=>setInventoryDialog(null)} onClear={clearInventory}/>}
   </div>;

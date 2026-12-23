@@ -7,10 +7,10 @@ import type { Device, ImportResult, PlatformFamily } from './types';
 type Template={platform:PlatformFamily;manufacturer:string;model:string;os:string;versions:string[];weight:number;productName?:string;architecture?:string;earliestEnrollment?:string};
 // Illustrative fleet mix, not observed market share. All snapshots are synthetic.
 const windowsFleet=['25H2','25H2','25H2','26H2','26H2','24H2','24H2'];
-const appleFleet=['27.3','27.3','27.3','27.2','27.2','27.2','27.2','27.0.1','27','26.7.4','26.7.2','26.7.2','26.6.1'];
-const appleNew=['27.3','27.3','27.3','27.2','27.2','27.0.1','27'];
+const appleFleet=['27.3.1','27.3','27.3','27.3','27.2','27.2','27.2','27.2','27.0.1','27','26.7.4','26.7.2','26.7.2','26.6.1'];
+const appleNew=['27.3.1','27.3','27.3','27.3','27.2','27.2','27.0.1','27'];
 const macFleet=appleFleet.filter(version=>version!=='27.0.1');
-const macIntel=['26.7.4','26.7.2','26.7.2','26.6.1'];
+const macIntel=['26.7.5','26.7.4','26.7.2','26.7.2','26.6.1'];
 const templates:Template[]=[
   {platform:'windows',manufacturer:'Dell',model:'Dell Pro 16 PC16250',os:'Windows',versions:windowsFleet,weight:10},
   {platform:'windows',manufacturer:'Dell',model:'Latitude 3550',os:'Windows',versions:windowsFleet,weight:7},
@@ -62,9 +62,10 @@ export const demoSourceColumns=[
   'Device ID','Device name','Enrollment date','Last check-in','Azure AD Device ID','OS version','Azure AD registered','EAS activation ID','Serial number','Manufacturer','Model','EAS activated','IMEI','Last EAS sync time','EAS reason','EAS status','Compliance grace period expiration','Security patch level','Wi-Fi MAC','MEID','Subscriber carrier','Total storage','Free storage','Management name','Category','UserId','Primary user UPN','Primary user email address','Primary user display name','WiFiIPv4Address','WiFiSubnetID','Compliance','Managed by','Ownership','Device state','Intune registered','Supervised','Encrypted','OS','SkuFamily','JoinType','Phone number','Jailbroken','ICCID','EthernetMAC','CellularTechnology','ProcessorArchitecture','EID','SystemManagementBIOSVersion','TPMManufacturerId','TPMManufacturerVersion','ProductName','Management certificate expiration date'
 ] as const;
 
-const total=15462;
+export const DEMO_DEVICE_COUNT=10000;
+const total=DEMO_DEVICE_COUNT;
 const now=Date.now();
-const demoUserPoolSize=10500;
+const demoUserPoolSize=6787;
 const allocated:Template[]=[];
 for(const t of templates)for(let i=0;i<t.weight;i++)allocated.push(t);
 
@@ -82,8 +83,8 @@ function enrollmentAgeDays(i:number){
   if(bucket<97)return 366+((i*17)%700);
   return null;
 }
-function demoUser(i:number){
-  const userIndex=i%demoUserPoolSize;
+function demoUser(i:number,poolSize:number){
+  const userIndex=i%poolSize;
   const number=String(userIndex+1).padStart(5,'0');
   return {
     index:userIndex,
@@ -102,7 +103,7 @@ function demoEncryptionState(i:number){
   return {reported,encrypted,value:reported?String(encrypted):''};
 }
 // Published release dates and builds, verified against vendor release information
-// on 2026-12-16. We only assign releases/patches available by last check-in.
+// on 2026-12-23. We only assign releases/patches available by last check-in.
 // December Windows B / Hotpatch and OOB builds are deliberately mixed with older rings.
 type DatedVersion={value:string;date:string;weight:number};
 const dated=(value:string,date:string,weight=1):DatedVersion=>({value,date,weight});
@@ -119,7 +120,7 @@ const windowsBuilds:Record<string,DatedVersion[]>={
   '26H1':[dated('28000.3779','2026-12-08',55),dated('28000.3782','2026-12-10',8),dated('28000.3784','2026-12-11',12),dated('28000.3501','2026-11-10',18),dated('28000.3231','2026-10-13',7)],
   '23H2':[dated('22631.7714','2026-11-13',45),dated('22631.7711','2026-11-10',25),dated('22631.7652','2026-10-13',15),dated('22631.7582','2026-09-08',10),dated('22631.7517','2026-08-11',5)]
 };
-const appleDates:Record<string,string>={'27.3':'2026-12-14','27.2':'2026-10-26','27.0.1':'2026-09-28','27':'2026-09-14','26.7.4':'2026-12-14','26.7.2':'2026-10-26','26.6.1':'2026-08-17'};
+const appleDates:Record<string,string>={'27.3.1':'2026-12-21','26.7.5':'2026-12-21','27.3':'2026-12-14','27.2':'2026-10-26','27.0.1':'2026-09-28','27':'2026-09-14','26.7.4':'2026-12-14','26.7.2':'2026-10-26','26.6.1':'2026-08-17'};
 const androidDates:Record<string,string>={'17':'2026-06-16','16':'2025-06-10','15':'2024-10-15'};
 const linuxDates:Record<string,string>={'Ubuntu 26.04.1 LTS':'2026-08-27','Ubuntu 24.04.5 LTS':'2026-09-10','Ubuntu 24.04.4 LTS':'2026-02-12','Ubuntu 22.04 LTS':'2022-04-21','Red Hat Enterprise Linux 10':'2025-05-20','Red Hat Enterprise Linux 9':'2022-05-17'};
 const androidPatchLevels=[
@@ -253,7 +254,7 @@ export const demoPreviewStats:DemoPreviewStats=(()=>{
   };
 })();
 
-function device(i:number,t:Template):Device{
+function device(i:number,t:Template,poolSize=demoUserPoolSize):Device{
   const isWindows=t.platform==='windows';
   const isAndroid=t.platform==='android';
   const isMac=t.platform==='macos';
@@ -267,7 +268,7 @@ function device(i:number,t:Template):Device{
   const encryptionReported=encryptionState.reported;
   const securityCompromised=(isAppleMobile||isAndroid)&&randomUnit(i,16)<.006;
   const noUser=i%13===0;
-  const user=demoUser(i);
+  const user=demoUser(i,poolSize);
   const person=user.displayName;
   const userUpn=noUser?'':user.upn;
   const age=demoCheckInAge(i,t);
@@ -380,9 +381,10 @@ export const demoExplorerPreview=(['windows','android','ios'] as const).flatMap(
   return [];
 });
 
-export function createDemoInventory():ImportResult{
+export function createDemoInventory(deviceCount=total):ImportResult{
   const devices:Device[]=[];
-  for(let i=0;i<total;i++)devices.push(device(i,allocated[i%allocated.length]));
+  const poolSize=Math.max(1,Math.round(demoUserPoolSize*deviceCount/total));
+  for(let i=0;i<deviceCount;i++)devices.push(device(i,allocated[i%allocated.length],poolSize));
 
   // Small, deterministic data-quality imperfections keep the large demo realistic
   // without turning the dashboard into an error showcase.

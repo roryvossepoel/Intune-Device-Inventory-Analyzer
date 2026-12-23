@@ -317,3 +317,11 @@
  .inventoryDashboard .dashboardCategory .windowsSummaryGrid:has(>.standardInsightCard:nth-child(5):last-child)>.standardInsightCard{grid-column:span 2!important}
  .inventoryDashboard .dashboardCategory .windowsSummaryGrid:has(>.standardInsightCard:nth-child(5):last-child)>.standardInsightCard:nth-child(n+4){grid-column:span 3!important}
 }
+
+/* Workspace navigation feedback: tint rather than blur a large, scrolling surface. */
+.inventoryViewLoadingStatus{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.inventoryViewLoading{position:fixed;inset:0;z-index:29;display:grid;place-items:center;padding:20px;background:rgba(238,243,248,.64)}
+.inventoryViewLoadingBadge{display:flex;align-items:center;gap:12px;max-width:100%;padding:14px 18px;border:1px solid #cddbea;border-radius:12px;background:#fff;color:#0b1f44;font-size:15px;font-weight:600;box-shadow:0 6px 24px rgba(11,31,68,.10)}
+.inventoryViewLoadingSpinner{flex:none;width:20px;height:20px;border:2px solid #dfe7f2;border-top-color:#2563eb;border-radius:50%;animation:inventory-view-spin .8s linear infinite}
+@keyframes inventory-view-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.inventoryViewLoadingSpinner{animation:none}}
