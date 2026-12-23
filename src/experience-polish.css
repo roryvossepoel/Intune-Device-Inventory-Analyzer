@@ -287,7 +287,6 @@
 .workspace .inventorySession button{background:rgba(255,255,255,.85)!important;box-shadow:none!important;border:1px solid #c9dbea!important;border-radius:8px;min-height:34px;color:#245bab!important;font-size:14px!important;font-weight:600!important;padding:6px 12px!important;white-space:normal}
 .workspace .inventorySession button:hover{background:#e5effb!important}
 .workspace .inventorySession button:focus-visible{outline:2px solid #4f87c4;outline-offset:2px}
-.workspace.faqSessionWorkspace{margin-top:14px;margin-bottom:0;padding-bottom:0}
 @media(max-width:620px){.workspace .inventorySessionActions{width:100%;flex-wrap:wrap}.workspace .inventorySessionActions button{flex:1}}
 .workspace .inventoryImportError{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;margin-bottom:16px;border:1px solid #e6b5b5;border-radius:10px;background:#fff2f2;color:#8e3030;font-size:14px;overflow-wrap:anywhere}
 .workspace .inventoryImportError button{flex:none}

@@ -326,19 +326,23 @@ try {
     for(const width of [1920,1440,1280,390]){
       await page.setViewportSize({width,height:960});
       const surface=await page.evaluate(()=>{
-        const app=document.querySelector('.app'),faq=document.querySelector('.faqPage'),session=document.querySelector('.faqSessionWorkspace');
+        const app=document.querySelector('.app'),faq=document.querySelector('.faqPage');
         const rect=app.getBoundingClientRect();
-        return {gradient:getComputedStyle(app).backgroundImage,faqBg:getComputedStyle(faq).backgroundColor,faqImage:getComputedStyle(faq).backgroundImage,sessionBg:session?getComputedStyle(session).backgroundColor:null,sessionImage:session?getComputedStyle(session).backgroundImage:null,left:rect.left,right:rect.right,viewport:document.documentElement.clientWidth,overflow:document.documentElement.scrollWidth>innerWidth+2};
+        return {gradient:getComputedStyle(app).backgroundImage,faqBg:getComputedStyle(faq).backgroundColor,faqImage:getComputedStyle(faq).backgroundImage,left:rect.left,right:rect.right,viewport:document.documentElement.clientWidth,overflow:document.documentElement.scrollWidth>innerWidth+2};
       });
       assert.match(surface.gradient,/linear-gradient/,'FAQ uses a full-width application background');
       assert.equal(surface.faqBg,'rgba(0, 0, 0, 0)');
       assert.equal(surface.faqImage,'none');
-      if(surface.sessionBg!==null){assert.equal(surface.sessionBg,'rgba(0, 0, 0, 0)');assert.equal(surface.sessionImage,'none');}
       assert.ok(surface.left<=1&&surface.right>=surface.viewport-1&&!surface.overflow,'FAQ background covers both viewport gutters at '+width);
     }
     await page.setViewportSize({width:1440,height:1000});
   };
   await assertFaqSurface();
+  const faqHeaderGeometry=()=>page.locator('.faqPageHead').evaluate(el=>{
+    const rect=el.getBoundingClientRect(), header=document.querySelector('.topbar').getBoundingClientRect();
+    return {top:rect.top-header.bottom,left:rect.left,width:rect.width};
+  });
+  const faqWithoutInventory=await faqHeaderGeometry();
   const faqArticles=page.locator('.faqEntry');
   const faqArticleCount=await faqArticles.count();
   assert.ok(faqArticleCount>=15);
@@ -374,11 +378,11 @@ try {
   assert.ok(await page.getByRole('button',{name:'Open your own export',exact:true}).isVisible());
   const demoSessionText=await page.locator('.inventorySessionIdentity').textContent();
   await page.locator('.mainNav').getByRole('button',{name:'FAQ',exact:true}).click();
-  assert.equal(await page.locator('.inventorySession').getAttribute('data-mode'),'demo');
-  assert.equal(await page.locator('.inventorySessionIdentity').textContent(),demoSessionText,'FAQ retains the same loaded demo inventory and registration count');
+  assert.equal(await page.locator('.inventorySession').count(),0,'FAQ is independent of the inventory session');
+  assert.deepEqual(await faqHeaderGeometry(),faqWithoutInventory,'FAQ heading has the same position with or without a loaded inventory');
   assert.match(demoSessionText,/registrations · Fictional demo data/);
   await assertFaqSurface();
-  assert.equal(await page.locator('.inventorySession').getByRole('button',{name:'Clear inventory',exact:true}).count(),0,'FAQ does not offer Clear inventory for demo data');
+  assert.equal(await page.locator('.inventorySession').count(),0,'FAQ has no inventory actions');
   for(const width of [1280,1024,1021]){
     await page.setViewportSize({width,height:960});
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
@@ -391,11 +395,12 @@ try {
   await page.setViewportSize({width:1020,height:960});
   await page.getByRole('button',{name:'Open navigation menu'}).click();
   assert.equal(await page.locator('.idaMobileOpenExport').count(),0,'Inventory actions never change the mobile navigation');
-  assert.ok(await page.locator('.inventorySession').getByRole('button',{name:'Open your own export',exact:true}).count());
+  assert.equal(await page.locator('.inventorySession').count(),0,'FAQ has no inventory strip on mobile');
   await page.getByRole('button',{name:'Close navigation menu'}).click();
   await page.setViewportSize({width:1440,height:1000});
   await page.locator('.mainNav').getByRole('button',{name:'Dashboard',exact:true}).click();
   await iphone.waitFor();
+  assert.equal(await page.locator('.inventorySessionIdentity').textContent(),demoSessionText,'Returning from FAQ preserves the loaded demo inventory');
   const kpis=page.locator('.healthKpis>.healthKpi');
   const kpiStyle=()=>kpis.evaluateAll(cards=>cards.map(card=>{
     const icon=card.querySelector('.healthIcon');
@@ -768,14 +773,10 @@ B-later,Windows,10.0.26100.10001,Dell,Latitude 7450
   assert.ok(await page.locator('.inventorySession').getByText('revision-order.csv',{exact:true}).isVisible());
   const importedSessionText=await page.locator('.inventorySessionIdentity').textContent();
   await page.locator('.mainNav').getByRole('button',{name:'FAQ',exact:true}).click();
-  assert.equal(await page.locator('.inventorySession').getAttribute('data-mode'),'import');
-  assert.equal(await page.locator('.inventorySessionIdentity').textContent(),importedSessionText,'FAQ retains the actual local export, never falls back to demo');
+  assert.equal(await page.locator('.inventorySession').count(),0,'FAQ does not display local inventory metadata or actions');
+  assert.ok(await page.getByRole('heading',{name:'Frequently asked questions',exact:true}).isVisible());
+  assert.deepEqual(await faqHeaderGeometry(),faqWithoutInventory,'FAQ heading has the same position after importing inventory');
   assert.match(importedSessionText,/3 registrations · Loaded locally/);
-  assert.ok(await page.locator('.inventorySession').getByRole('button',{name:'Open new export',exact:true}).isVisible());
-  assert.ok(await page.locator('.inventorySession').getByRole('button',{name:'Clear inventory',exact:true}).isVisible(),'Local import can still be cleared from FAQ');
-  const importedActions=await page.locator('.inventorySessionActions button').evaluateAll(buttons=>buttons.map(button=>{const style=getComputedStyle(button);return [style.backgroundColor,style.borderColor,style.color,style.minHeight]}));
-  assert.equal(importedActions.length,2);
-  assert.deepEqual(importedActions[0],importedActions[1],'Local file management actions use the same visual treatment');
   await page.locator('.topbar .brand').click();
   await hero.waitFor();
   assert.deepEqual(await hero.locator('.homeActions button').allTextContents(),['Resume inventory','Open new export'],'Imported data retains its session actions');
@@ -784,6 +785,13 @@ B-later,Windows,10.0.26100.10001,Dell,Latitude 7450
   await page.getByRole('button',{name:'Resume inventory',exact:true}).click();
   await page.locator('.inventorySession').waitFor();
   assert.ok(await page.locator('.inventorySession').getByText('revision-order.csv',{exact:true}).isVisible(),'Imported inventory retained when navigating home');
+  assert.equal(await page.locator('.inventorySession').getAttribute('data-mode'),'import');
+  assert.equal(await page.locator('.inventorySessionIdentity').textContent(),importedSessionText,'Returning from FAQ and home retains the actual local export, never falls back to demo');
+  assert.ok(await page.locator('.inventorySession').getByRole('button',{name:'Open new export',exact:true}).isVisible());
+  assert.ok(await page.locator('.inventorySession').getByRole('button',{name:'Clear inventory',exact:true}).isVisible(),'Local import can still be cleared from the inventory workspace');
+  const importedActions=await page.locator('.inventorySessionActions button').evaluateAll(buttons=>buttons.map(button=>{const style=getComputedStyle(button);return [style.backgroundColor,style.borderColor,style.color,style.minHeight]}));
+  assert.equal(importedActions.length,2);
+  assert.deepEqual(importedActions[0],importedActions[1],'Local file management actions use the same visual treatment');
   await page.locator('.inventorySession').getByRole('button',{name:'Open new export',exact:true}).click();
   const picker=page.getByRole('dialog',{name:'Open new export',exact:true});
   await picker.waitFor();

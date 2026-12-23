@@ -181,7 +181,7 @@ export default function AppV2(){
       <MobileNavigation activeView={view==='faq'?'faq':data?view:'home'} onNavigate={navigate}/>
     </div></header>
 
-    {view==='faq'?<>{data&&<div className="workspace faqSessionWorkspace">{sessionBar}</div>}{error&&<div className="workspace"><div className="inventoryImportError" role="alert"><span>{error}</span><button type="button" onClick={()=>setError(null)}>Dismiss</button></div></div>}<FaqPage/></>:view==='home'||!data?<main ref={pageLoading.region} className="landing landingPro">
+    {view==='faq'?<FaqPage>{error&&<div className="inventoryImportError" role="alert"><span>{error}</span><button type="button" onClick={()=>setError(null)}>Dismiss</button></div>}</FaqPage>:view==='home'||!data?<main ref={pageLoading.region} className="landing landingPro">
       <LandingContent onOpenExport={showPicker} onOpenDemo={()=>navigate('overview')} onOpenDevices={()=>navigate('devices')} onOpenReports={()=>navigate('reports')} hasImportedInventory={Boolean(data)&&!demoMode} busy={busy} error={error}/>
     </main>:<main ref={pageLoading.region} className={`workspace dashboardWorkspace ${view==='overview'?'dashboardOverviewWorkspace':''}`}>
       {sessionBar}

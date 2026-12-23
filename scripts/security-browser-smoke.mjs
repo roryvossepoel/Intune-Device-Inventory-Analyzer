@@ -75,8 +75,13 @@ try {
   const ready=page.getByRole('dialog',{name:'Inventory ready'});
   await ready.getByRole('button',{name:'Open dashboard',exact:true}).click();
   await page.locator('.importProgressBackdrop').waitFor({state:'hidden'});
+  const importedSession=await page.locator('.inventorySessionIdentity').textContent();
+  await page.locator('.mainNav').getByRole('button',{name:'FAQ',exact:true}).click();
+  assert.ok(await page.getByRole('heading',{name:'Frequently asked questions',exact:true}).isVisible());
+  assert.equal(await page.locator('.inventorySession').count(),0,'FAQ does not show imported inventory metadata');
   await page.locator('.mainNav').getByRole('button',{name:'Device Explorer',exact:true}).click();
   await page.locator('.smartTable tbody .deviceNameText strong').filter({hasText:marker}).waitFor();
+  assert.equal(await page.locator('.inventorySessionIdentity').textContent(),importedSession,'FAQ preserves the imported local inventory');
   assert.equal(await page.locator('img[onerror]').count(),0,'Imported markup must remain text');
   await page.locator('.smartTable tbody .deviceNameText strong').filter({hasText:marker}).click();
   await page.getByRole('dialog',{name:marker}).waitFor();
