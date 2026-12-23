@@ -1,6 +1,6 @@
 # Synthetic demo inventory — 2026-12-23
 
-The demo contains 10,000 entirely synthetic registrations. The fleet mix, edition distribution, hardware count, check-in ages, patch adoption, certificates and compliance values are illustrative, not telemetry, market share or a representation of a real organization. Check-in and enrollment dates are generated relative to the session; OS versions and patch availability are based on the reference snapshot below.
+The demo contains 11,478 entirely synthetic registrations. The fleet mix, edition distribution, hardware count, check-in ages, patch adoption, certificates and compliance values are illustrative, not telemetry, market share or a representation of a real organization. Check-in and enrollment dates are generated relative to the session; OS versions and patch availability are based on the reference snapshot below.
 
 - Windows 11: 24H2, 25H2, 26H2, legacy 23H2 Enterprise and a smaller 26H1 cohort restricted to appropriate new ARM64 Surface hardware. Includes December monthly, Hotpatch, out-of-band and earlier builds. The authoritative classification is the app's generated Windows reference.
 - Apple: iOS/iPadOS and macOS 27.3.1 (December 21), 27.3 (December 14), and earlier branches. macOS Tahoe 26.7.5 (December 21) is included in the older Intel Mac cohort. Older Intel Macs remain on the 26 branch; newer Apple devices are represented without invented hardware identifiers.
@@ -17,4 +17,4 @@ Reference sources reviewed on 2026-12-23 (Windows and Android December baseline 
 
 Real customer inventory is not used.
 
-The 10,000-registration interactive demo retains all platform templates and scales the shared user pool to preserve examples of multi-device ownership. Developer performance fixtures can call `createDemoInventory(15462)` to retain the larger synthetic workload; imported inventory is not sampled or capped by this demo setting.
+The 11,478-registration interactive demo retains all platform templates and scales the shared user pool to preserve examples of multi-device ownership. Developer performance fixtures can call `createDemoInventory(15462)` to retain the larger synthetic workload; imported inventory is not sampled or capped by this demo setting.
