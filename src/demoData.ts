@@ -62,10 +62,10 @@ export const demoSourceColumns=[
   'Device ID','Device name','Enrollment date','Last check-in','Azure AD Device ID','OS version','Azure AD registered','EAS activation ID','Serial number','Manufacturer','Model','EAS activated','IMEI','Last EAS sync time','EAS reason','EAS status','Compliance grace period expiration','Security patch level','Wi-Fi MAC','MEID','Subscriber carrier','Total storage','Free storage','Management name','Category','UserId','Primary user UPN','Primary user email address','Primary user display name','WiFiIPv4Address','WiFiSubnetID','Compliance','Managed by','Ownership','Device state','Intune registered','Supervised','Encrypted','OS','SkuFamily','JoinType','Phone number','Jailbroken','ICCID','EthernetMAC','CellularTechnology','ProcessorArchitecture','EID','SystemManagementBIOSVersion','TPMManufacturerId','TPMManufacturerVersion','ProductName','Management certificate expiration date'
 ] as const;
 
-export const DEMO_DEVICE_COUNT=10000;
+export const DEMO_DEVICE_COUNT=11478;
 const total=DEMO_DEVICE_COUNT;
 const now=Date.now();
-const demoUserPoolSize=6787;
+const demoUserPoolSize=7790;
 const allocated:Template[]=[];
 for(const t of templates)for(let i=0;i<t.weight;i++)allocated.push(t);
 

@@ -223,7 +223,7 @@ test('refreshed demo has consistent scope and realistic release and patch variet
     const { getWindowsIntelligence } = await vite.ssrLoadModule('/src/deviceIntelligence.ts');
     const { inventoryAge, parseInventoryDate, summarizeInventory } = await vite.ssrLoadModule('/src/inventoryIntelligence.ts');
     const { devices } = createDemoInventory();
-    assert.equal(devices.length, 10000);
+    assert.equal(devices.length, 11478);
     assert.equal(new Set(devices.map(d=>d.id)).size,devices.length,'Synthetic registration IDs must be unique');
     assert.deepEqual(new Set(devices.map(d=>d.platform)),new Set(['windows','macos','ios','ipados','android','linux']));
     assert.equal(createDemoInventory(15462).devices.length,15462,'Large synthetic stress fixture remains available');
