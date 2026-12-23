@@ -71,8 +71,11 @@ try {
       const centerY=r=>r.top+r.height/2;
       const share=utility.querySelector('.idaShareToggle'),shareIcon=share.querySelector('svg');
       const menuToggle=bar.querySelector('.idaMobileMenuToggle');
+      const headerStyle=getComputedStyle(bar.closest('.topbar'));
+      const headerCenter=(header.top+header.bottom-parseFloat(headerStyle.borderBottomWidth))/2;
+      const navCenters=[...nav.querySelectorAll('button')].map(button=>centerY(button.getBoundingClientRect()));
       const brandLabel=brand.querySelector('strong');
-      return {pageWidth:innerWidth,copyRight:rect('.homeHeroCopy').right,copyBottom:rect('.homeHeroCopy').bottom,previewLeft:rect('.homePreview').left,previewTop:rect('.homePreview').top,previewRight:Math.max(rect('.homePreview').right,rect('.homeEncryption').right),headingLines:Math.round(head.getBoundingClientRect().height/parseFloat(getComputedStyle(head).lineHeight)),metrics:getComputedStyle(root.querySelector('.homeMetrics')).gridTemplateColumns.split(' ').length,charts:getComputedStyle(root.querySelector('.homeChartGrid')).gridTemplateColumns.split(' ').length,weight:getComputedStyle(head).fontWeight,gradient:getComputedStyle(highlight).backgroundImage,gradientWidth:highlight.getBoundingClientRect().width,copyWidth:rect('.homeHeroCopy').width,eyebrowSize:parseFloat(getComputedStyle(root.querySelector('.homeEyebrow')).fontSize),eyebrowPad:getComputedStyle(root.querySelector('.homeEyebrow')).padding,overflow:items.filter(el=>el.scrollWidth>el.clientWidth+2).map(el=>el.className),pageOverflow:document.documentElement.scrollWidth>innerWidth+2,headingOverflow:head.scrollWidth>head.clientWidth+2,navCenter:Math.abs((navRect.left+navRect.right)/2-(barRect.left+barRect.right)/2),navHeight:nav.querySelector('button').getBoundingClientRect().height,utilitiesOnRight:utilRect.left>=navRect.right,brandRight:brandRect.right,navLeft:navRect.left,brandClear:brandRect.right<=navRect.left+1,brandVisible:wordmark.width>0&&wordmark.height>0,brandFont:parseFloat(getComputedStyle(brandLabel).fontSize),logoSize:rectFrom(brand.querySelector('.brandMark')),headerHeight:header.height,navFont:parseFloat(getComputedStyle(nav.querySelector('button')).fontSize),navGap:parseFloat(getComputedStyle(nav).gap),utilHeight:utilRect.height,shareWidth:share.getBoundingClientRect().width,iconWidth:shareIcon.getBoundingClientRect().width,centerSpread:Math.max(centerY(brandRect),centerY(wordmark),centerY(navRect),centerY(utilRect))-Math.min(centerY(brandRect),centerY(wordmark),centerY(navRect),centerY(utilRect)),mobileNav:getComputedStyle(menuToggle).display!=='none'&&menuToggle.getBoundingClientRect().width>0,brandClipped:brandLabel.scrollWidth>brandLabel.clientWidth+2};
+      return {pageWidth:innerWidth,copyRight:rect('.homeHeroCopy').right,copyBottom:rect('.homeHeroCopy').bottom,previewLeft:rect('.homePreview').left,previewTop:rect('.homePreview').top,previewRight:Math.max(rect('.homePreview').right,rect('.homeEncryption').right),headingLines:Math.round(head.getBoundingClientRect().height/parseFloat(getComputedStyle(head).lineHeight)),metrics:getComputedStyle(root.querySelector('.homeMetrics')).gridTemplateColumns.split(' ').length,charts:getComputedStyle(root.querySelector('.homeChartGrid')).gridTemplateColumns.split(' ').length,weight:getComputedStyle(head).fontWeight,gradient:getComputedStyle(highlight).backgroundImage,gradientWidth:highlight.getBoundingClientRect().width,copyWidth:rect('.homeHeroCopy').width,eyebrowSize:parseFloat(getComputedStyle(root.querySelector('.homeEyebrow')).fontSize),eyebrowPad:getComputedStyle(root.querySelector('.homeEyebrow')).padding,overflow:items.filter(el=>el.scrollWidth>el.clientWidth+2).map(el=>el.className),pageOverflow:document.documentElement.scrollWidth>innerWidth+2,headingOverflow:head.scrollWidth>head.clientWidth+2,navCenter:Math.abs((navRect.left+navRect.right)/2-(barRect.left+barRect.right)/2),navHeight:nav.querySelector('button').getBoundingClientRect().height,utilitiesOnRight:utilRect.left>=navRect.right,brandRight:brandRect.right,navLeft:navRect.left,brandClear:brandRect.right<=navRect.left+1,brandVisible:wordmark.width>0&&wordmark.height>0,brandFont:parseFloat(getComputedStyle(brandLabel).fontSize),logoSize:rectFrom(brand.querySelector('.brandMark')),headerHeight:header.height,navFont:parseFloat(getComputedStyle(nav.querySelector('button')).fontSize),navGap:parseFloat(getComputedStyle(nav).gap),utilHeight:utilRect.height,shareWidth:share.getBoundingClientRect().width,iconWidth:shareIcon.getBoundingClientRect().width,accentOutsideLayout:parseFloat(headerStyle.borderTopWidth)===0&&headerStyle.backgroundSize.includes('100% 3px'),innerCenterOffset:Math.abs(centerY(barRect)-headerCenter),navCenterOffset:Math.max(...navCenters.map(center=>Math.abs(center-headerCenter))),mobileCenterOffset:Math.abs(centerY(menuToggle.getBoundingClientRect())-headerCenter),centerSpread:Math.max(centerY(brandRect),centerY(wordmark),centerY(navRect),centerY(utilRect))-Math.min(centerY(brandRect),centerY(wordmark),centerY(navRect),centerY(utilRect)),mobileNav:getComputedStyle(menuToggle).display!=='none'&&menuToggle.getBoundingClientRect().width>0,brandClipped:brandLabel.scrollWidth>brandLabel.clientWidth+2};
     });
     assert.equal(layout.weight,'800');
     assert.match(layout.gradient,/linear-gradient\(145deg/);
@@ -85,13 +88,15 @@ try {
       assert.equal(layout.headingLines,3,'Three-line desktop title at '+width+': '+JSON.stringify(layout));
       assert.ok(layout.navCenter<2&&layout.utilitiesOnRight&&layout.navHeight===44,'Centered navigation with utilities to the right: '+JSON.stringify(layout));
     }else if(width<=1024)assert.ok(layout.copyBottom<=layout.previewTop+1,'Hero stacks at smaller widths');
+    assert.ok(layout.accentOutsideLayout&&layout.innerCenterOffset<=.5,'Decorative blue stripe does not alter header geometry: '+JSON.stringify(layout));
     if(width>=1021){
+      assert.ok(layout.navCenterOffset<=.5,'All desktop navigation buttons share the header center: '+JSON.stringify(layout));
       assert.ok(layout.brandVisible&&layout.brandClear&&layout.utilitiesOnRight&&!layout.mobileNav&&!layout.brandClipped,'Brand/nav/utilities fit: '+JSON.stringify(layout));
       assert.ok(layout.headerHeight===82&&layout.logoSize===35&&layout.navHeight===44&&layout.utilHeight===48&&layout.shareWidth===40&&layout.iconWidth===20&&layout.centerSpread<1.5,'Matched header geometry: '+JSON.stringify(layout));
       assert.ok(layout.brandFont>=17&&layout.navFont>=15.5);
       if(width>=1280)assert.ok(layout.brandFont>=19&&layout.navGap>=18&&layout.navFont>=16.3,'Full desktop header typography');
     }else{
-      assert.ok(layout.brandVisible&&layout.mobileNav&&!layout.brandClipped&&layout.headerHeight===72,'Mobile header is readable: '+JSON.stringify(layout));
+      assert.ok(layout.brandVisible&&layout.mobileNav&&!layout.brandClipped&&layout.headerHeight===72&&layout.mobileCenterOffset<=.5,'Mobile header is readable: '+JSON.stringify(layout));
     }
     if(width<=390){assert.equal(layout.metrics,2);assert.equal(layout.charts,1);}
     const featureLayout=await features.evaluate(section=>{
@@ -272,6 +277,12 @@ try {
   await page.mouse.click(bodyPoint.x,bodyPoint.y);
   await page.locator('.mainNav button[aria-current="page"]').filter({hasText:/^Device Explorer$/}).waitFor();
   assert.equal(await page.locator('.mainNav button[aria-current="page"]').innerText(),'Device Explorer');
+  const activeHeaderGeometry=await page.locator('.topbar').evaluate(el=>{
+    const buttonRects=[...el.querySelectorAll('.mainNav button')].map(button=>button.getBoundingClientRect());
+    const center=buttonRects[0].top+buttonRects[0].height/2;
+    return buttonRects.every(rect=>Math.abs(rect.top+rect.height/2-center)<=.5&&rect.height===44);
+  });
+  assert.ok(activeHeaderGeometry,'Active and inactive navigation controls keep identical vertical alignment');
   await page.reload();
   await hero.waitFor();
   const reportCard=features.getByRole('button',{name:'Explore reports',exact:true});
@@ -311,6 +322,23 @@ try {
   assert.ok(await page.getByRole('heading',{name:'Frequently asked questions',exact:true}).isVisible());
   assert.equal(await page.locator('.inventorySession').count(),0,'FAQ does not create an inventory when none is loaded');
   assert.equal(await page.locator('.faqPage details').count(),0,'FAQ answers are not collapsed');
+  const assertFaqSurface=async()=>{
+    for(const width of [1920,1440,1280,390]){
+      await page.setViewportSize({width,height:960});
+      const surface=await page.evaluate(()=>{
+        const app=document.querySelector('.app'),faq=document.querySelector('.faqPage'),session=document.querySelector('.faqSessionWorkspace');
+        const rect=app.getBoundingClientRect();
+        return {gradient:getComputedStyle(app).backgroundImage,faqBg:getComputedStyle(faq).backgroundColor,faqImage:getComputedStyle(faq).backgroundImage,sessionBg:session?getComputedStyle(session).backgroundColor:null,sessionImage:session?getComputedStyle(session).backgroundImage:null,left:rect.left,right:rect.right,viewport:document.documentElement.clientWidth,overflow:document.documentElement.scrollWidth>innerWidth+2};
+      });
+      assert.match(surface.gradient,/linear-gradient/,'FAQ uses a full-width application background');
+      assert.equal(surface.faqBg,'rgba(0, 0, 0, 0)');
+      assert.equal(surface.faqImage,'none');
+      if(surface.sessionBg!==null){assert.equal(surface.sessionBg,'rgba(0, 0, 0, 0)');assert.equal(surface.sessionImage,'none');}
+      assert.ok(surface.left<=1&&surface.right>=surface.viewport-1&&!surface.overflow,'FAQ background covers both viewport gutters at '+width);
+    }
+    await page.setViewportSize({width:1440,height:1000});
+  };
+  await assertFaqSurface();
   const faqArticles=page.locator('.faqEntry');
   const faqArticleCount=await faqArticles.count();
   assert.ok(faqArticleCount>=15);
@@ -349,6 +377,7 @@ try {
   assert.equal(await page.locator('.inventorySession').getAttribute('data-mode'),'demo');
   assert.equal(await page.locator('.inventorySessionIdentity').textContent(),demoSessionText,'FAQ retains the same loaded demo inventory and registration count');
   assert.match(demoSessionText,/registrations · Fictional demo data/);
+  await assertFaqSurface();
   assert.equal(await page.locator('.inventorySession').getByRole('button',{name:'Clear inventory',exact:true}).count(),0,'FAQ does not offer Clear inventory for demo data');
   for(const width of [1280,1024,1021]){
     await page.setViewportSize({width,height:960});
