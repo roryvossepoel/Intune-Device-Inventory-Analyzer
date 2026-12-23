@@ -163,7 +163,7 @@ Health & Security chart refinements: 9 px status tracks; all visible dashboard d
 ### Frequently asked questions
 
 - FAQ is a primary navigation destination after Reports on desktop and mobile, including when no inventory is loaded. Share and GitHub remain utility actions, with icon-only desktop controls.
-- Use a lightweight reading layout with a topic index, search, one surface per topic and continuously visible answers. Do not use accordions, numbering, oversized question weights or repeated category badges. Question headings use 600 weight, answers use normal weight and readable 15 px text; no ornamental icons. Topics wrap on narrow screens and answers remain within the viewport. Keep content aligned with the actual inventory classifiers, import rules and report behavior; emphasize local processing and the limits of snapshot-based assessment.
+- Use a continuous full-width FAQ page background shared by the session strip and reading area; never paint a separate gradient on the width-limited content container. Use a lightweight reading layout with a topic index, search, one surface per topic and continuously visible answers. Do not use accordions, numbering, oversized question weights or repeated category badges. Question headings use 600 weight, answers use normal weight and readable 15 px text; no ornamental icons. Topics wrap on narrow screens and answers remain within the viewport. Keep content aligned with the actual inventory classifiers, import rules and report behavior; emphasize local processing and the limits of snapshot-based assessment.
 
 ### Session navigation and import safeguards
 

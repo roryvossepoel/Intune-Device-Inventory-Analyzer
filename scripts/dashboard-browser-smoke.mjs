@@ -311,6 +311,23 @@ try {
   assert.ok(await page.getByRole('heading',{name:'Frequently asked questions',exact:true}).isVisible());
   assert.equal(await page.locator('.inventorySession').count(),0,'FAQ does not create an inventory when none is loaded');
   assert.equal(await page.locator('.faqPage details').count(),0,'FAQ answers are not collapsed');
+  const assertFaqSurface=async()=>{
+    for(const width of [1920,1440,1280,390]){
+      await page.setViewportSize({width,height:960});
+      const surface=await page.evaluate(()=>{
+        const app=document.querySelector('.app'),faq=document.querySelector('.faqPage'),session=document.querySelector('.faqSessionWorkspace');
+        const rect=app.getBoundingClientRect();
+        return {gradient:getComputedStyle(app).backgroundImage,faqBg:getComputedStyle(faq).backgroundColor,faqImage:getComputedStyle(faq).backgroundImage,sessionBg:session?getComputedStyle(session).backgroundColor:null,sessionImage:session?getComputedStyle(session).backgroundImage:null,left:rect.left,right:rect.right,viewport:document.documentElement.clientWidth,overflow:document.documentElement.scrollWidth>innerWidth+2};
+      });
+      assert.match(surface.gradient,/linear-gradient/,'FAQ uses a full-width application background');
+      assert.equal(surface.faqBg,'rgba(0, 0, 0, 0)');
+      assert.equal(surface.faqImage,'none');
+      if(surface.sessionBg!==null){assert.equal(surface.sessionBg,'rgba(0, 0, 0, 0)');assert.equal(surface.sessionImage,'none');}
+      assert.ok(surface.left<=1&&surface.right>=surface.viewport-1&&!surface.overflow,'FAQ background covers both viewport gutters at '+width);
+    }
+    await page.setViewportSize({width:1440,height:1000});
+  };
+  await assertFaqSurface();
   const faqArticles=page.locator('.faqEntry');
   const faqArticleCount=await faqArticles.count();
   assert.ok(faqArticleCount>=15);
@@ -349,6 +366,7 @@ try {
   assert.equal(await page.locator('.inventorySession').getAttribute('data-mode'),'demo');
   assert.equal(await page.locator('.inventorySessionIdentity').textContent(),demoSessionText,'FAQ retains the same loaded demo inventory and registration count');
   assert.match(demoSessionText,/registrations · Fictional demo data/);
+  await assertFaqSurface();
   assert.equal(await page.locator('.inventorySession').getByRole('button',{name:'Clear inventory',exact:true}).count(),0,'FAQ does not offer Clear inventory for demo data');
   for(const width of [1280,1024,1021]){
     await page.setViewportSize({width,height:960});
